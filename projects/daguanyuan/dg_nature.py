@@ -279,18 +279,20 @@ def _make_rock_mesh(seed, kind='ico', mat=None, moss=False):
     for v in bm.verts:
         p = v.co.copy()
         d = p.normalized()
-        # 嶙峋棱脊 + 高频凹蚀
-        ridge = 1.0 - abs(n2(p.x * 2.3 + seed, p.y * 2.3, 1.0, seed))
-        rid2 = 1.0 - abs(n2(p.x * 4.1, p.y * 4.1 + seed, 1.0, seed + 1))
-        disp = 0.30 * (ridge ** 1.6) + 0.15 * rid2 + 0.10 * n2(p.x * 7.0 + seed, p.z * 7.0, 1.0, seed + 2)
-        p *= (0.84 + disp)
+        # 太湖石：低频圆厚体量 + 中频溶蚀起伏 + 少量棱脊，不再用强脊线尖刺
+        low = n2(p.x * 1.25 + seed, p.y * 1.25, 1.0, seed + 3)
+        med = n2(p.x * 2.9 + seed, p.y * 2.9, 1.0, seed + 4)
+        rid2 = 1.0 - abs(n2(p.x * 3.8, p.y * 3.8 + seed, 1.0, seed + 1))
+        disp = 0.20 * low + 0.12 * med + 0.11 * (rid2 ** 2.2)
+        p *= (0.96 + disp)
+        # 溶蚀孔洞（更深的凹窝，形成透漏与阴阳面）
         for (c, depth, sig) in cav:
             ang = d.angle(c) if d.length > 0 else 0
-            p -= p.normalized() * depth * math.exp(-(ang / sig) ** 2) * 0.85
-        taper = 1.0 - 0.30 * max(0.0, p.z)
-        p.x *= 0.60 * taper; p.y *= 0.48 * taper; p.z *= 1.04
-        if p.z < -0.62:
-            p.z = -0.62 + (p.z + 0.62) * 0.25
+            p -= p.normalized() * depth * math.exp(-(ang / (sig * 1.15)) ** 2) * 1.05
+        taper = 1.0 - 0.22 * max(0.0, p.z)
+        p.x *= 0.72 * taper; p.y *= 0.60 * taper; p.z *= 0.90
+        if p.z < -0.56:
+            p.z = -0.56 + (p.z + 0.56) * 0.22
         v.co = p
     me = bpy.data.meshes.new('rock_tpl')
     bm.to_mesh(me); bm.free()

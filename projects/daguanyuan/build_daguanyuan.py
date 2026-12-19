@@ -317,7 +317,7 @@ zf_lx, zr_lx = A.hall('LuxueHall', -40.5, 53.2, 8.2, 4.4, G(-40.5, 53.2) - 0.3, 
                       col_mat=M['column_dark'], platform_h=0.38, open_front=True, plaque_text='芦雪广',
                       lanterns=2, lit=True)
 # 紫菱洲
-A.pavilion('ZilingPav', -22.2, 15.2, 0.02, 2.25, 4, M, COLL_ARCH, col_h=2.85, roof_h=2.65, plaque_text='紫菱洲')
+A.pavilion('ZilingPav', -22.2, 15.2, 0.02, 2.25, 4, M, COLL_ARCH, col_h=2.85, roof_h=2.65, plaque_text='紫菱洲', plaque_rot=math.pi / 2)
 A.bridge_flat('ZilingBridge', (-25.4, 14.4), (-23.9, 15.05), 0.24, 2.0, M, COLL_ARCH, thickness=0.24)
 # 沿湖柳树
 willows = [(-22.0, 24.0, (0.25, 0.10), 6.8, 3.9), (-12.0, 31.5, (0.15, -0.2), 6.2, 3.5), (20.5, 20.5, (-0.25, -0.05), 6.6, 3.8),

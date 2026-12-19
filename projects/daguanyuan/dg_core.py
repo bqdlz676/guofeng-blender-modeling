@@ -47,6 +47,29 @@ def _img(path, srgb=True):
     return im
 
 
+def bark_mat(name, rel_path, uv_tile=1.0, tint=(1.0, 1.0, 1.0), rough=0.92, spec=0.08, bright=1.0):
+    """树皮贴图材质（Blender 端预览 + 导出 UV 标记；Mitsuba 端由 PALETTE 读同名贴图）。"""
+    if name in MATS:
+        return MATS[name]
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nt = mat.node_tree
+    bsdf = _bsdf(mat)
+    mat['uv_tile'] = uv_tile
+    p = os.path.join(HERE, rel_path)
+    if os.path.exists(p):
+        tex = nt.nodes.new('ShaderNodeTexImage'); tex.image = _img(p, True)
+        mx = nt.nodes.new('ShaderNodeMixRGB'); mx.blend_type = 'MULTIPLY'; mx.inputs['Fac'].default_value = 1.0
+        mx.inputs['Color1'].default_value = (bright, bright, bright, 1.0)
+        mx.inputs['Color2'].default_value = tuple(tint) + (1.0,)
+        nt.links.new(tex.outputs['Color'], mx.inputs['Color1'])
+        nt.links.new(mx.outputs['Color'], bsdf.inputs['Base Color'])
+    _set(bsdf, ['Roughness'], rough)
+    _set(bsdf, ['Specular IOR Level', 'Specular'], spec)
+    MATS[name] = mat
+    return mat
+
+
 def pbr_mat(name, asset, sat=0.3, val=0.8, tint=(1, 1, 1), rough=0.85, spec=0.15, norm_strength=0.7, scale=1.0, bump=0.15):
     """真实贴图打底，再压成哑光低饱和的墨青质感。"""
     if name in MATS:
@@ -242,6 +265,7 @@ def make_materials():
     # 建筑
     M['roof'] = roof_mat('roof_slate', (0.060, 0.082, 0.090), rough=0.55, scale=8.0, sheen=0.34)
     M['roof_dark'] = roof_mat('roof_ridge', (0.034, 0.046, 0.052), rough=0.55, scale=5.0, sheen=0.30)
+    M['roof_rib'] = simple_mat('roof_rib', (0.078, 0.108, 0.132), rough=0.42, spec=0.40)
     M['roof_thatch'] = noise_mat('thatch', (0.16, 0.135, 0.095), (0.34, 0.29, 0.20), scale=5.0, bump=0.5, bump_scale=18.0, rough=0.95)
     M['roof_bark'] = noise_mat('bark_roof', (0.10, 0.085, 0.07), (0.20, 0.17, 0.13), scale=6.0, bump=0.45, rough=0.92)
     M['plaster'] = pbr_mat('plaster', 'plastered_wall_03', sat=0.24, val=0.80, tint=(1.02, 0.95, 0.84), scale=2.3, rough=0.92, spec=0.10)
@@ -260,6 +284,7 @@ def make_materials():
     M['rock_moss'] = noise_mat('rock_moss', (0.030, 0.044, 0.036), (0.145, 0.15, 0.105), scale=2.2, detail=9.0, bump=0.7, bump_scale=6.0, rough=0.93)
     M['rock_dark'] = noise_mat('rock_dark', (0.022, 0.028, 0.030), (0.09, 0.10, 0.095), scale=2.1, detail=9.0, bump=0.7, rough=0.84)
     M['gold'] = simple_mat('gold', (0.52, 0.38, 0.16), rough=0.34, metal=0.85)
+    M['plaque_gold'] = simple_mat('plaque_gold', (0.80, 0.55, 0.22), rough=0.42, metal=0.30, emission=(1.0, 0.66, 0.28), emit=0.85)
     M['plaque'] = pbr_mat('plaque', 'dark_wood', sat=0.25, val=0.32, tint=(0.95, 0.86, 0.72), scale=0.8, rough=0.55, spec=0.25)
     M['paper_lit'] = simple_mat('paper_lit', (0.62, 0.38, 0.19), rough=0.85, emission=(1.0, 0.44, 0.16), emit=0.62)
     M['paper_dim'] = simple_mat('paper_dim', (0.50, 0.34, 0.19), rough=0.88, emission=(1.0, 0.42, 0.16), emit=0.24)
@@ -276,8 +301,8 @@ def make_materials():
     M['field'] = noise_mat('field', (0.038, 0.045, 0.026), (0.085, 0.090, 0.048), scale=3.0, bump=0.4, bump_scale=14.0, rough=0.96)
     M['sand'] = noise_mat('sand', (0.19, 0.18, 0.15), (0.33, 0.31, 0.25), scale=2.5, bump=0.3, rough=0.92)
     M['mountain'] = noise_mat('mountain_far', (0.016, 0.026, 0.027), (0.045, 0.060, 0.058), scale=0.35, detail=7.0, bump=0.0, rough=0.96)
-    M['trunk'] = noise_mat('trunk_bark', (0.028, 0.024, 0.020), (0.075, 0.066, 0.052), scale=4.0, bump=0.6, bump_scale=10.0, rough=0.92)
-    M['willow_trunk'] = noise_mat('willow_bark', (0.036, 0.032, 0.026), (0.090, 0.080, 0.062), scale=3.0, bump=0.5, rough=0.92)
+    M['trunk'] = bark_mat('trunk_bark', 'textures/bark.png', uv_tile=0.85, tint=(0.92, 0.86, 0.78), bright=0.95, rough=0.93, spec=0.06)
+    M['willow_trunk'] = bark_mat('willow_bark', 'textures/bark.png', uv_tile=0.72, tint=(0.98, 0.93, 0.78), bright=1.02, rough=0.92, spec=0.07)
     M['pine_needle'] = noise_mat('pine_needle', (0.018, 0.036, 0.028), (0.052, 0.080, 0.056), scale=4.5, bump=0.4, bump_scale=20.0, rough=0.92)
     M['leaf_green'] = noise_mat('leaf_green', (0.020, 0.036, 0.026), (0.070, 0.092, 0.052), scale=4.0, bump=0.4, bump_scale=16.0, rough=0.92)
     M['leaf_willow'] = noise_mat('leaf_willow', (0.048, 0.066, 0.034), (0.125, 0.14, 0.070), scale=4.5, bump=0.35, rough=0.92)
@@ -287,8 +312,10 @@ def make_materials():
     M['bamboo_culm'] = noise_mat('bamboo_culm', (0.040, 0.060, 0.030), (0.115, 0.135, 0.068), scale=6.0, bump=0.25, rough=0.55, spec=0.35)
     M['bamboo_leaf'] = noise_mat('bamboo_leaf', (0.020, 0.038, 0.024), (0.072, 0.096, 0.050), scale=8.0, bump=0.25, rough=0.88)
     M['lotus_leaf'] = noise_mat('lotus_leaf', (0.022, 0.044, 0.034), (0.065, 0.090, 0.062), scale=5.0, bump=0.35, rough=0.62, spec=0.34)
-    M['lotus_flower'] = noise_mat('lotus_flower', (0.28, 0.12, 0.13), (0.62, 0.44, 0.40), scale=6.0, bump=0.2, rough=0.8)
-    M['reed'] = noise_mat('reed', (0.075, 0.07, 0.042), (0.19, 0.17, 0.095), scale=6.0, bump=0.2, rough=0.92)
+    M['lotus_flower'] = noise_mat('lotus_flower', (0.32, 0.14, 0.14), (0.68, 0.42, 0.38), scale=6.0, bump=0.2, rough=0.8)
+    M['lotus_flower_inner'] = simple_mat('lotus_flower_inner', (0.68, 0.52, 0.45), rough=0.82, spec=0.14)
+    M['reed'] = noise_mat('reed', (0.085, 0.078, 0.045), (0.23, 0.20, 0.11), scale=6.0, bump=0.2, rough=0.92)
+    M['reed_plume'] = simple_mat('reed_plume', (0.36, 0.29, 0.19), rough=0.95, spec=0.05)
     M['water'] = water_mat('water')
     M['moon'] = simple_mat('moon_disc', (1.0, 0.92, 0.78), rough=0.5, emission=(1.0, 0.86, 0.68), emit=2.2)
     M['firefly'] = simple_mat('firefly', (1.0, 0.6, 0.22), rough=0.4, emission=(1.0, 0.55, 0.16), emit=3.2)

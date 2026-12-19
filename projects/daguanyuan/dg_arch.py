@@ -21,6 +21,55 @@ def xf(x, y, cx, cy, rot):
     return (cx + x * c - y * s, cy + x * s + y * c)
 
 
+def queti(name, px, py, z_top, ang, mat, coll, side=1, L=0.40, H=0.20, thick=0.065):
+    """雀替：柱侧带弧的三角形托木，挤在额枋下与挂落之间增加木构密度。"""
+    ux, uy = math.cos(ang) * side, math.sin(ang) * side
+    nx, ny = -math.sin(ang), math.cos(ang)
+    prof = [(0.0, 0.0), (L, 0.0), (L * 0.46, -H * 0.56), (0.0, -H)]
+    verts = []
+    for ln in (-thick / 2, thick / 2):
+        for (ls, dz) in prof:
+            verts.append((px + ux * ls + nx * ln, py + uy * ls + ny * ln, z_top + dz))
+    faces = [(0, 1, 2, 3), (7, 6, 5, 4)] + [(i, i + 4, ((i + 1) % 4) + 4, (i + 1) % 4) for i in range(4)]
+    ob = mesh_obj(name, verts, faces, mat, coll, smooth=False)
+    _recalc(ob)
+    return ob
+
+
+def fret_panel(name, p0, p1, z_top, h, mat, coll, depth=0.06, cells=4, rail=0.045, bar=0.032):
+    """额枋下镂空回纹挂落：上下横枋 + 竖棂 + 每格步步锦小框（合并为一个网格）。"""
+    x0, y0 = p0; x1, y1 = p1
+    L = math.hypot(x1 - x0, y1 - y0)
+    if L < 0.22:
+        return None
+    ux, uy = (x1 - x0) / L, (y1 - y0) / L
+    nx, ny = -uy, ux
+    mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+    verts, faces = [], []
+    def addb(cs, cn, cz, ls, ln, lz):
+        hx, hy = ls / 2, ln / 2
+        base = len(verts)
+        for dz in (-lz / 2, lz / 2):
+            for (a, b) in [(-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy)]:
+                verts.append((mx + ux * (cs + a) + nx * (cn + b), my + uy * (cs + a) + ny * (cn + b), cz + dz))
+        for f in [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]:
+            faces.append(tuple(base + i for i in f))
+    zc = z_top - h / 2
+    addb(0, 0, z_top - rail / 2, L, rail, depth)
+    addb(0, 0, z_top - h + rail / 2, L, rail, depth)
+    cw = L / cells
+    for i in range(1, cells):
+        addb(-L / 2 + cw * i, 0, zc, bar, depth, h - 2 * rail)
+    for i in range(cells):
+        c0 = -L / 2 + cw * i + cw / 2
+        addb(c0, 0, zc, cw * 0.54, depth * 0.9, bar * 0.85)
+        for sgn in (-1, 1):
+            addb(c0 + sgn * cw * 0.22, 0, zc, bar, depth * 0.85, h - 2 * rail - 0.07)
+            addb(c0 + sgn * cw * 0.11, 0, z_top - h * 0.78, cw * 0.22, depth * 0.85, bar * 0.8)
+            addb(c0 + sgn * cw * 0.11, 0, z_top - h * 0.22, cw * 0.22, depth * 0.85, bar * 0.8)
+    return mesh_obj(name, verts, faces, mat, coll, smooth=False)
+
+
 def _shell_from_rows(name, top_rows, thick, mat, coll, recalc=True):
     """由若干排点构造带厚度的实体薄壳（屋顶）。"""
     nt, nu = len(top_rows), len(top_rows[0])
@@ -53,7 +102,7 @@ def _shell_from_rows(name, top_rows, thick, mat, coll, recalc=True):
 
 
 def hip_roof(name, cx, cy, z_eave, ridge_len, half_depth, H, mat_roof, mat_ridge, coll,
-             rot=0.0, hip=True, upturn=0.62, thick=0.15, ridge_r=0.14, horn=0.55, hip_w=None):
+             rot=0.0, hip=True, upturn=0.62, thick=0.15, ridge_r=0.14, horn=0.55, hip_w=None, mat_rib=None):
     """歇山/悬山曲面屋顶：凹曲屋面 + 翘角 + 正脊/垂脊 + 鸱吻。"""
     rl = ridge_len / 2.0
     el = rl + (hip_w if hip_w is not None else 0.64 * half_depth) if hip else rl + 0.75
@@ -78,20 +127,34 @@ def hip_roof(name, cx, cy, z_eave, ridge_len, half_depth, H, mat_roof, mat_ridge
 
     _shell_from_rows(name + '_roofF', mk_rows(-1), thick, mat_roof, coll)
     _shell_from_rows(name + '_roofB', mk_rows(1), thick, mat_roof, coll)
-    # 瓦垄：筒瓦垄由正脊放射到檐口（11 垄/坡），给素色屋面明暗节奏
+    # 瓦垄：筒瓦垄由正脊放射到檐口（21 垄/坡，略亮瓦垄材质让远景读出瓦行节奏）
+    mrib = mat_rib or mat_roof
     for sign in (-1, 1):
-        for ir in range(11):
-            u = -0.88 + 1.76 * ir / 10.0
+        for ir in range(21):
+            u = -0.88 + 1.76 * ir / 20.0
             pts = []
             for k in range(7):
-                t = 0.04 + 0.94 * k / 6.0
+                t = 0.03 + 0.96 * k / 6.0
                 hl = rl + (el - rl) * (t ** 0.82) if hip else el
                 x = u * hl * (1 + 0.035 * (abs(u) ** 4) * (t ** 4))
-                z = z_eave + H * (1 - t ** 0.88) + upturn * (abs(u) ** 5) * (t ** 5) + 0.035
-                y = sign * (t * half_depth + 0.02)
+                z = z_eave + H * (1 - t ** 0.88) + upturn * (abs(u) ** 5) * (t ** 5) + 0.05
+                y = sign * (t * half_depth + 0.022)
                 wx, wy = xf(x, y, cx, cy, rot)
                 pts.append((wx, wy, z))
-            tube(f'{name}_rib{sign}_{ir}', pts, 0.052, mat_roof, coll, seg=5)
+            tube(f'{name}_rib{sign}_{ir}', pts, 0.058, mrib, coll, seg=5)
+    # 檐口瓦口/封檐板 + 檐下椽子排（前后檐）
+    for sign in (-1, 1):
+        fx, fy = xf(0, sign * (half_depth + 0.02), cx, cy, rot)
+        box(f'{name}_eaveband{sign}', fx, fy, z_eave - 0.10, 2.0 * el * 0.99, 0.085, 0.15, mat_ridge, coll, rot=rot)
+        nr = max(7, int(2.0 * el / 0.52))
+        for ir in range(nr):
+            u = -1.0 + 2.0 * (ir + 0.5) / nr
+            x = u * el * 0.92
+            t_in = max(0.05, (half_depth - 0.46) / half_depth)
+            zin = z_eave + H * (1.0 - t_in ** 0.88) - thick - 0.02
+            p0 = xf(x, sign * (half_depth - 0.46), cx, cy, rot)
+            p1 = xf(x, sign * (half_depth + 0.08), cx, cy, rot)
+            tube(f'{name}_rafter{sign}_{ir}', [(p0[0], p0[1], zin), (p1[0], p1[1], z_eave - 0.15)], 0.034, mat_ridge, coll, seg=4)
     # 正脊
     p0 = xf(-rl - 0.22, 0, cx, cy, rot); p1 = xf(rl + 0.22, 0, cx, cy, rot)
     tube(name + '_ridge', [(p0[0], p0[1], apex + 0.10), (p1[0], p1[1], apex + 0.10)], ridge_r, mat_ridge, coll, seg=8)
@@ -135,14 +198,15 @@ def hip_roof(name, cx, cy, z_eave, ridge_len, half_depth, H, mat_roof, mat_ridge
 
 
 def pavilion_roof(name, cx, cy, z_eave, R, sides, H, mat_roof, mat_ridge, coll, rot=0.0,
-                  upturn=0.62, thick=0.13, finial=True):
+                  upturn=0.62, thick=0.13, finial=True, mat_rib=None):
     """攒尖顶：多边形放射曲面 + 宝顶 + 角脊上翘。"""
     apex = z_eave + H
     corners = []
     for k in range(sides):
         a = rot + (k + 0.5) * 2 * PI / sides
         corners.append((R * math.cos(a), R * math.sin(a)))
-    nt, nu = 7, 8
+    nt, nu = 9, 10
+    mrib = mat_rib or mat_roof
     for k in range(sides):
         v0 = Vector(corners[k]); v1 = Vector(corners[(k + 1) % sides])
         rows = []
@@ -157,17 +221,31 @@ def pavilion_roof(name, cx, cy, z_eave, R, sides, H, mat_roof, mat_ridge, coll, 
                 row.append((wx, wy, z))
             rows.append(row)
         _shell_from_rows(f'{name}_side{k}', rows, thick, mat_roof, coll)
-        # 瓦垄（每面 5 垄）
-        for ir in range(5):
-            uu = -0.66 + 1.32 * ir / 4.0
+        # 瓦垄（每面 11 垄，略亮瓦垄材质 + 更大半径，远景可读）
+        for ir in range(11):
+            uu = -0.80 + 1.60 * ir / 10.0
             pts = []
-            for kk in range(7):
-                t = 0.08 + 0.88 * kk / 6.0
+            for kk in range(8):
+                t = 0.06 + 0.91 * kk / 7.0
                 p = v0.lerp(v1, (uu + 1) / 2.0) * (t * (1 + 0.03 * abs(uu) ** 4 * t ** 4)) * 1.012
-                z = z_eave + H * (1 - t ** 0.90) + upturn * (abs(uu) ** 4) * (t ** 5) + 0.03
+                z = z_eave + H * (1 - t ** 0.90) + upturn * (abs(uu) ** 4) * (t ** 5) + 0.042
                 wx, wy = xf(p.x, p.y, cx, cy, 0.0)
                 pts.append((wx, wy, z))
-            tube(f'{name}_rib{k}_{ir}', pts, 0.045, mat_roof, coll, seg=5)
+            tube(f'{name}_rib{k}_{ir}', pts, 0.056, mrib, coll, seg=5)
+        # 檐口嵌边（瓦口）与檐下椽子
+        ep = []
+        for iu in range(9):
+            u = -1 + 2 * iu / 8.0
+            p = v0.lerp(v1, (u + 1) / 2.0) * (1.0 + 0.03 * abs(u) ** 4)
+            ep.append((p.x + cx, p.y + cy, z_eave + upturn * (abs(u) ** 4) - 0.045))
+        tube(f'{name}_eave{k}', ep, 0.052, mat_ridge, coll, seg=5)
+        for ir in range(9):
+            uu = -0.82 + 1.64 * ir / 8.0
+            pin = v0.lerp(v1, (uu + 1) / 2.0) * (0.83 * (1 + 0.03 * abs(uu) ** 4 * 0.83 ** 4))
+            zin = z_eave + H * (1 - 0.83 ** 0.90) + upturn * (abs(uu) ** 4) * (0.83 ** 5) - thick - 0.015
+            pout = v0.lerp(v1, (uu + 1) / 2.0) * (1.0 + 0.03 * abs(uu) ** 4)
+            zout = z_eave + upturn * (abs(uu) ** 4) - 0.17
+            tube(f'{name}_rafter{k}_{ir}', [(pin.x + cx, pin.y + cy, zin), (pout.x + cx, pout.y + cy, zout)], 0.028, mat_ridge, coll, seg=4)
     # 角脊 + 翘角
     for k, (px, py) in enumerate(corners):
         pts = []
@@ -350,17 +428,20 @@ def point_light(name, cx, cy, cz, energy, color, radius=0.35, coll=None, kind='P
 
 
 def plaque(name, text, cx, cy, z, w, h, mat_board, mat_gold, coll, rot=0.0):
+    # 匾额与题字用微发光鎏金材质：暮色逆光里仍可读，不与金属门钉/灯笼帽共用导体材质
+    mat_trim = bpy.data.materials.get('plaque_gold') or mat_gold
     box(name + '_board', cx, cy, z - h / 2, w, 0.12, h, mat_board, coll, rot=rot)
     # 金边
-    for dz, hh in ((z - h / 2, 0.035), (z + h / 2 - 0.035, 0.035)):
-        box(name + '_gold' + str(dz), cx, cy - 0.005, dz, w + 0.04, 0.125, hh, mat_gold, coll, rot=rot)
+    for dz, hh in ((z - h / 2, 0.04), (z + h / 2 - 0.04, 0.04)):
+        box(name + '_gold' + str(dz), cx, cy - 0.005, dz, w + 0.05, 0.13, hh, mat_trim, coll, rot=rot)
     for sx in (-1, 1):
         wx, wy = xf(sx * (w / 2), -0.005, cx, cy, rot)
-        box(name + '_goldV' + str(sx), wx, wy, z - h / 2, 0.04, 0.125, h, mat_gold, coll, rot=rot)
-    size = min(h * 0.62, w / max(len(text), 1) * 0.86)
+        box(name + '_goldV' + str(sx), wx, wy, z - h / 2, 0.045, 0.13, h, mat_trim, coll, rot=rot)
+    # 实测 FONT_SERIF 字形盒约为字号 1/3：按字幅与字高双约束反推字号，确保远看可读
+    size = min(h * 1.85, w * 2.15 / max(len(text), 1))
     # 牌匾字面朝南
-    wx, wy = xf(0, -0.085, cx, cy, rot)
-    text_obj(name + '_txt', text, wx, wy, z + size * 0.03, size, mat_gold, coll, extrude=0.012, face='south', rot_z=rot, font=FONT_SERIF)
+    wx, wy = xf(0, -0.095, cx, cy, rot)
+    text_obj(name + '_txt', text, wx, wy, z - h / 2 + size * 0.01, size, mat_trim, coll, extrude=0.022, face='south', rot_z=rot, font=FONT_SERIF)
 
 
 def _window_auto(name, cx, cy, z0, w, h, mat_bar, mat_paper, coll, rot=0.0, lit=True, pattern='grid'):
@@ -533,13 +614,17 @@ def hall(name, cx, cy, w, d, z0, rot, M, coll, bays=3, col_h=3.3, roof='hip', ro
         wx, wy = xf(0, ly, cx, cy, rot)
         box(f'{name}_beam{iy}', wx, wy, zf + col_h - 0.36, w + 0.5, 0.28, 0.42, M['wood'], coll, rot=rot)
         box(f'{name}_beam2{iy}', wx, wy, zf + col_h - 0.78, w + 0.3, 0.18, 0.20, M['wood_warm'], coll, rot=rot)
-    # 斗拱（简化两跳）
+    # 斗拱（三层叠出 + 连续挑檐枋，远看有檐下阴影与节奏）
     for i in range(bays * 2 + 1):
         lx = -w / 2 + w * i / (bays * 2)
         for ly in (-d / 2 - 0.1, d / 2 + 0.1):
             wx, wy = xf(lx, ly, cx, cy, rot)
-            box(f'{name}_dgA{i}_{ly:.1f}', wx, wy, zf + col_h, 0.42, 0.36, 0.18, M['wood_warm'], coll, rot=rot)
-            box(f'{name}_dgB{i}_{ly:.1f}', wx, wy, zf + col_h + 0.18, 0.66, 0.5, 0.16, M['wood'], coll, rot=rot)
+            box(f'{name}_dgA{i}_{ly:.1f}', wx, wy, zf + col_h, 0.36, 0.34, 0.16, M['wood_warm'], coll, rot=rot)
+            box(f'{name}_dgB{i}_{ly:.1f}', wx, wy, zf + col_h + 0.16, 0.56, 0.44, 0.14, M['wood'], coll, rot=rot)
+            box(f'{name}_dgC{i}_{ly:.1f}', wx, wy, zf + col_h + 0.30, 0.86, 0.62, 0.12, M['wood_warm'], coll, rot=rot)
+    for ly in (-d / 2 - 0.12, d / 2 + 0.12):
+        wx, wy = xf(0, ly, cx, cy, rot)
+        box(f'{name}_eavepurlin{ly:.1f}', wx, wy, zf + col_h + 0.42, w + 0.88, 0.22, 0.14, M['wood'], coll, rot=rot)
     z_eave = zf + col_h + 0.34
     # 墙身：后墙与山墙（木骨板壁/粉墙，下碱石）
     wall_h = col_h - 0.36
@@ -590,6 +675,19 @@ def hall(name, cx, cy, w, d, z0, rot, M, coll, bays=3, col_h=3.3, roof='hip', ro
             box(f'{name}_sillwall{b}', wx, wy, zf, bay_w, 0.26, 0.95, wall_mat, coll, rot=rot)
             _window_auto(f'{name}_win{b}', wx, wy - 0.16, zf + 0.95, bay_w - 0.28, wall_h - 0.95,
                          M['wood'], M['paper_lit'] if lit else M['paper_dim'], coll, rot=rot, pattern=lattice_pattern)
+    # 前檐回纹挂落 + 柱侧雀替（门开间做短挂落，其余做整幅）
+    for b in range(bays):
+        lx = -w / 2 + bay_w * (b + 0.5)
+        q0 = xf(lx - bay_w / 2 + 0.15, -d / 2 - 0.06, cx, cy, rot)
+        q1 = xf(lx + bay_w / 2 - 0.15, -d / 2 - 0.06, cx, cy, rot)
+        fh = 0.16 if (b in door_bays and open_front) else 0.26
+        fret_panel(f'{name}_fret{b}', q0, q1, zf + col_h - 0.52, fh, M['wood_warm'], coll, depth=0.05, cells=max(3, int(bay_w / 0.55)))
+    for ix, lx in enumerate(xs):
+        qx, qy = xf(lx, -d / 2 - 0.07, cx, cy, rot)
+        if ix > 0:
+            queti(f'{name}_queti{ix}L', qx, qy, zf + col_h - 0.52, rot, M['wood_warm'], coll, side=-1, L=0.42, H=0.21)
+        if ix < bays:
+            queti(f'{name}_queti{ix}R', qx, qy, zf + col_h - 0.52, rot, M['wood_warm'], coll, side=1, L=0.42, H=0.21)
     # 屋顶
     z_roof_base = z_eave
     rd = d / 2 + roof_overhang
@@ -612,9 +710,9 @@ def hall(name, cx, cy, w, d, z0, rot, M, coll, bays=3, col_h=3.3, roof='hip', ro
             up_rd = rd - 0.7
             up_ew = (w - 1.4) / 2 + 0.95
             up_ridge = max(0.8, 2.0 * (up_ew - 0.64 * up_rd))
-            apex = hip_roof(name + '_roofU', cx, cy, z_up + 2.15, up_ridge, up_rd, rh * 1.15, M['roof'], ridge_mat, coll, rot=rot)
+            apex = hip_roof(name + '_roofU', cx, cy, z_up + 2.15, up_ridge, up_rd, rh * 1.15, M['roof'], ridge_mat, coll, rot=rot, mat_rib=M.get('roof_rib'))
         else:
-            apex = hip_roof(name + '_roof', cx, cy, z_roof_base, ridge_len, rd, rh, M['roof'], ridge_mat, coll, rot=rot)
+            apex = hip_roof(name + '_roof', cx, cy, z_roof_base, ridge_len, rd, rh, M['roof'], ridge_mat, coll, rot=rot, mat_rib=M.get('roof_rib'))
     elif roof == 'gable':
         rh = roof_h or max(1.6, d * 0.26)
         gable_strip_roof(name + '_roof', xf(-w / 2, 0, cx, cy, rot), xf(w / 2, 0, cx, cy, rot),
@@ -671,44 +769,54 @@ def hall(name, cx, cy, w, d, z0, rot, M, coll, bays=3, col_h=3.3, roof='hip', ro
 
 
 def pavilion(name, cx, cy, z0, R, sides, M, coll, col_h=3.0, roof_h=None, plaque_text=None,
-             railing=True, lantern_level=True, open_floor=True):
-    """亭：台基、柱、坐凳栏、攒尖顶、宝顶、匾。"""
+             railing=True, lantern_level=True, open_floor=True, plaque_rot=0.0):
+    """亭：双层石台基、柱础、美人靠栏、回纹挂落与雀替、攒尖瓦顶、宝顶、匾额、四角灯笼与亭心主灯。"""
     zf = z0 + 0.32
-    cyl(name + '_plat', cx, cy, z0, R + 0.9, 0.32, M['stone'], coll, seg=max(12, sides * 2), smooth=False)
+    cyl(name + '_plat', cx, cy, z0, R + 1.12, 0.16, M['stone'], coll, seg=max(16, sides * 2), smooth=False)
+    cyl(name + '_plat2', cx, cy, z0 + 0.16, R + 0.86, 0.16, M['stone'], coll, seg=max(16, sides * 2), smooth=False)
+    cyl(name + '_plattop', cx, cy, z0 + 0.30, R + 0.86, 0.035, M['pave'], coll, seg=max(16, sides * 2), smooth=False)
     for k in range(sides):
         a = (k + 0.5) * 2 * PI / sides
         px, py = cx + R * math.cos(a), cy + R * math.sin(a)
         cyl(f'{name}_col{k}', px, py, zf, 0.19, col_h, M['column'], coll, seg=12)
-        cyl(f'{name}_base{k}', px, py, zf, 0.28, 0.16, M['stone'], coll, seg=10)
-    # 额枋环
+        cyl(f'{name}_base{k}', px, py, zf, 0.30, 0.12, M['stone'], coll, seg=12)
+        cyl(f'{name}_base2{k}', px, py, zf + 0.12, 0.245, 0.10, M['stone'], coll, seg=12)
+    # 额枋、回纹挂落、雀替、美人靠
     for k in range(sides):
         a0 = (k + 0.5) * 2 * PI / sides; a1 = (k + 1.5) * 2 * PI / sides
         p0 = (cx + R * math.cos(a0), cy + R * math.sin(a0)); p1 = (cx + R * math.cos(a1), cy + R * math.sin(a1))
         mx, my = (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2
         ang = math.atan2(p1[1] - p0[1], p1[0] - p0[0])
-        box(f'{name}_beam{k}', mx, my, zf + col_h - 0.34, R * 1.05, 0.2, 0.34, M['wood'], coll, rot=ang)
+        box(f'{name}_beam{k}', mx, my, zf + col_h - 0.34, R * 1.05, 0.20, 0.34, M['wood'], coll, rot=ang)
+        box(f'{name}_beam2{k}', mx, my, zf + col_h - 0.50, R * 0.98, 0.15, 0.12, M['wood_warm'], coll, rot=ang)
+        fret_panel(f'{name}_fret{k}', p0, p1, zf + col_h - 0.48, 0.28, M['wood_warm'], coll, depth=0.055, cells=3)
+        queti(f'{name}_queti{k}a', p0[0], p0[1], zf + col_h - 0.50, ang, M['wood_warm'], coll, side=1, L=0.40, H=0.20, thick=0.065)
+        queti(f'{name}_queti{k}b', p1[0], p1[1], zf + col_h - 0.50, ang, M['wood_warm'], coll, side=-1, L=0.40, H=0.20, thick=0.065)
         if railing:
-            # 坐凳栏杆：两柱之间
             box(f'{name}_seat{k}', mx, my, zf + 0.42, R * 0.92, 0.34, 0.10, M['wood_warm'], coll, rot=ang)
-            box(f'{name}_back{k}', mx, my, zf + 0.58, R * 0.92, 0.10, 0.42, M['wood'], coll, rot=ang)
-            # 留一个出口（k==0 面向南侧不设）
-    # 檐下挂落
-    for k in range(sides):
-        a = (k + 0.5) * 2 * PI / sides
-        px, py = cx + (R - 0.05) * math.cos(a), cy + (R - 0.05) * math.sin(a)
-        box(f'{name}_gualuo{k}', px, py, zf + col_h - 0.75, R * 0.72, 0.08, 0.28, M['wood_warm'], coll, rot=a)
+            box(f'{name}_back{k}', mx, my, zf + 0.94, R * 0.92, 0.09, 0.08, M['wood'], coll, rot=ang)
+            box(f'{name}_back2{k}', mx, my, zf + 0.56, R * 0.92, 0.07, 0.06, M['wood'], coll, rot=ang)
+            ns = 7
+            for ii in range(ns):
+                t = (ii + 0.5) / ns
+                qx = p0[0] + (p1[0] - p0[0]) * t; qy = p0[1] + (p1[1] - p0[1]) * t
+                box(f'{name}_spindle{k}_{ii}', qx, qy, zf + 0.52, 0.045, 0.05, 0.40, M['wood'], coll, rot=ang)
     z_eave = zf + col_h + 0.15
     rh = roof_h or R * 1.15
-    pavilion_roof(name + '_roof', cx, cy, z_eave, R + 1.15, sides, rh, M['roof'], M['roof_dark'], coll)
+    pavilion_roof(name + '_roof', cx, cy, z_eave, R + 1.15, sides, rh, M['roof'], M['roof_dark'], coll, mat_rib=M.get('roof_rib'))
     if plaque_text:
-        plaque(name + '_plaque', plaque_text, cx, cy - R - 0.88, z_eave - 0.15, min(2.2, len(plaque_text) * 0.75 + 0.6), 0.66, M['plaque'], M['gold'], coll)
+        pw = min(2.2, len(plaque_text) * 0.75 + 0.6)
+        px, py = xf(0, -(R + 0.88), cx, cy, plaque_rot)
+        plaque(name + '_plaque', plaque_text, px, py, z_eave - 0.13, pw, 0.72, M['plaque'], M['gold'], coll, rot=plaque_rot)
     if lantern_level:
         for k in range(sides):
-            if k % 2 == 0:
-                a = (k + 0.5) * 2 * PI / sides
-                px, py = cx + (R + 0.25) * math.cos(a), cy + (R + 0.25) * math.sin(a)
-                lantern(f'{name}_lan{k}', px, py, z_eave - 0.1, 0.46, M['lantern_amber'], coll, M['wood'])
-        point_light(f'L_{name}', cx, cy, z_eave - 0.9, 60, (1.0, 0.50, 0.20), 0.4, coll)
+            a = (k + 0.5) * 2 * PI / sides
+            px, py = cx + (R + 0.25) * math.cos(a), cy + (R + 0.25) * math.sin(a)
+            lantern(f'{name}_lan{k}', px, py, z_eave - 0.08, 0.46, M['lantern_amber'], coll, M['wood'])
+            point_light(f'L_{name}_{k}', px, py, z_eave - 0.78, 26, (1.0, 0.50, 0.20), 0.22, coll)
+        # 亭心主灯：悬于攒尖顶下，解释并照亮木构与匾额
+        lantern(f'{name}_lan_center', cx, cy, z_eave + 0.62, 0.60, M['lantern_amber'], coll, M['wood'])
+        point_light(f'L_{name}', cx, cy, z_eave + 0.08, 95, (1.0, 0.50, 0.20), 0.35, coll)
     return zf
 
 
@@ -906,6 +1014,7 @@ def wall_straight(name, p0, p1, z0, height, thick, M, coll, mat_wall=None, mat_c
     if tile:
         box(name + '_cap', mx, my, z0 + height, L + 0.16, thick + 0.46, 0.16, mat_cap, coll, rot=ang)
         box(name + '_cap2', mx, my, z0 + height + 0.16, L + 0.06, 0.20, 0.13, mat_cap, coll, rot=ang)
+        tube(name + '_waiji', [(p0[0], p0[1], z0 + height + 0.225), (p1[0], p1[1], z0 + height + 0.225)], 0.095, mat_cap, coll, seg=5)
 
 
 def fence(name, pts, M, coll, h=1.25, mat=None):

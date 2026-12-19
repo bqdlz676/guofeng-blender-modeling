@@ -13,7 +13,8 @@ os.makedirs(PLY, exist_ok=True)
 
 # 使用贴图的材质（导出时按三角角点拆点以保留 UV 接缝）
 TEXTURED = {'plaster', 'plaster_ochre', 'plaster_red', 'wood_dark', 'wood_warm', 'column_red',
-            'column_dark', 'floor_wood', 'stone_base', 'pave', 'pave_wet', 'plaque', 'terrain_relief'}
+            'column_dark', 'floor_wood', 'stone_base', 'pave', 'pave_wet', 'plaque', 'terrain_relief',
+            'trunk_bark', 'willow_bark'}
 SKIP = {'mist_haze'}
 
 

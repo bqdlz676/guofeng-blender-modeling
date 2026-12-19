@@ -30,6 +30,15 @@ for name,asset,sat,val,tint in specs:
     Image.fromarray((arr*255).astype(np.uint8)).save(os.path.join(OUT,name+'.png'))
     print('TEX',name)
 
+# 树皮贴图：由 textures/bark.png 压暗/调色后写入 mi_export/tex
+_bark = Image.open(os.path.join(ROOT, 'textures', 'bark.png')).convert('RGB')
+for _name, _sat, _val, _tint in [('bark_trunk', 0.55, 0.95, (1.0, 0.92, 0.84)), ('willow_bark_trunk', 0.50, 1.02, (0.98, 0.96, 0.82))]:
+    _im = ImageEnhance.Color(_bark).enhance(_sat)
+    _im = ImageEnhance.Brightness(_im).enhance(_val)
+    _arr = np.asarray(_im).astype(np.float32) / 255.0 * np.array(_tint, dtype=np.float32)[None, None, :]
+    Image.fromarray((np.clip(_arr, 0, 1) * 255).astype(np.uint8)).save(os.path.join(OUT, _name + '.png'))
+    print('TEX', _name)
+
 # 地形贴图：将顶点色栅格化为 768x768 平面图（UV 0..1 对应 x[-100,100], y[-110,110]）
 cols=np.load(os.path.join(ROOT,'mi_export','terrain_colors.npy'))
 xy=np.load(os.path.join(ROOT,'mi_export','terrain_xy.npy'))

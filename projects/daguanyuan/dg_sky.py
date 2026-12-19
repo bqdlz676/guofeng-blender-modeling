@@ -44,46 +44,72 @@ def sky_rgb(dx, dy, dz, sun_disc=True):
     ang = np.arccos(cosang)
     h = np.clip(dz, 0, 1)
 
-    zen = np.array([0.020, 0.058, 0.135], np.float32)
-    midc = np.array([0.072, 0.178, 0.310], np.float32)
-    cool_h = np.array([0.330, 0.420, 0.455], np.float32)
-    warm_h = np.array([1.150, 0.720, 0.390], np.float32)
+    zen = np.array([0.016, 0.052, 0.155], np.float32)
+    midc = np.array([0.048, 0.155, 0.335], np.float32)
+    cool_h = np.array([0.185, 0.315, 0.490], np.float32)
+    warm_h = np.array([1.050, 0.420, 0.120], np.float32)
 
-    t1 = np.clip(h / 0.30, 0, 1)[..., None]
-    t2 = np.clip((h - 0.30) / 0.70, 0, 1)[..., None]
+    t1 = np.clip(h / 0.155, 0, 1)[..., None]
+    t2 = np.clip((h - 0.155) / 0.60, 0, 1)[..., None]
     sky = cool_h * (1 - t1) + midc * t1
     sky = sky * (1 - t2) + zen * t2
 
-    lowf = np.exp(-(h / 0.24) ** 1.6)
-    warm = (np.exp(-(ang / 0.50) ** 2) * lowf)[..., None]
-    sky = sky * (1 - 0.88 * warm) + warm_h * (0.88 * warm)
+    lowf = np.exp(-(h / 0.115) ** 1.4)
+    # 太阳方向暖晕：贴地平强，10° 以上迅速让位给冷蓝，不再把整片天染成奶油
+    warmw = np.exp(-(ang / 0.55) ** 2) * (0.055 + 0.88 * lowf) * 0.88
+    sky = sky * (1 - warmw[..., None]) + warm_h * warmw[..., None]
+    # 地平线环带微暖（远离太阳一侧保持冷蓝）
+    ring = np.exp(-(h / 0.060) ** 1.5) * 0.20
+    sky = sky * (1 - ring[..., None]) + np.array([0.78, 0.46, 0.32], np.float32) * ring[..., None]
 
     if sun_disc:
-        halo = (1.90 * np.exp(-(ang / 0.11) ** 2) + 0.50 * np.exp(-(ang / 0.40) ** 1.5))[..., None] \
-            * np.array([1.0, 0.68, 0.38], np.float32)
-        disc = np.exp(-(ang / 0.0075) ** 2)[..., None] * np.array([140.0, 100.0, 58.0], np.float32)
-        sky = sky + (halo + disc) * (lowf * np.clip(dz * 18, 0, 1))[..., None]
+        halo = (1.10 * np.exp(-(ang / 0.065) ** 2) + 0.16 * np.exp(-(ang / 0.22) ** 1.5))[..., None] \
+            * np.array([1.0, 0.62, 0.30], np.float32)
+        disc = np.exp(-(ang / 0.0070) ** 2)[..., None] * np.array([130.0, 92.0, 52.0], np.float32)
+        sky = sky + (halo + disc) * (lowf * np.clip(dz * 16, 0, 1))[..., None]
     else:
-        # 照明用环境图：抹掉极亮的日盘（太阳由 directional 灯负责），避免二次太阳与萤火虫噪点
-        halo = (0.55 * np.exp(-(ang / 0.16) ** 2))[..., None] * np.array([1.0, 0.70, 0.42], np.float32)
+        halo = (0.20 * np.exp(-(ang / 0.11) ** 2))[..., None] * np.array([1.0, 0.64, 0.34], np.float32)
         sky = sky + halo * (lowf * np.clip(dz * 14, 0, 1))[..., None]
 
-    # 透视云顶平面：云团近大远小，地平线附近压成薄层并被雾吃掉
-    denom = np.maximum(dz + 0.20, 0.07)
-    qx = dx / denom * 0.52 + 3.1
-    qy = dy / denom * 0.52 - 1.7
-    f1 = _fbm(qx * 1.45, qy * 1.45, 5, 11)
-    f2 = _fbm(qx * 4.1 + 8.0, qy * 4.1, 4, 47)
-    dens = 0.70 * f1 + 0.30 * f2
-    cl = np.clip((dens - 0.520) / 0.140, 0, 1)
+    # 透视云顶平面：大块积云 + 细节侵蚀 + 云缘银边
+    denom = np.maximum(dz + 0.40, 0.10)
+    qx = dx / denom * 1.05 + 3.1
+    qy = dy / denom * 1.05 - 1.7
+    # 轻域扭曲让云缘呈卷曲絮状
+    wx = (_fbm(qx * 0.8 + 4.0, qy * 0.8, 3, 71) - 0.5) * 0.40
+    wy = (_fbm(qx * 0.8, qy * 0.8 + 9.0, 3, 73) - 0.5) * 0.40
+    q1x, q1y = qx + wx, qy + wy
+    f1 = _fbm(q1x * 1.30, q1y * 1.30, 5, 11)
+    f2 = _fbm(q1x * 3.8 + 8.0, q1y * 3.8, 4, 47)
+    f3 = _fbm(q1x * 8.2, q1y * 8.2 + 3.0, 3, 83)
+    dens = 0.62 * f1 + 0.28 * f2 + 0.10 * f3
+    lo, hi = 0.580, 0.670
+    cl = np.clip((dens - lo) / (hi - lo), 0, 1)
     cl = cl * cl * (3 - 2 * cl)
-    cl = cl * np.clip((dz - 0.012) / 0.06, 0, 1)
-    edge = np.clip(1.0 - np.abs(dens - 0.595) / 0.10, 0, 1)
-    litw = np.clip(np.exp(-(ang / 0.50) ** 2) * 1.0 + 0.06 + 0.42 * edge, 0, 1)[..., None]
-    c_sh = np.array([0.145, 0.205, 0.275], np.float32)
-    c_li = np.array([1.28, 0.92, 0.60], np.float32)
-    ccol = c_sh * (1 - litw) + c_li * litw
-    sky = sky * (1 - 0.90 * cl[..., None]) + ccol * (0.90 * cl[..., None])
+    cl = cl * np.clip((dz - 0.012) / 0.045, 0, 1)
+    # 云顶亮缘（密度梯度）与太阳同向的受光面
+    grad = np.clip((dens - 0.625) / 0.080, -1, 1)
+    edge = np.clip(1.0 - np.abs(dens - 0.640) / 0.062, 0, 1)
+    sunlit = np.clip(np.exp(-(ang / 0.52) ** 2) * (0.20 + 0.62 * lowf) + 0.46 * edge + 0.22 * grad, 0, 1)[..., None]
+    c_sh = np.array([0.030, 0.055, 0.125], np.float32)
+    c_mid = np.array([0.14, 0.165, 0.265], np.float32)
+    c_li = np.array([0.98, 0.56, 0.24], np.float32)
+    ccol = c_sh * (1 - sunlit) + c_mid * sunlit
+    ccol = ccol * (1 - np.clip(sunlit * 1.25, 0, 1)) + c_li * np.clip(sunlit * 1.25, 0, 1)
+    cthick = np.clip((dens - 0.60) / 0.14, 0, 1) * 0.35
+    ccol = ccol * (1 - cthick[..., None] * 0.55)
+    cl = cl * (0.86 + 0.14 * f3)
+    sky = sky * (1 - 0.96 * cl[..., None]) + ccol * (0.96 * cl[..., None])
+
+    # 高层卷云：被风吹成细长丝缕，近太阳处染粉金
+    if sun_disc:
+        qpx = dx / np.maximum(dz + 0.30, 0.08) * 0.30 + 1.0
+        qpy = dy / np.maximum(dz + 0.30, 0.08) * 0.30 + 5.0
+        cir = _fbm(qpx * 1.1 + _fbm(qpx * 1.7, qpy * 1.7, 3, 31) * 0.6, qpy * 3.6, 4, 29)
+        cir = np.clip((cir - 0.60) / 0.18, 0, 1) * np.clip((dz - 0.06) / 0.18, 0, 1)
+        cirw = np.clip(np.exp(-(ang / 0.70) ** 2) * 0.75 + 0.12, 0, 1)[..., None]
+        cir_c = np.array([0.44, 0.52, 0.66], np.float32) * (1 - cirw) + np.array([0.98, 0.68, 0.58], np.float32) * cirw
+        sky = sky * (1 - 0.16 * cir[..., None]) + cir_c * (0.16 * cir[..., None])
 
     gnd = np.array([0.13, 0.15, 0.12], np.float32)
     below = np.clip(-dz / 0.10, 0, 1)[..., None]

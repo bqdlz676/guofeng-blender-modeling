@@ -254,7 +254,7 @@ def finalize_cinema(rgb, depth, cam, exposure=1.05, fog_density=0.0070, fog_max=
                     bloom_thr=(0.76, 0.90), grain=0.008, vignette=0.34, saturation=1.02,
                     contrast=0.16, shadow_tint=(0.86, 1.00, 1.02), high_tint=(1.06, 1.00, 0.90),
                     black=0.012, white=0.985, lift=(0.006, 0.012, 0.014), seed=7, denoise=True,
-                    sharpen=24, warm_hi=(1.03, 1.0, 0.96), water_z=-0.34, mist_scale=0.0):
+                    sharpen=24, warm_hi=(1.03, 1.0, 0.96), water_z=-0.34, mist_scale=0.0, shaft_strength=0.38):
     """东方古典电影成片管线：45/50/5 明暗律 + 深度远雾 + 贴水低雾 + 冷影暖亮分离 + 双层柔光。"""
     import dg_sky
     w3 = np.array([0.2126, 0.7152, 0.0722], np.float32)
@@ -298,6 +298,40 @@ def finalize_cinema(rgb, depth, cam, exposure=1.05, fog_density=0.0070, fog_max=
         sky = dg_sky.render_sky_for_cam(cam, wi, h, gain=sky_gain)
         sm = sky_mask[..., None]
         x = x * (1.0 - sm) + sky * sm
+    # 5.5) 屏幕空间体积光：以日盘为汇聚点，从树冠/亭檐缝隙透出的径向光柱（线性空间叠加）
+    if shaft_strength > 0 and cam is not None:
+        loc_c = np.array(cam['loc'], np.float64); tgt_c = np.array(cam['target'], np.float64)
+        fwd_c = tgt_c - loc_c; fwd_c /= np.linalg.norm(fwd_c)
+        right_c = np.cross(fwd_c, np.array([0.0, 0.0, 1.0])); right_c /= np.linalg.norm(right_c)
+        up_c = np.cross(right_c, fwd_c)
+        sunv = dg_sky.SUN_TO.astype(np.float64)
+        sf = float(np.dot(sunv, fwd_c))
+        if sf > 0.08:
+            fovx = 2.0 * np.arctan(0.5 * cam['sensor_width'] / cam['lens'])
+            tanx = np.tan(fovx / 2.0); tany = tanx * h / wi
+            nx_s = float(np.dot(sunv, right_c)) / (sf * tanx)
+            ny_s = float(np.dot(sunv, up_c)) / (sf * tany)
+            sun_x = (nx_s * 0.5 + 0.5) * wi
+            sun_y = (1.0 - (ny_s * 0.5 + 0.5)) * h
+            # 光源图：未被遮挡的天空 + 靠近太阳方向加权
+            ang_s = np.arccos(np.clip(D @ dg_sky.SUN_TO, -1.0, 1.0)).astype(np.float32)
+            sky_lum = x @ w3
+            src = np.where(sky_mask, np.clip(sky_lum, 0.0, 3.0), 0.0) * np.exp(-(ang_s / 0.26) ** 2)
+            # 树冠/亭檐遮挡（深度近处像素记为遮挡，防止把建筑亮面当光源）
+            yy_i, xx_i = np.mgrid[0:h, 0:wi].astype(np.float32)
+            dx_s = sun_x - xx_i; dy_s = sun_y - yy_i
+            acc = np.zeros((h, wi), np.float32); wsum = 0.0
+            NS = 22
+            for i in range(1, NS + 1):
+                t = i / NS
+                sx_i = np.clip((xx_i + dx_s * t * 0.94).astype(np.int32), 0, wi - 1)
+                sy_i = np.clip((yy_i + dy_s * t * 0.94).astype(np.int32), 0, h - 1)
+                wgt = (1.0 - t * 0.86) ** 2
+                acc += src[sy_i, sx_i] * wgt; wsum += wgt
+            shafts = acc / max(wsum, 1e-3)
+            # 只让光束略微溢出遮挡边缘，不把整个画面拉灰
+            shafts = _blur_f(np.clip(shafts, 0.0, 1.6), max(1.0, 2.2 * wi / 1280.0))
+            x = x + shafts[..., None] * np.array([1.0, 0.70, 0.40], np.float32)[None, None, :] * shaft_strength
     # 6) 曝光 + ACES + gamma → 显示空间
     wh = np.array(warm_hi, np.float32)[None, None, :]
     y = aces(x * (exposure * wh))

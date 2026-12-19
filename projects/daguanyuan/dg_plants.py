@@ -54,7 +54,7 @@ def _leaf_cluster_mesh(seed, mat_primary, mat_secondary=None, n=110, n_secondary
             dd = (d + Vector((0, 0, 0.45))).normalized()
             R = dd.to_track_quat('X', 'Z').to_matrix()
             L = leaf_len * rr.uniform(0.7, 1.3); W = leaf_w * rr.uniform(0.8, 1.2)
-            _leaf_geo(verts, faces, mids, c, R, L, W, fold=0.04, droop=0.10, segs=2, mat_idx=0)
+            _leaf_geo(verts, faces, mids, c, R, L, W, fold=0.04, droop=0.10, segs=1, mat_idx=0)
         else:
             yaw = rr.uniform(0, 2 * PI); pitch = rr.uniform(-0.85, 0.75); roll = rr.uniform(-0.9, 0.9)
             R = Euler((pitch, roll, yaw), 'XYZ').to_matrix()
@@ -76,14 +76,14 @@ def _leaf_cluster_mesh(seed, mat_primary, mat_secondary=None, n=110, n_secondary
 
 
 def _willow_curtain_leaves(mat):
-    """垂柳枝条：9 缕垂丝，每缕 17 片细长小叶（细密下垂，不再用宽条）。"""
+    """垂柳枝条：11 缕垂丝，每缕 19 片窄长小叶（加密并加大叶面，远看是垂丝绿帘而非星点）。"""
     rr = random.Random(917)
     verts, faces, mids = [], [], []
-    strands = [(-0.40, 0.05, 1.12, 0.3), (-0.30, -0.07, 1.30, 1.1), (-0.21, 0.08, 1.02, 2.0), (-0.12, -0.09, 1.40, 0.7),
-               (-0.02, 0.06, 1.18, 1.6), (0.09, -0.08, 1.34, 2.6), (0.19, 0.07, 1.05, 0.9), (0.29, -0.06, 1.28, 1.9),
-               (0.40, 0.04, 1.15, 0.1)]
+    strands = [(-0.44, 0.05, 1.14, 0.3), (-0.35, -0.07, 1.32, 1.1), (-0.27, 0.08, 1.04, 2.0), (-0.19, -0.09, 1.42, 0.7),
+               (-0.10, 0.06, 1.20, 1.6), (-0.01, -0.08, 1.36, 2.6), (0.08, 0.07, 1.06, 0.9), (0.17, -0.06, 1.30, 1.9),
+               (0.26, 0.05, 1.16, 0.1), (0.35, -0.05, 1.26, 2.3), (0.43, 0.04, 1.12, 1.4)]
     for (ox, oy, ln, ph) in strands:
-        nleaf = 17
+        nleaf = 19
         for k in range(nleaf):
             t = (k + 0.5) / nleaf
             x = ox + 0.11 * math.sin(t * 2.4 + ph) * t + rr.uniform(-0.035, 0.035)
@@ -91,8 +91,8 @@ def _willow_curtain_leaves(mat):
             z = -ln * t
             yaw = rr.uniform(0, 2 * PI)
             R = Euler((rr.uniform(-0.35, 0.25), -PI / 2 + rr.uniform(-0.50, 0.50), yaw), 'XYZ').to_matrix()
-            side = 0.028 * (1 if k % 2 else -1)
-            _leaf_geo(verts, faces, mids, (x + side, y, z), R, 0.085 * rr.uniform(0.78, 1.25), 0.022 * rr.uniform(0.80, 1.22),
+            side = 0.026 * (1 if k % 2 else -1)
+            _leaf_geo(verts, faces, mids, (x + side, y, z), R, 0.086 * rr.uniform(0.78, 1.25), 0.022 * rr.uniform(0.80, 1.22),
                       fold=0.10, droop=0.28, segs=2, mat_idx=0)
     me = bpy.data.meshes.new('willow_leaves_tpl')
     me.from_pydata(verts, [], faces); me.update()
@@ -110,7 +110,7 @@ def _willow_curtain_fine(mat):
                (-0.105, -0.06, 1.16), (-0.04, 0.08, 1.38), (0.03, -0.05, 1.08), (0.095, 0.06, 1.28), (0.16, -0.07, 1.02),
                (0.225, 0.05, 1.26), (0.295, -0.04, 1.14), (0.375, 0.06, 1.32)]
     for (ox, oy, ln) in strands:
-        nleaf = 24
+        nleaf = 28
         for k in range(nleaf):
             t = (k + 0.5) / nleaf
             x = ox + 0.085 * math.sin(t * 2.6 + ox * 9.0) * t + rr.uniform(-0.03, 0.03)
@@ -118,9 +118,9 @@ def _willow_curtain_fine(mat):
             z = -ln * t
             yaw = rr.uniform(0, 2 * PI)
             R = Euler((rr.uniform(-0.30, 0.20), -PI / 2 + rr.uniform(-0.55, 0.55), yaw), 'XYZ').to_matrix()
-            side = 0.020 * (1 if k % 2 else -1)
-            _leaf_geo(verts, faces, [], (x + side, y, z), R, 0.052 * rr.uniform(0.75, 1.25), 0.016 * rr.uniform(0.8, 1.2),
-                      fold=0.08, droop=0.32, segs=3, mat_idx=0)
+            side = 0.022 * (1 if k % 2 else -1)
+            _leaf_geo(verts, faces, [], (x + side, y, z), R, 0.050 * rr.uniform(0.75, 1.25), 0.016 * rr.uniform(0.8, 1.2),
+                      fold=0.08, droop=0.30, segs=3, mat_idx=0)
     me = bpy.data.meshes.new('willow_leaves_fine_tpl')
     me.from_pydata(verts, [], faces); me.update()
     me.materials.append(mat)
@@ -287,43 +287,93 @@ def _bamboo_spray_mesh(mat, n_blades=15, spread=0.85, length=0.95, width=0.052):
     return me
 
 
-def _reed_spray_mesh(mat, n=9):
-    verts, faces = [], []
+def _reed_spray_mesh(mat, n=10):
+    """芦苇丛：弯垂芦茎 + 披针叶 + 顶生羽状芦花，剪影有层次而非一排细棍。"""
     rr = random.Random(91)
-    for b in range(n):
-        a = rr.uniform(0, 2 * PI); r = rr.uniform(0.0, 0.35)
-        dx, dy = math.cos(a), math.sin(a)
-        px, py = -dy, dx
-        h = rr.uniform(0.9, 1.6); w = rr.uniform(0.025, 0.05)
-        bx, by = dx * r, dy * r
-        lean = rr.uniform(0.08, 0.35)
+    verts, faces = [], []
+    def quad_strip(pts_w, widths, px, py):
         base = len(verts)
-        for k in range(4):
-            t = k / 3.0
-            cx = bx + dx * lean * t * t; cy = by + dy * lean * t * t; cz = h * t
-            ww = w * (1 - 0.75 * t)
-            verts.append((cx - px * ww, cy - py * ww, cz)); verts.append((cx + px * ww, cy + py * ww, cz))
-        for k in range(3):
+        for (cx_, cy_, cz, ww) in pts_w:
+            verts.append((cx_ - px * ww, cy_ - py * ww, cz))
+            verts.append((cx_ + px * ww, cy_ + py * ww, cz))
+        for k in range(len(pts_w) - 1):
             a0 = base + 2 * k
             faces.append((a0, a0 + 1, a0 + 3, a0 + 2))
+    for b in range(n):
+        a = rr.uniform(0, 2 * PI); r = rr.uniform(0.0, 0.38)
+        dx, dy = math.cos(a), math.sin(a)
+        px, py = -dy, dx
+        h = rr.uniform(0.95, 1.75); w = rr.uniform(0.028, 0.048)
+        bx, by = dx * r, dy * r
+        lean = rr.uniform(0.10, 0.42)
+        pts = []
+        for k in range(5):
+            t = k / 4.0
+            cx_ = bx + dx * lean * t * t; cy_ = by + dy * lean * t * t; cz = h * t
+            pts.append((cx_, cy_, cz, w * (1 - 0.78 * t) + 0.004))
+        quad_strip(pts, None, px, py)
+        # 侧生叶片（每茎 2 片下垂长叶）
+        for li in range(2):
+            t0 = rr.uniform(0.30, 0.62)
+            la = rr.uniform(0, 2 * PI)
+            lx_, ly_ = math.cos(la), math.sin(la)
+            lpx, lpy = -ly_, lx_
+            L = rr.uniform(0.35, 0.62)
+            b0x = bx + dx * lean * t0 * t0; b0y = by + dy * lean * t0 * t0
+            lp = []
+            for k in range(4):
+                t = k / 3.0
+                lp.append((b0x + lx_ * L * t, b0y + ly_ * L * t, h * t0 + 0.10 * t - 0.42 * t * t, 0.022 * (1 - 0.8 * t) + 0.003))
+            quad_strip(lp, None, lpx, lpy)
+        # 顶生芦花：5 缕短絮向上散开
+        topz = h
+        for k in range(5):
+            fa = 2 * PI * k / 5 + rr.uniform(-0.4, 0.4)
+            fx, fy = math.cos(fa), math.sin(fa)
+            fpx, fpy = -fy, fx
+            L = rr.uniform(0.20, 0.34)
+            fpts = []
+            for j in range(4):
+                t = j / 3.0
+                fpts.append((bx + dx * lean + fx * L * 0.35 * t, by + dy * lean + fy * L * 0.35 * t,
+                             topz + L * t * 0.85 - 0.03 * t * t, 0.030 * math.sin(t * PI * 0.95) + 0.004))
+            quad_strip(fpts, None, fpx, fpy)
     me = bpy.data.meshes.new('reed_tpl')
     me.from_pydata(verts, [], faces); me.update()
+    me.materials.append(mat)
     me.materials.append(mat)
     return me
 
 
 def _lotus_pad_mesh(mat):
-    seg = 16; verts = [(0, 0, 0.0)]; faces = []
+    """荷叶：28 段双环 + 内凹叶心 + 波状卷边 + 放射叶脉微棱 + 缺口。"""
+    seg = 28
+    verts = [(0.0, 0.0, -0.015)]
+    faces = []
+    radii_in = []
+    radii_out = []
     for k in range(seg):
         a = 2 * PI * k / seg
-        rr = 1.0 + 0.07 * math.sin(a * 5) + 0.04 * math.sin(a * 9 + 1.0)
-        if 24 <= (a * 180 / PI) <= 40:
-            rr *= 0.72  # 缺口
-        x, y = rr * math.cos(a), rr * math.sin(a)
-        z = 0.08 * rr * rr + 0.025 * math.sin(a * 4)
-        verts.append((x, y, z))
+        deg = a * 180 / PI
+        gap = 1.0
+        if 22 <= deg <= 44:
+            gap = 0.38 + 0.34 * min(abs(deg - 33) / 11.0, 1.0)
+        rr = (1.0 + 0.075 * math.sin(a * 5) + 0.035 * math.sin(a * 9 + 1.0)) * gap
+        z_rim = 0.055 + 0.035 * rr * rr + 0.055 * math.sin(a * 4 + 0.8) + 0.025 * math.sin(a * 7)
+        z_in = 0.018 + 0.012 * math.sin(a * 4 + 0.8)
+        radii_in.append((0.52 * rr * math.cos(a), 0.52 * rr * math.sin(a), z_in))
+        radii_out.append((rr * math.cos(a), rr * math.sin(a), z_rim))
+    # 内环
     for k in range(seg):
-        faces.append((0, 1 + k, 1 + (k + 1) % seg))
+        verts.append(radii_in[k])
+    # 外环
+    for k in range(seg):
+        verts.append(radii_out[k])
+    for k in range(seg):
+        k2 = (k + 1) % seg
+        a = 1 + k; b = 1 + k2
+        bi = 1 + seg + k; bj = 1 + seg + k2
+        faces.append((0, a, b)); faces.append((a, bi, bj, b))
     me = bpy.data.meshes.new('lotus_pad_tpl')
     me.from_pydata(verts, [], faces); me.update()
     me.materials.append(mat)
@@ -333,36 +383,51 @@ def _lotus_pad_mesh(mat):
 
 
 def _lotus_flower_mesh(mat, mat_core):
-    """一朵重瓣荷花（外圈舒展略下垂 + 中圈半开 + 内圈抱蕊）。"""
-    verts, faces = [], []
-    def petal(a, r0, r1, w, h, droop):
+    """重瓣荷花：外圈舒展略垂 + 中圈半开 + 内圈抱蕊（内瓣用浅色材质），花心加莲蓬。"""
+    verts, faces, mids = [], [], []
+    def petal(a, r0, r1, w, h, droop, mat_idx):
         base = len(verts)
         dx, dy = math.cos(a), math.sin(a)
         px, py = -dy, dx
-        rows = 4
+        rows = 5
         for k in range(rows + 1):
             t = k / rows
             rad = r0 + (r1 - r0) * t
-            z = h * math.sin(t * 1.35) - droop * (t ** 2.2)
-            ww = w * math.sin(max(0.0, min(1.0, 0.14 + t * 1.05)) * PI * 0.92)
+            z = h * math.sin(t * 1.32) - droop * (t ** 2.3)
+            prof = math.sin(min(1.0, 0.12 + t * 0.90) * PI)
+            ww = w * (0.60 * prof + 0.40 * (1.0 - t ** 3.0))
             cx, cy = dx * rad, dy * rad
-            verts.append((cx - px * ww, cy - py * ww, z))
-            verts.append((cx, cy, z + ww * 0.22))
-            verts.append((cx + px * ww, cy + py * ww, z))
+            cup = ww * 0.30
+            verts.append((cx - px * ww, cy - py * ww, z + cup))
+            verts.append((cx, cy, z + ww * 0.08))
+            verts.append((cx + px * ww, cy + py * ww, z + cup))
         for k in range(rows):
             a0 = base + 3 * k; a1 = base + 3 * (k + 1)
-            faces.append((a0, a0 + 1, a1 + 1, a1)); faces.append((a0 + 1, a0 + 2, a1 + 2, a1 + 1))
-    layers = [(9, 0.05, 0.47, 0.155, 0.15, 0.10, 0.0),
-              (9, 0.04, 0.34, 0.120, 0.27, 0.035, 0.28),
-              (7, 0.025, 0.19, 0.085, 0.35, 0.0, 0.55)]
-    for (n, r0, r1, w, h, droop, off) in layers:
+            faces.append((a0, a0 + 1, a1 + 1, a1)); mids.append(mat_idx)
+            faces.append((a0 + 1, a0 + 2, a1 + 2, a1 + 1)); mids.append(mat_idx)
+    layers = [(11, 0.05, 0.50, 0.185, 0.14, 0.11, 0.0, 0),
+              (10, 0.04, 0.35, 0.145, 0.27, 0.035, 0.30, 0),
+              (8, 0.025, 0.20, 0.100, 0.35, 0.0, 0.55, 1)]
+    for (n, r0, r1, w, h, droop, off, mi) in layers:
         for k in range(n):
-            petal(2 * PI * k / n + off, r0, r1, w, h, droop)
+            petal(2 * PI * k / n + off, r0, r1, w, h, droop, mi)
+    # 莲蓬（小花心）：八边小台 + 顶面
+    base = len(verts)
+    seg = 8
+    for zz, rr in ((0.035, 0.045), (0.22, 0.060)):
+        for k in range(seg):
+            aa = 2 * PI * k / seg
+            verts.append((rr * math.cos(aa), rr * math.sin(aa), zz))
+    for k in range(seg):
+        k2 = (k + 1) % seg
+        faces.append((base + k, base + k2, base + seg + k2, base + seg + k)); mids.append(1)
+    faces.append(tuple(base + seg + k for k in range(seg))); mids.append(1)
+    faces.append(tuple(base + k for k in range(seg))[::-1]); mids.append(1)
     me = bpy.data.meshes.new('lotus_flower_tpl')
     me.from_pydata(verts, [], faces); me.update()
-    me.materials.append(mat)
-    for p in me.polygons:
-        p.use_smooth = True
+    me.materials.append(mat); me.materials.append(mat_core)
+    for pi, p in enumerate(me.polygons):
+        p.material_index = mids[pi]; p.use_smooth = True
     return me
 
 
@@ -370,15 +435,15 @@ def init_plant_templates(M):
     global PLANT_TPL
     PLANT_TPL = {}
     # 阔叶树冠：真实几何叶片簇（主叶 + 少量深色衬叶）
-    PLANT_TPL['canopy_green'] = _leaf_cluster_mesh(11, M['leaf_green_l'], M['leaf_green_l'], n=128, n_secondary=34, leaf_len=0.20, leaf_w=0.105, squash=0.78)
-    PLANT_TPL['canopy_pine'] = _leaf_cluster_mesh(12, M['pine_needle_l'], None, n=280, leaf_len=0.175, leaf_w=0.022, squash=0.55, needle=True)
-    PLANT_TPL['canopy_willow'] = _leaf_cluster_mesh(13, M['leaf_willow_l'], M['leaf_willow_l'], n=150, n_secondary=40, leaf_len=0.125, leaf_w=0.052, squash=0.72)
-    PLANT_TPL['canopy_willow_fine'] = _leaf_cluster_mesh(19, M['leaf_willow_l'], M['leaf_willow_l'], n=520, n_secondary=130, leaf_len=0.042, leaf_w=0.014, squash=0.58)
-    PLANT_TPL['canopy_pink'] = _leaf_cluster_mesh(14, M['leaf_pink_l'], M['leaf_green_l'], n=138, n_secondary=34, leaf_len=0.155, leaf_w=0.110, squash=0.78)
-    PLANT_TPL['canopy_white'] = _leaf_cluster_mesh(15, M['leaf_white_l'], M['leaf_green_l'], n=140, n_secondary=34, leaf_len=0.155, leaf_w=0.108, squash=0.78)
-    PLANT_TPL['canopy_maple'] = _leaf_cluster_mesh(16, M['leaf_maple_l'], M['leaf_green_l'], n=132, n_secondary=22, leaf_len=0.185, leaf_w=0.120, squash=0.74)
-    PLANT_TPL['canopy_shrub'] = _leaf_cluster_mesh(17, M['shrub_l'], M['shrub_l'], n=92, n_secondary=24, leaf_len=0.145, leaf_w=0.082, squash=0.66)
-    PLANT_TPL['canopy_shrub2'] = _leaf_cluster_mesh(18, M['leaf_green_l'], M['leaf_green_l'], n=94, n_secondary=24, leaf_len=0.150, leaf_w=0.084, squash=0.68)
+    PLANT_TPL['canopy_green'] = _leaf_cluster_mesh(11, M['leaf_green_l'], M['leaf_green_l'], n=150, n_secondary=40, leaf_len=0.232, leaf_w=0.126, squash=0.70)
+    PLANT_TPL['canopy_pine'] = _leaf_cluster_mesh(12, M['pine_needle_l'], None, n=420, leaf_len=0.215, leaf_w=0.026, squash=0.72, needle=True)
+    PLANT_TPL['canopy_willow'] = _leaf_cluster_mesh(13, M['leaf_willow_l'], M['leaf_willow_l'], n=175, n_secondary=46, leaf_len=0.142, leaf_w=0.058, squash=0.68)
+    PLANT_TPL['canopy_willow_fine'] = _leaf_cluster_mesh(19, M['leaf_willow_l'], M['leaf_willow_l'], n=540, n_secondary=140, leaf_len=0.043, leaf_w=0.015, squash=0.58)
+    PLANT_TPL['canopy_pink'] = _leaf_cluster_mesh(14, M['leaf_pink_l'], M['leaf_green_l'], n=150, n_secondary=36, leaf_len=0.205, leaf_w=0.140, squash=0.74)
+    PLANT_TPL['canopy_white'] = _leaf_cluster_mesh(15, M['leaf_white_l'], M['leaf_green_l'], n=150, n_secondary=36, leaf_len=0.205, leaf_w=0.138, squash=0.74)
+    PLANT_TPL['canopy_maple'] = _leaf_cluster_mesh(16, M['leaf_maple_l'], M['leaf_green_l'], n=148, n_secondary=28, leaf_len=0.235, leaf_w=0.150, squash=0.72)
+    PLANT_TPL['canopy_shrub'] = _leaf_cluster_mesh(17, M['shrub_l'], M['shrub_l'], n=100, n_secondary=26, leaf_len=0.180, leaf_w=0.100, squash=0.66)
+    PLANT_TPL['canopy_shrub2'] = _leaf_cluster_mesh(18, M['leaf_green_l'], M['leaf_green_l'], n=100, n_secondary=26, leaf_len=0.185, leaf_w=0.102, squash=0.68)
     PLANT_TPL['willow_curtain'] = _willow_curtain_leaves(M['leaf_willow_l'])
     PLANT_TPL['willow_curtain_fine'] = _willow_curtain_fine(M['leaf_willow_l'])
     PLANT_TPL['grass_tuft'] = _grass_tuft_mesh(M['grass_l'])
@@ -386,7 +451,7 @@ def init_plant_templates(M):
     PLANT_TPL['bamboo_spray'] = _bamboo_spray_mesh(M['bamboo_leaf'])
     PLANT_TPL['reed'] = _reed_spray_mesh(M['reed'])
     PLANT_TPL['lotus_pad'] = _lotus_pad_mesh(M['lotus_leaf'])
-    PLANT_TPL['lotus_flower'] = _lotus_flower_mesh(M['lotus_flower'], M['lotus_leaf'])
+    PLANT_TPL['lotus_flower'] = _lotus_flower_mesh(M['lotus_flower'], M['lotus_flower_inner'])
     # 竹竿：细长渐尖圆柱 × 竹节
     bm = bmesh.new()
     seg = 6; rings = 10
@@ -467,8 +532,8 @@ def tree_broad(name, x, y, M, coll, kind='green', height=7.0, spread=3.3, cluste
             a = rr.uniform(0, 2 * PI); r = spread * math.sqrt(rr.random()) * 0.86
             layer = rr.uniform(0.0, 1.0)
             px = x + math.cos(a) * r; py = y + math.sin(a) * r
-            pz = z0 + height * (0.66 + 0.24 * layer) + rr.uniform(-0.25, 0.3) - r * 0.16
-        s = spread * rr.uniform(0.150, 0.235) * (1.0 - 0.10 * math.hypot(px - x, py - y) / max(spread, 0.1))
+            pz = z0 + height * (0.58 + 0.36 * layer) + rr.uniform(-0.22, 0.28) - r * 0.14
+        s = spread * rr.uniform(0.165, 0.250) * (1.0 - 0.10 * math.hypot(px - x, py - y) / max(spread, 0.1))
         inst_obj(f'{name}_can{k}', tpl, (px, py, pz), (s * rr.uniform(0.95, 1.32), s * rr.uniform(0.9, 1.25), s * rr.uniform(0.62, 0.88)), (rr.uniform(-0.3, 0.3), rr.uniform(-0.3, 0.3), rr.uniform(0, 2 * PI)), coll)
     return anchors
 
@@ -502,6 +567,10 @@ def tree_pine(name, x, y, M, coll, height=10.0, spread=3.6, seed=None, trunk_r=0
             a2 = a + rr.uniform(-0.5, 0.5)
             s2 = s * rr.uniform(0.58, 0.75)
             inst_obj(f'{name}_pad2{ti}_{b}', tpl, (mid[0] + math.cos(a2) * s2 * 0.7, mid[1] + math.sin(a2) * s2 * 0.7, mid[2] + 0.16), (s2, s2 * rr.uniform(0.8, 1.0), s2 * rr.uniform(0.52, 0.68)), (0, 0, rr.uniform(0, 2 * PI)), coll)
+            a3 = a - rr.uniform(0.35, 0.75)
+            s3 = s * rr.uniform(0.38, 0.55)
+            inst_obj(f'{name}_pad3{ti}_{b}', tpl, (end[0] + math.cos(a3) * s * 0.55, end[1] + math.sin(a3) * s * 0.55, end[2] + rr.uniform(0.10, 0.32)),
+                     (s3, s3 * rr.uniform(0.82, 1.02), s3 * rr.uniform(0.58, 0.74)), (rr.uniform(-0.1, 0.1), rr.uniform(-0.1, 0.1), rr.uniform(0, 2 * PI)), coll)
         # 中心补片
         s0 = spread * (0.34 - 0.13 * ti / (tiers - 1))
         inst_obj(f'{name}_padc{ti}', tpl, (cx, cy, cz + 0.32), (s0, s0 * 0.90, s0 * 0.62), (0, 0, rr.uniform(0, 2 * PI)), coll)
