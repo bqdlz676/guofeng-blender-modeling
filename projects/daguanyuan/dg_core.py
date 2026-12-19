@@ -321,6 +321,7 @@ def make_materials():
     M['firefly'] = simple_mat('firefly', (1.0, 0.6, 0.22), rough=0.4, emission=(1.0, 0.55, 0.16), emit=3.2)
     # 透光叶片材质（几何叶片用）
     M['leaf_green_l'] = foliage_mat('leaf_green_l', (0.022, 0.050, 0.026), (0.090, 0.135, 0.058), trans_fac=0.38, bias=1.45)
+    M['leaf_deep_l'] = foliage_mat('leaf_deep_l', (0.010, 0.026, 0.016), (0.040, 0.075, 0.038), trans_fac=0.22, bias=1.20)
     M['leaf_willow_l'] = foliage_mat('leaf_willow_l', (0.050, 0.082, 0.030), (0.150, 0.185, 0.072), trans_fac=0.42, bias=1.4)
     M['leaf_pink_l'] = foliage_mat('leaf_pink_l', (0.235, 0.085, 0.095), (0.560, 0.255, 0.270), trans_fac=0.45, bias=1.35, scale=6.0)
     M['leaf_white_l'] = foliage_mat('leaf_white_l', (0.300, 0.265, 0.215), (0.700, 0.640, 0.540), trans_fac=0.42, bias=1.3, scale=6.0)

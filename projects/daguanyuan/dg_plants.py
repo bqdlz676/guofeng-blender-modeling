@@ -435,7 +435,8 @@ def init_plant_templates(M):
     global PLANT_TPL
     PLANT_TPL = {}
     # 阔叶树冠：真实几何叶片簇（主叶 + 少量深色衬叶）
-    PLANT_TPL['canopy_green'] = _leaf_cluster_mesh(11, M['leaf_green_l'], M['leaf_green_l'], n=150, n_secondary=40, leaf_len=0.232, leaf_w=0.126, squash=0.70)
+    PLANT_TPL['canopy_green'] = _leaf_cluster_mesh(11, M['leaf_green_l'], M['leaf_green_l'], n=138, n_secondary=32, leaf_len=0.240, leaf_w=0.130, squash=0.70)
+    PLANT_TPL['canopy_deep'] = _leaf_cluster_mesh(21, M['leaf_deep_l'], M['leaf_deep_l'], n=90, leaf_len=0.205, leaf_w=0.118, squash=0.72)
     PLANT_TPL['canopy_pine'] = _leaf_cluster_mesh(12, M['pine_needle_l'], None, n=420, leaf_len=0.215, leaf_w=0.026, squash=0.72, needle=True)
     PLANT_TPL['canopy_willow'] = _leaf_cluster_mesh(13, M['leaf_willow_l'], M['leaf_willow_l'], n=175, n_secondary=46, leaf_len=0.142, leaf_w=0.058, squash=0.68)
     PLANT_TPL['canopy_willow_fine'] = _leaf_cluster_mesh(19, M['leaf_willow_l'], M['leaf_willow_l'], n=540, n_secondary=140, leaf_len=0.043, leaf_w=0.015, squash=0.58)
@@ -520,21 +521,49 @@ def tree_broad(name, x, y, M, coll, kind='green', height=7.0, spread=3.3, cluste
         e2 = (end[0] + math.cos(a2) * L * 0.5, end[1] + math.sin(a2) * L * 0.5, end[2] + height * rr.uniform(0.05, 0.16))
         _branch(f'{name}_br{b}b', [mid, e2], [trunk_r * 0.22, trunk_r * 0.07], M['trunk'], coll, seg=5)
         anchors.append(e2)
+        # 三级细枝：从主枝中段与次枝端再分两叉，树冠边缘可见细枝骨架
+        for q in range(2):
+            aq = a + rr.uniform(-1.3, 1.3)
+            Lq = L * rr.uniform(0.26, 0.42)
+            if q == 0:
+                qb = mid
+            else:
+                qb = (e2[0], e2[1], e2[2])
+            qe = (qb[0] + math.cos(aq) * Lq, qb[1] + math.sin(aq) * Lq, qb[2] + height * rr.uniform(0.04, 0.12))
+            qm = ((qb[0] + qe[0]) / 2 + rr.uniform(-0.12, 0.12), (qb[1] + qe[1]) / 2 + rr.uniform(-0.12, 0.12), (qb[2] + qe[2]) / 2 + 0.14)
+            _branch(f'{name}_tw{b}_{q}', [qb, qm, qe], [trunk_r * 0.085, trunk_r * 0.055, trunk_r * 0.018], M['trunk'], coll, seg=4)
+            anchors.append(qe)
     tpl = PLANT_TPL['canopy_' + ({'pink': 'pink', 'white': 'white', 'maple': 'maple', 'green': 'green', 'willow': 'willow'}.get(kind, 'green'))]
-    # 树冠簇：更细碎的叶团，沿枝端 + 多层椭球分布，避免大球团感
-    n_cl = max(30, int(clusters * 2.3))
+    # 内膛暗叶团：填住树冠内部空隙，逆光时形成体积阴影而不是透出天空
+    n_core = max(7, int(clusters * 0.85))
+    for k in range(n_core):
+        a = rr.uniform(0, 2 * PI); r = spread * rr.uniform(0.10, 0.54)
+        px = x + lx * height * 0.25 + math.cos(a) * r
+        py = y + ly * height * 0.25 + math.sin(a) * r
+        pz = z0 + height * rr.uniform(0.60, 0.82) - r * 0.10
+        s = spread * rr.uniform(0.165, 0.245)
+        inst_obj(f'{name}_core{k}', PLANT_TPL['canopy_deep'], (px, py, pz),
+                 (s * rr.uniform(1.0, 1.4), s * rr.uniform(0.9, 1.25), s * rr.uniform(0.62, 0.86)),
+                 (rr.uniform(-0.25, 0.25), rr.uniform(-0.25, 0.25), rr.uniform(0, 2 * PI)), coll)
+    # 树冠簇：枝端锚点 + 多层椭球 + 外缘小碎团，打破球形轮廓
+    n_cl = max(34, int(clusters * 2.5))
     for k in range(n_cl):
-        use_anchor = (k < len(anchors) * 2 and rr.random() < 0.62)
+        use_anchor = (k < len(anchors) * 2 and rr.random() < 0.66)
+        fringe = (not use_anchor) and (rr.random() < 0.34)
         if use_anchor:
             ax, ay, az = anchors[k % len(anchors)]
-            px = ax + rr.uniform(-0.65, 0.65); py = ay + rr.uniform(-0.65, 0.65); pz = az + rr.uniform(-0.35, 0.45)
+            px = ax + rr.uniform(-0.55, 0.55); py = ay + rr.uniform(-0.55, 0.55); pz = az + rr.uniform(-0.30, 0.40)
         else:
-            a = rr.uniform(0, 2 * PI); r = spread * math.sqrt(rr.random()) * 0.86
+            a = rr.uniform(0, 2 * PI)
+            r = spread * (rr.uniform(0.55, 1.08) if fringe else math.sqrt(rr.random()) * 0.86)
             layer = rr.uniform(0.0, 1.0)
             px = x + math.cos(a) * r; py = y + math.sin(a) * r
-            pz = z0 + height * (0.58 + 0.36 * layer) + rr.uniform(-0.22, 0.28) - r * 0.14
-        s = spread * rr.uniform(0.165, 0.250) * (1.0 - 0.10 * math.hypot(px - x, py - y) / max(spread, 0.1))
-        inst_obj(f'{name}_can{k}', tpl, (px, py, pz), (s * rr.uniform(0.95, 1.32), s * rr.uniform(0.9, 1.25), s * rr.uniform(0.62, 0.88)), (rr.uniform(-0.3, 0.3), rr.uniform(-0.3, 0.3), rr.uniform(0, 2 * PI)), coll)
+            pz = z0 + height * (0.56 + 0.38 * layer) + rr.uniform(-0.22, 0.28) - r * 0.14
+        if fringe:
+            s = spread * rr.uniform(0.085, 0.145)
+        else:
+            s = spread * rr.uniform(0.155, 0.245) * (1.0 - 0.10 * math.hypot(px - x, py - y) / max(spread, 0.1))
+        inst_obj(f'{name}_can{k}', tpl, (px, py, pz), (s * rr.uniform(1.0, 1.45), s * rr.uniform(0.88, 1.30), s * rr.uniform(0.58, 0.86)), (rr.uniform(-0.32, 0.32), rr.uniform(-0.32, 0.32), rr.uniform(0, 2 * PI)), coll)
     return anchors
 
 
@@ -569,7 +598,10 @@ def tree_pine(name, x, y, M, coll, height=10.0, spread=3.6, seed=None, trunk_r=0
             inst_obj(f'{name}_pad2{ti}_{b}', tpl, (mid[0] + math.cos(a2) * s2 * 0.7, mid[1] + math.sin(a2) * s2 * 0.7, mid[2] + 0.16), (s2, s2 * rr.uniform(0.8, 1.0), s2 * rr.uniform(0.52, 0.68)), (0, 0, rr.uniform(0, 2 * PI)), coll)
             a3 = a - rr.uniform(0.35, 0.75)
             s3 = s * rr.uniform(0.38, 0.55)
-            inst_obj(f'{name}_pad3{ti}_{b}', tpl, (end[0] + math.cos(a3) * s * 0.55, end[1] + math.sin(a3) * s * 0.55, end[2] + rr.uniform(0.10, 0.32)),
+            p3 = (end[0] + math.cos(a3) * s * 0.55, end[1] + math.sin(a3) * s * 0.55, end[2] + rr.uniform(0.10, 0.32))
+            _branch(f'{name}_tw{ti}_{b}', [(end[0], end[1], end[2] + 0.04), ((end[0] + p3[0]) / 2, (end[1] + p3[1]) / 2, p3[2] - 0.02), p3],
+                    [trunk_r * 0.07, trunk_r * 0.045, trunk_r * 0.018], M['trunk'], coll, seg=4)
+            inst_obj(f'{name}_pad3{ti}_{b}', tpl, p3,
                      (s3, s3 * rr.uniform(0.82, 1.02), s3 * rr.uniform(0.58, 0.74)), (rr.uniform(-0.1, 0.1), rr.uniform(-0.1, 0.1), rr.uniform(0, 2 * PI)), coll)
         # 中心补片
         s0 = spread * (0.34 - 0.13 * ti / (tiers - 1))
@@ -600,6 +632,13 @@ def tree_willow(name, x, y, M, coll, height=6.4, spread=3.6, seed=None, lean=(0.
         mid = ((cx + end[0]) / 2, (cy + end[1]) / 2, cz + rr.uniform(0.5, 1.0))
         _branch(f'{name}_br{b}', [tpts[-2], mid, end], [trunk_r * 0.42, trunk_r * 0.28, trunk_r * 0.09], M['willow_trunk'], coll, seg=6)
         anchors.append(end)
+        # 柳树二级侧枝：增加树冠内细枝层次
+        for q in range(2):
+            aq = a + rr.uniform(-1.1, 1.1)
+            Lq = L * rr.uniform(0.32, 0.52)
+            qb = mid if q == 0 else end
+            qe = (qb[0] + math.cos(aq) * Lq, qb[1] + math.sin(aq) * Lq, qb[2] + rr.uniform(-0.1, 0.55))
+            _branch(f'{name}_wbr{b}_{q}', [qb, qe], [trunk_r * 0.12, trunk_r * 0.03], M['willow_trunk'], coll, seg=4)
         # 冠云
         s = spread * rr.uniform(0.34, 0.46)
         inst_obj(f'{name}_can{b}', tpl_c, (end[0], end[1], end[2] + 0.1), (s, s * 0.9, s * 0.62), (0, 0, rr.uniform(0, 6.28)), coll)

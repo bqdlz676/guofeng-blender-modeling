@@ -142,6 +142,16 @@ def hip_roof(name, cx, cy, z_eave, ridge_len, half_depth, H, mat_roof, mat_ridge
                 wx, wy = xf(x, y, cx, cy, rot)
                 pts.append((wx, wy, z))
             tube(f'{name}_rib{sign}_{ir}', pts, 0.058, mrib, coll, seg=5)
+            # 瓦当端头
+            t_e = 0.032
+            hl_e = rl + (el - rl) * (t_e ** 0.82) if hip else el
+            xe = u * hl_e * (1 + 0.035 * (abs(u) ** 4) * (t_e ** 4))
+            ye = sign * (t_e * half_depth + 0.022)
+            wx, wy = xf(xe, ye, cx, cy, rot)
+            ox, oy = xf(0, sign * 0.07, cx, cy, rot)
+            odx, ody = ox - cx, oy - cy
+            ze = z_eave + H * (1 - t_e ** 0.88) + upturn * (abs(u) ** 5) * (t_e ** 5) + 0.10
+            tube(f'{name}_wadang{sign}_{ir}', [(wx, wy, ze), (wx + odx, wy + ody, ze - 0.015)], 0.068, mat_ridge, coll, seg=8, caps=True)
     # 檐口瓦口/封檐板 + 檐下椽子排（前后檐）
     for sign in (-1, 1):
         fx, fy = xf(0, sign * (half_depth + 0.02), cx, cy, rot)
@@ -232,6 +242,17 @@ def pavilion_roof(name, cx, cy, z_eave, R, sides, H, mat_roof, mat_ridge, coll, 
                 wx, wy = xf(p.x, p.y, cx, cy, 0.0)
                 pts.append((wx, wy, z))
             tube(f'{name}_rib{k}_{ir}', pts, 0.056, mrib, coll, seg=5)
+            # 瓦当：每垄檐口端头短圆筒
+            p_e = v0.lerp(v1, (uu + 1) / 2.0) * 1.022
+            wx, wy = xf(p_e.x, p_e.y, cx, cy, 0.0)
+            bn = (v0.normalized() + v1.normalized())
+            if bn.length < 1e-4:
+                bn = v0.normalized()
+            bn.normalize()
+            bnwx, bnwy = xf(bn.x, bn.y, cx, cy, 0.0)
+            bdx, bdy = bnwx - cx, bnwy - cy
+            z_e_pt = z_eave + upturn * (abs(uu) ** 4) * 0.03 ** 5 + 0.052
+            tube(f'{name}_wadang{k}_{ir}', [(wx - bdx * 0.02, wy - bdy * 0.02, z_e_pt), (wx + bdx * 0.045, wy + bdy * 0.045, z_e_pt)], 0.064, mat_ridge, coll, seg=8, caps=True)
         # 檐口嵌边（瓦口）与檐下椽子
         ep = []
         for iu in range(9):
@@ -804,6 +825,25 @@ def pavilion(name, cx, cy, z0, R, sides, M, coll, col_h=3.0, roof_h=None, plaque
     z_eave = zf + col_h + 0.15
     rh = roof_h or R * 1.15
     pavilion_roof(name + '_roof', cx, cy, z_eave, R + 1.15, sides, rh, M['roof'], M['roof_dark'], coll, mat_rib=M.get('roof_rib'))
+    # 亭内梁架：放射椽 + 八角藻井环 + 雷公柱，暗部透出木构层次
+    hub_z = z_eave + rh * 0.66
+    nrad = sides * 2
+    for k in range(nrad):
+        a = (k + 0.5) * 2 * PI / nrad
+        pr = R * 0.92
+        px, py = cx + pr * math.cos(a), cy + pr * math.sin(a)
+        tube(f'{name}_raf{k}', [(px, py, z_eave - 0.03), (cx + math.cos(a) * R * 0.40, cy + math.sin(a) * R * 0.40, z_eave + rh * 0.30), (cx, cy, hub_z)],
+             0.052, M['wood_warm'], coll, seg=5, caps=False)
+    rr_ = R * 0.50
+    ring_z = z_eave + rh * 0.32
+    ring_pts = [(cx + rr_ * math.cos(2 * PI * k / 8), cy + rr_ * math.sin(2 * PI * k / 8), ring_z) for k in range(9)]
+    tube(f'{name}_caisson', ring_pts, 0.052, M['wood_warm'], coll, seg=5, caps=False)
+    rr2 = R * 0.78
+    ring_pts2 = [(cx + rr2 * math.cos(2 * PI * k / 8), cy + rr2 * math.sin(2 * PI * k / 8), z_eave + rh * 0.12) for k in range(9)]
+    tube(f'{name}_innerring', ring_pts2, 0.062, M['wood_warm'], coll, seg=5, caps=False)
+    cyl(name + '_kingpost', cx, cy, hub_z - 0.08, 0.075, 0.82, M['wood'], coll, seg=8)
+    # 顶部补光：从藻井内侧打亮放射椽与斗拱底面
+    point_light(f'L_{name}_ceil', cx, cy, z_eave + rh * 0.52, 26, (1.0, 0.66, 0.40), 0.42, coll)
     if plaque_text:
         pw = min(2.2, len(plaque_text) * 0.75 + 0.6)
         px, py = xf(0, -(R + 0.88), cx, cy, plaque_rot)
@@ -816,7 +856,7 @@ def pavilion(name, cx, cy, z0, R, sides, M, coll, col_h=3.0, roof_h=None, plaque
             point_light(f'L_{name}_{k}', px, py, z_eave - 0.78, 26, (1.0, 0.50, 0.20), 0.22, coll)
         # 亭心主灯：悬于攒尖顶下，解释并照亮木构与匾额
         lantern(f'{name}_lan_center', cx, cy, z_eave + 0.62, 0.60, M['lantern_amber'], coll, M['wood'])
-        point_light(f'L_{name}', cx, cy, z_eave + 0.08, 95, (1.0, 0.50, 0.20), 0.35, coll)
+        point_light(f'L_{name}', cx, cy, z_eave + 0.08, 118, (1.0, 0.52, 0.22), 0.35, coll)
     return zf
 
 

@@ -34,8 +34,8 @@ guofeng-blender-modeling/
 
 ## 大观园现状（2026-12-19）
 
-- 建模：Blender 5.3.1，全程序化生成，重建约 12 秒；约 **15,896 个对象 / 11,305,202 三角面 / 56 盏灯 / 13 个相机**。
-- 导出：按材质合并为 56 个材质网格（`mi_export/ply/` 约 350 MB，不入 Git，可由 `export_mi.py` 重建），`scene.json` 记录材质、灯光与相机。
+- 建模：Blender 5.3.1，全程序化生成，重建约 16 秒；约 **19,422 个对象 / 12,426,470 三角面 / 59 盏灯 / 13 个相机**。
+- 导出：按材质合并为 57 个材质网格（`mi_export/ply/` 约 385 MB，不入 Git，可由 `export_mi.py` 重建），`scene.json` 记录材质、灯光与相机。
 - 渲染：Mitsuba 3.9.1 `scalar_rgb` 路径追踪，成片 1920×1080 / 48 spp，线性帧经 `preview_grade.py`（远雾、贴水低雾、冷影暖亮、双层柔光、暗角与颗粒）统一调色。
 - 成片：十一景 1280×720 总览图、沁芳湖主镜与低机位两张 1920×1080、4096×2048 等距柱状全景及单文件 HTML 查看器。
 - 美术审计：`eastern-cinema-aesthetics` 的 `senyou`（森幽绿）模式；主镜与低机位均通过（暗部约 39%、高光 6–9%、饱和 32%、边缘暗于中心）。
@@ -62,11 +62,11 @@ DG_SUN_TO="-0.97,0.12,0.30" python3 render_mi.py --cams Cam_Lake --res 1920x1080
 # 5. 统一调色
 DG_SUN_TO="-0.97,0.12,0.30" python3 preview_grade.py --dir renders/final --cams Cam_Lake \
   --exp 0.78 --fog 0.0036 --fogmax 0.66 --mist 0.13 --sat 1.30 --contrast 0.22 \
-  --vig 0.36 --bloomt 0.36 --bloomw 0.16 --grain 0.008 --tag f5
+  --vig 0.36 --bloomt 0.36 --bloomw 0.16 --grain 0.008 --tag f7
 
 # 6. 美术量化审计
 python3 ../../materials/skills/eastern-cinema-aesthetics/scripts/audit_aesthetic_frame.py \
-  renders/final/Cam_Lake_f5.jpg --mood senyou
+  renders/final/Cam_Lake_f7.jpg --mood senyou
 ```
 
 > `dg_sky.py` 中默认太阳方位仍为早期东南向；暮色西向成片需要显式传入 `DG_SUN_TO="-0.97,0.12,0.30"`，`render_mi.py` 与 `preview_grade.py` 必须保持一致。
