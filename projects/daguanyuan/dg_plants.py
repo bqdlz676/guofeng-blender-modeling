@@ -389,25 +389,25 @@ def _lotus_flower_mesh(mat, mat_core):
         base = len(verts)
         dx, dy = math.cos(a), math.sin(a)
         px, py = -dy, dx
-        rows = 5
+        rows = 6
         for k in range(rows + 1):
             t = k / rows
             rad = r0 + (r1 - r0) * t
-            z = h * math.sin(t * 1.32) - droop * (t ** 2.3)
-            prof = math.sin(min(1.0, 0.12 + t * 0.90) * PI)
-            ww = w * (0.60 * prof + 0.40 * (1.0 - t ** 3.0))
+            z = h * math.sin(t * 1.34) - droop * (t ** 2.3)
+            prof = math.sin(min(1.0, 0.10 + t * 0.92) * PI)
+            # 圆头花瓣：尖端保留 15% 宽度，避免五角星式尖刺
+            ww = w * (0.64 * max(0.0, prof) + 0.36 * (1.0 - 0.85 * t ** 4.2))
             cx, cy = dx * rad, dy * rad
-            cup = ww * 0.30
-            verts.append((cx - px * ww, cy - py * ww, z + cup))
-            verts.append((cx, cy, z + ww * 0.08))
-            verts.append((cx + px * ww, cy + py * ww, z + cup))
+            cup = ww * 0.34
+            for q, zf in ((-1.0, 0.94), (-0.52, 0.22), (0.0, 0.0), (0.52, 0.22), (1.0, 0.94)):
+                verts.append((cx + px * ww * q, cy + py * ww * q, z + cup * (1.0 - q * q) + ww * (1.0 - abs(q)) * 0.06 * zf))
         for k in range(rows):
-            a0 = base + 3 * k; a1 = base + 3 * (k + 1)
-            faces.append((a0, a0 + 1, a1 + 1, a1)); mids.append(mat_idx)
-            faces.append((a0 + 1, a0 + 2, a1 + 2, a1 + 1)); mids.append(mat_idx)
-    layers = [(11, 0.05, 0.50, 0.185, 0.14, 0.11, 0.0, 0),
-              (10, 0.04, 0.35, 0.145, 0.27, 0.035, 0.30, 0),
-              (8, 0.025, 0.20, 0.100, 0.35, 0.0, 0.55, 1)]
+            b0 = base + 5 * k; b1 = base + 5 * (k + 1)
+            for q in range(4):
+                faces.append((b0 + q, b0 + q + 1, b1 + q + 1, b1 + q)); mids.append(mat_idx)
+    layers = [(12, 0.05, 0.50, 0.215, 0.15, 0.10, 0.0, 0),
+              (10, 0.04, 0.36, 0.168, 0.29, 0.035, 0.28, 0),
+              (8, 0.025, 0.21, 0.115, 0.37, 0.0, 0.52, 1)]
     for (n, r0, r1, w, h, droop, off, mi) in layers:
         for k in range(n):
             petal(2 * PI * k / n + off, r0, r1, w, h, droop, mi)
@@ -436,6 +436,7 @@ def init_plant_templates(M):
     PLANT_TPL = {}
     # 阔叶树冠：真实几何叶片簇（主叶 + 少量深色衬叶）
     PLANT_TPL['canopy_green'] = _leaf_cluster_mesh(11, M['leaf_green_l'], M['leaf_green_l'], n=138, n_secondary=32, leaf_len=0.240, leaf_w=0.130, squash=0.70)
+    PLANT_TPL['canopy_green_sun'] = _leaf_cluster_mesh(31, M['leaf_sun_l'], M['leaf_green_l'], n=128, n_secondary=40, leaf_len=0.232, leaf_w=0.122, squash=0.68)
     PLANT_TPL['canopy_deep'] = _leaf_cluster_mesh(21, M['leaf_deep_l'], M['leaf_deep_l'], n=90, leaf_len=0.205, leaf_w=0.118, squash=0.72)
     PLANT_TPL['canopy_pine'] = _leaf_cluster_mesh(12, M['pine_needle_l'], None, n=420, leaf_len=0.215, leaf_w=0.026, squash=0.72, needle=True)
     PLANT_TPL['canopy_willow'] = _leaf_cluster_mesh(13, M['leaf_willow_l'], M['leaf_willow_l'], n=175, n_secondary=46, leaf_len=0.142, leaf_w=0.058, squash=0.68)
@@ -452,6 +453,7 @@ def init_plant_templates(M):
     PLANT_TPL['bamboo_spray'] = _bamboo_spray_mesh(M['bamboo_leaf'])
     PLANT_TPL['reed'] = _reed_spray_mesh(M['reed'])
     PLANT_TPL['lotus_pad'] = _lotus_pad_mesh(M['lotus_leaf'])
+    PLANT_TPL['lotus_pad_sun'] = _lotus_pad_mesh(M['lotus_leaf_sun'])
     PLANT_TPL['lotus_flower'] = _lotus_flower_mesh(M['lotus_flower'], M['lotus_flower_inner'])
     # 竹竿：细长渐尖圆柱 × 竹节
     bm = bmesh.new()
@@ -563,7 +565,8 @@ def tree_broad(name, x, y, M, coll, kind='green', height=7.0, spread=3.3, cluste
             s = spread * rr.uniform(0.085, 0.145)
         else:
             s = spread * rr.uniform(0.155, 0.245) * (1.0 - 0.10 * math.hypot(px - x, py - y) / max(spread, 0.1))
-        inst_obj(f'{name}_can{k}', tpl, (px, py, pz), (s * rr.uniform(1.0, 1.45), s * rr.uniform(0.88, 1.30), s * rr.uniform(0.58, 0.86)), (rr.uniform(-0.32, 0.32), rr.uniform(-0.32, 0.32), rr.uniform(0, 2 * PI)), coll)
+        use_tpl = PLANT_TPL['canopy_green_sun'] if (kind == 'green' and rr.random() < 0.40 and not fringe) else tpl
+        inst_obj(f'{name}_can{k}', use_tpl, (px, py, pz), (s * rr.uniform(1.0, 1.45), s * rr.uniform(0.88, 1.30), s * rr.uniform(0.58, 0.86)), (rr.uniform(-0.32, 0.32), rr.uniform(-0.32, 0.32), rr.uniform(0, 2 * PI)), coll)
     return anchors
 
 
@@ -716,7 +719,7 @@ def banana_clump(name, x, y, s, M, coll, n_leaves=7):
 
 def lotus_cluster(name, cx, cy, rx, ry, n_pads, n_flowers, coll, M, seed=11, pad_scale=(0.34, 0.78)):
     rr = random.Random(seed)
-    tpl_p = PLANT_TPL['lotus_pad']; tpl_f = PLANT_TPL['lotus_flower']
+    tpl_p = PLANT_TPL['lotus_pad']; tpl_ps = PLANT_TPL['lotus_pad_sun']; tpl_f = PLANT_TPL['lotus_flower']
     pads = 0; tries = 0
     while pads < n_pads and tries < n_pads * 10:
         tries += 1
@@ -725,7 +728,7 @@ def lotus_cluster(name, cx, cy, rx, ry, n_pads, n_flowers, coll, M, seed=11, pad
         if not is_water(x, y):
             continue
         s = rr.uniform(*pad_scale)
-        inst_obj(f'{name}_p{pads}', tpl_p, (x, y, WATER_Z + 0.035 + rr.uniform(0, 0.03)), (s, s * rr.uniform(0.85, 1.1), s * rr.uniform(0.8, 1.2)),
+        inst_obj(f'{name}_p{pads}', (tpl_ps if rr.random() < 0.38 else tpl_p), (x, y, WATER_Z + 0.035 + rr.uniform(0, 0.03)), (s, s * rr.uniform(0.85, 1.1), s * rr.uniform(0.8, 1.2)),
                  (rr.uniform(-0.04, 0.04), rr.uniform(-0.04, 0.04), rr.uniform(0, 6.28)), coll)
         pads += 1
     fl = 0; tries = 0
@@ -739,7 +742,26 @@ def lotus_cluster(name, cx, cy, rx, ry, n_pads, n_flowers, coll, M, seed=11, pad
         z = WATER_Z + rr.uniform(0.10, 0.30)
         cyl(f'{name}_fs{fl}', x, y, WATER_Z - 0.1, 0.022, z - WATER_Z + 0.12, M['bamboo_culm'], coll, seg=5)
         inst_obj(f'{name}_f{fl}', tpl_f, (x, y, z + 0.10), (s, s, s), (rr.uniform(-0.15, 0.15), rr.uniform(-0.15, 0.15), rr.uniform(0, 6.28)), coll)
+        # 约四成花旁配一枚紧闭小花苞（同一花模板缩到 0.42，低挺出水面），丰富荷塘阶段感
+        if rr.random() < 0.42:
+            bx = x + rr.uniform(-0.45, 0.45); by = y + rr.uniform(-0.45, 0.45)
+            if is_water(bx, by):
+                bs = s * rr.uniform(0.38, 0.50)
+                cyl(f'{name}_bs{fl}', bx, by, WATER_Z - 0.1, 0.015, rr.uniform(0.26, 0.46), M['bamboo_culm'], coll, seg=5)
+                inst_obj(f'{name}_b{fl}', tpl_f, (bx, by, WATER_Z + 0.30), (bs * 0.72, bs * 0.72, bs * 1.35), (rr.uniform(-0.08, 0.08), rr.uniform(-0.08, 0.08), rr.uniform(0, 6.28)), coll)
         fl += 1
+    # 莲蓬：每丛 4–7 枚，成熟莲蓬的平顶剪影是荷塘辨识度很高的细节
+    for pd in range(rr.randint(3, 5)):
+        for _ in range(20):
+            a = rr.uniform(0, 2 * PI); r = rr.random() ** 0.7
+            x = cx + math.cos(a) * r * rx; y = cy + math.sin(a) * r * ry
+            if is_water(x, y):
+                h = rr.uniform(0.24, 0.52)
+                cyl(f'{name}_podst{pd}', x, y, WATER_Z - 0.1, 0.016, h + 0.1, M['bamboo_culm'], coll, seg=5)
+                lathe(f'{name}_pod{pd}', x, y, [(0.016, WATER_Z + h), (0.060, WATER_Z + h + 0.03), (0.108, WATER_Z + h + 0.085),
+                                                (0.122, WATER_Z + h + 0.112), (0.096, WATER_Z + h + 0.136), (0.045, WATER_Z + h + 0.132)],
+                      M['lotus_pod'], coll, seg=12, smooth=True)
+                break
 
 
 def reeds_cluster(name, cx, cy, rx, ry, n, coll, seed=33):

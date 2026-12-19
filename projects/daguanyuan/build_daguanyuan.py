@@ -190,7 +190,25 @@ z_moon = min(G(-37, -2), G(-37, 4), G(-37, 10)) - 0.15
 A.moon_wall('XXMoonWall', -37.0, 4.0, z_moon, 12.0, 3.22, 0.48, 1.16, M, COLL_WALL, rot=PI / 2, hole_z=1.32)
 A.plaque('XXMoonPlaque', '潇湘馆', -37.0 - 0.30, 4.0, z_moon + 2.90, 1.28, 0.44, M['plaque'], M['gold'], COLL_ARCH, rot=PI / 2)
 A.stone_lamp('XXMoonLampOut', -34.2, 6.2, G(-34.2, 6.2) - 0.02, 1.05, M['stone'], M['lantern_amber'], COLL_ARCH, light_energy=18)
-wall_level('XXWall_E_n', (-37, 10), (-37, 22), COLL_WALL, height=2.9)
+# 东墙北段：月洞门 + 两枚漏窗 + 壁柱/瓦帽/潮湿勒脚（主镜可见面，第四轮改造）
+_z0_xe = min(G(-37, 10), G(-37, 16), G(-37, 22)) - 0.35
+_top_xe = max(G(-37, 10), G(-37, 16), G(-37, 22)) + 2.9
+A.wall_straight('XXWall_E_n_s', (-37, 10), (-37, 13.0), _z0_xe, _top_xe - _z0_xe, 0.48, M, COLL_WALL)
+A.moon_wall('XXWall_E_moon', -37.0, 16.0, _z0_xe, 6.0, _top_xe - _z0_xe, 0.48, 0.98, M, COLL_WALL, rot=PI / 2, hole_z=1.20)
+A.wall_straight('XXWall_E_n_n', (-37, 19.0), (-37, 22), _z0_xe, _top_xe - _z0_xe, 0.48, M, COLL_WALL)
+for _nm, _pa, _pb in (('XXWall_E_d1', (-37, 10), (-37, 13.0)), ('XXWall_E_d2', (-37, 19.0), (-37, 22))):
+    A.wall_details(_nm, _pa, _pb, _z0_xe, _top_xe - _z0_xe, 0.48, M, COLL_WALL, pilaster_every=1.5, coping_every=0.33)
+A.wall_details('XXWall_E_dm', (-37, 13.0), (-37, 19.0), _z0_xe, _top_xe - _z0_xe, 0.48, M, COLL_WALL, pilaster_every=3.0, coping_every=0.33)
+A.wall_leak_window('XXLeakWin_S', -37.0, 11.55, _z0_xe + 1.42, 0.56, M, COLL_WALL, rot=PI / 2, thick=0.48, face=-1)
+A.wall_leak_window('XXLeakWin_N', -37.0, 20.45, _z0_xe + 1.42, 0.56, M, COLL_WALL, rot=PI / 2, thick=0.48, face=-1)
+# 月洞门两侧挂落藤蔓与粉花，软化石券边缘
+_rv = random.Random(9421)
+for _i, (_yy, _zz, _sc, _k) in enumerate([(13.35, 2.44, 0.34, 'canopy_shrub2'), (13.9, 2.56, 0.28, 'canopy_pink'),
+                                          (18.6, 2.42, 0.32, 'canopy_shrub2'), (18.05, 2.55, 0.27, 'canopy_pink'),
+                                          (15.1, 2.66, 0.24, 'canopy_pink'), (16.9, 2.68, 0.23, 'canopy_shrub2')]):
+    P.inst_obj(f'WallVine_{_i}', P.PLANT_TPL[_k], (-36.55, _yy, _zz), (_sc * 1.25, _sc, _sc * 0.9),
+               (_rv.uniform(-0.3, 0.3), _rv.uniform(-0.3, 0.3), _rv.uniform(0, 6.28)), COLL_PLANT)
+log('XX east wall moon gate/leak windows/detail done')
 # 竹丛：千百竿翠竹遮映
 n_bam = 0
 n_bam += P.bamboo_grove('XXBamboo_W', -55.0, 10.0, 2.8, 9.0, 84, M, COLL_PLANT, hmin=5.0, hmax=8.8, seed=21)
@@ -318,6 +336,56 @@ zf_lx, zr_lx = A.hall('LuxueHall', -40.5, 53.2, 8.2, 4.4, G(-40.5, 53.2) - 0.3, 
                       lanterns=2, lit=True)
 # 紫菱洲
 A.pavilion('ZilingPav', -22.2, 15.2, 0.02, 2.25, 4, M, COLL_ARCH, col_h=2.85, roof_h=2.65, plaque_text='紫菱洲', plaque_rot=math.pi / 2)
+A.pavilion('ZilingPav', -22.2, 15.2, 0.02, 2.25, 4, M, COLL_ARCH, col_h=2.85, roof_h=2.65, plaque_text='紫菱洲', plaque_rot=math.pi / 2)
+# ---------- 中景月洞花墙（第四轮主镜可见面：湖岸 x=-28.6, y24.4..32.2，正对主镜，门后真竹林出院） ----------
+_MWX = -28.6
+_z0_mw = min(G(_MWX, 24.4), G(_MWX, 26.0), G(_MWX, 28.45), G(_MWX, 30.9), G(_MWX, 32.2)) - 0.30
+_top_mw = max(G(_MWX, 24.4), G(_MWX, 26.0), G(_MWX, 28.45), G(_MWX, 30.9), G(_MWX, 32.2)) + 3.18
+_h_mw = _top_mw - _z0_mw
+A.wall_straight('MidWall_S', (_MWX, 24.4), (_MWX, 26.0), _z0_mw, _h_mw, 0.50, M, COLL_WALL, mat_cap=M['roof_rib'])
+A.moon_wall('MidWall_Moon', _MWX, 28.45, _z0_mw, 4.9, _h_mw, 0.50, 0.98, M, COLL_WALL, rot=PI / 2, hole_z=1.36, mat_cap=M['roof_rib'])
+A.wall_straight('MidWall_N', (_MWX, 30.9), (_MWX, 32.2), _z0_mw, _h_mw, 0.50, M, COLL_WALL, mat_cap=M['roof_rib'])
+for _nm, _pa, _pb in (('MidWall_dS', (_MWX, 24.4), (_MWX, 26.0)), ('MidWall_dN', (_MWX, 30.9), (_MWX, 32.2))):
+    A.wall_details(_nm, _pa, _pb, _z0_mw, _h_mw, 0.50, M, COLL_WALL, pilaster_every=0.8, coping_every=0.30)
+A.wall_details('MidWall_dM', (_MWX, 26.0), (_MWX, 30.9), _z0_mw, _h_mw, 0.50, M, COLL_WALL, pilaster_every=2.45, coping_every=0.30)
+A.wall_leak_window('MidLeak_S', _MWX, 25.2, _z0_mw + 1.95, 0.47, M, COLL_WALL, rot=PI / 2, thick=0.50, face=-1)
+A.wall_leak_window('MidLeak_N', _MWX, 31.55, _z0_mw + 1.95, 0.47, M, COLL_WALL, rot=PI / 2, thick=0.50, face=-1)
+# 门边石灯
+A.stone_lamp('MidWallLamp_S', _MWX + 0.75, 26.42, G(_MWX + 0.75, 26.42) - 0.02, 1.05, M['stone'], M['lantern_amber'], COLL_ARCH, light_energy=20)
+# 墙后一进院落：小阁探出墙头 + 门洞内一丛翠竹（真穿透可见）
+A.pavilion('BackCourtPav', -35.6, 32.1, G(-35.6, 32.1) - 0.22, 1.95, 4, M, COLL_ARCH, col_h=2.62, roof_h=2.68, railing=True)
+P.bamboo_grove('MidGateBamboo', -32.0, 29.4, 1.55, 2.4, 34, M, COLL_PLANT, hmin=3.4, hmax=5.6, seed=941)
+# 墙头藤蔓与粉花
+_rv2 = random.Random(9412)
+for _i, (_yy, _zz, _sc, _k) in enumerate([(26.15, _top_mw - 0.12, 0.32, 'canopy_shrub2'), (26.65, _top_mw + 0.00, 0.26, 'canopy_pink'),
+                                          (30.65, _top_mw - 0.07, 0.32, 'canopy_shrub2'), (30.15, _top_mw + 0.04, 0.26, 'canopy_pink'),
+                                          (27.35, _top_mw + 0.12, 0.22, 'canopy_pink'), (29.55, _top_mw + 0.12, 0.22, 'canopy_shrub2')]):
+    P.inst_obj(f'MidWallVine_{_i}', P.PLANT_TPL[_k], (_MWX + 0.62, _yy, _zz), (_sc * 1.25, _sc, _sc * 0.9),
+               (_rv2.uniform(-0.3, 0.3), _rv2.uniform(-0.3, 0.3), _rv2.uniform(0, 6.28)), COLL_PLANT)
+# 墙前桃李：左前粉桃，墙后白梨
+if G(-25.4, 23.4) > N.WATER_Z + 0.1:
+    P.tree_broad('MidPeach', -25.4, 23.4, M, COLL_PLANT, kind='pink', height=6.0, spread=2.9, clusters=15, seed=951)
+if G(-33.2, 25.4) > N.WATER_Z + 0.1:
+    P.tree_broad('MidPear', -33.2, 25.4, M, COLL_PLANT, kind='white', height=5.8, spread=2.7, clusters=12, seed=952)
+# 门后小灯与花灌木：透过月洞可见一点暖光与竹影
+A.stone_lamp('MidGateLampBack', -30.65, 28.85, G(-30.65, 28.85) - 0.02, 0.95, M['stone'], M['lantern_amber'], COLL_ARCH, light_energy=26)
+for _bi, (_bx, _by, _k, _sc) in enumerate([(-24.6, 12.2, 'pink', 0.42), (-25.2, 15.6, 'white', 0.38), (-24.4, 18.8, 'pink', 0.40),
+                                           (-22.6, 21.2, 'white', 0.36), (-27.9, 22.6, 'pink', 0.34), (-31.6, 24.2, 'white', 0.36)]):
+    _bz = G(_bx, _by)
+    if N.water_metric(_bx, _by) < -0.05 and _bz > N.WATER_Z + 0.1:
+        P.inst_obj(f'ShoreBlossom_{_bi}', P.PLANT_TPL['canopy_' + _k], (_bx, _by, _bz + 0.55), (_sc * 1.25, _sc, _sc * 0.95),
+                   (0, 0, (_bi * 1.37 + 0.4)), COLL_PLANT)
+log('Mid moon wall + back court built')
+# 锦鲤：只放在可见且确为水面的点（近景左下水域、船侧、荷丛边）
+_koi_spots = [(11.4, 11.4, 2.5), (12.6, 12.4, 2.9), (11.9, 13.7, 2.2),
+              (10.1, 12.7, 2.6), (13.3, 13.4, 2.0), (1.6, 11.4, 2.1)]
+_koi_ok = [(x, y, a) for (x, y, a) in _koi_spots if N.is_water(x, y)]
+PR.add_koi(M, COLL_PLANT, _koi_ok)
+# 归鸟：掠过主镜天窗的晚霞（世界坐标对应画面上部开口）
+PR.add_birds(M, COLL_PLANT, [(-62.3, 23.0, 17.8, 1.9, 0.35, 0.18), (-67.0, 26.0, 17.5, 1.5, 0.42, 0.22),
+                             (-71.1, 29.2, 20.6, 1.3, 0.30, 0.15), (-54.4, 36.4, 15.1, 1.7, 0.48, 0.20),
+                             (-61.4, 44.3, 20.0, 1.4, 0.25, 0.12), (-61.3, 20.1, 13.8, 1.6, 0.38, 0.24)])
+log('koi', len(_koi_ok), 'and birds added')
 A.bridge_flat('ZilingBridge', (-25.4, 14.4), (-23.9, 15.05), 0.24, 2.0, M, COLL_ARCH, thickness=0.24)
 # 沿湖柳树
 willows = [(-22.0, 24.0, (0.25, 0.10), 6.8, 3.9), (-12.0, 31.5, (0.15, -0.2), 6.2, 3.5), (20.5, 20.5, (-0.25, -0.05), 6.6, 3.8),
@@ -423,8 +491,8 @@ trees = [
     ('green', 40.0, -42.0, 7.6, 3.2, 441), ('pine', 56.0, -48.0, 10.2, 3.5, 442),
     ('green', 18.0, -49.0, 7.4, 3.1, 443), ('green', -20.0, -50.0, 7.6, 3.2, 444),
     ('maple', 4.0, -52.5, 6.6, 2.9, 445), ('green', -42.0, -46.0, 7.8, 3.2, 446),
-    ('green', -27.0, 23.0, 8.2, 3.5, 451), ('maple', -35.0, 29.0, 7.4, 3.2, 452),
-    ('pine', -26.5, 34.0, 10.6, 3.7, 453), ('green', -38.0, 14.0, 8.0, 3.4, 454),
+    ('green', -33.8, 19.6, 8.4, 3.5, 451), ('maple', -36.0, 28.6, 7.4, 3.2, 452),
+    ('pine', -24.3, 22.0, 10.6, 3.7, 453), ('green', -38.0, 14.0, 8.0, 3.4, 454),
     ('green', -31.0, 8.0, 7.6, 3.3, 455), ('green', 12.0, 39.0, 8.2, 3.5, 456),
     ('green', -40.0, 20.0, 10.4, 4.4, 461), ('maple', -43.0, 26.5, 9.6, 4.2, 462),
     ('green', -38.5, 35.5, 10.8, 4.5, 463), ('green', -29.5, 41.0, 9.8, 4.1, 464),
@@ -487,6 +555,27 @@ for i, (sx, sy) in enumerate(spots[:140]):
 log('shrubs', len(spots[:140]))
 # 地被野草野花 / 岚雾片 / 水面荷灯 / 萤火 / 花瓣
 n_gc = P.scatter_groundcover(M, COLL_PLANT)
+n_gc = P.scatter_groundcover(M, COLL_PLANT)
+# 近岸花境：沿水际补白花/粉花/高草，主镜左下与中景水岸可见（第四轮）
+import random as _rnd
+_fr = _rnd.Random(4477)
+for _fi, (_cx, _cy, _rx, _ry, _n) in enumerate([(-25.0, 14.5, 2.4, 2.4, 34), (-27.0, 19.5, 2.6, 2.6, 40), (-23.5, 25.0, 2.2, 2.4, 30),
+                                                (-15.0, 23.5, 2.4, 2.2, 30), (-12.0, 15.5, 2.0, 2.0, 24)]):
+    _cnt = 0; _tries = 0
+    while _cnt < _n and _tries < _n * 20:
+        _tries += 1
+        _a = _fr.uniform(0, 6.283); _r = _fr.random() ** 0.7
+        _x = _cx + math.cos(_a) * _r * _rx; _y = _cy + math.sin(_a) * _r * _ry
+        _m = N.water_metric(_x, _y)
+        if not (-0.52 < _m < -0.015):
+            continue
+        _z = G(_x, _y)
+        _kind = 'flower_tuft' if (_cnt % 3 == 0) else ('grass_tuft' if _cnt % 3 == 1 else 'reed')
+        _s = _fr.uniform(0.8, 1.35) if _kind != 'reed' else _fr.uniform(0.45, 0.72)
+        P.inst_obj(f'ShoreFlora_{_fi}_{_cnt}', P.PLANT_TPL[_kind], (_x, _y, _z - 0.02), (_s, _s, _s * _fr.uniform(0.85, 1.25)),
+                   (0, 0, _fr.uniform(0, 6.28)), COLL_PLANT)
+        _cnt += 1
+log('shore flora placed')
 log('groundcover', n_gc)
 N.mist_cards(M, COLL_PLANT)
 P.fireflies_and_petals(M, COLL_PLANT, lantern_spots=[(-25, 42), (-31, 43.5), (-38, 44), (-36, 39.5), (-28, 40)])
@@ -495,6 +584,13 @@ log('fireflies/petals/lanterns placed')
 # ---------- 舞台：世界、灯、合成、相机、渲染 ----------
 S.setup_world(scene, strength=0.62)
 S.setup_lights(COLL_LIGHT)
+# 第四轮：船侧低位暖光（照亮镜头所见的船壳板缝与船夫衣褶，不改变逆光主调）
+def _dg_point(name, loc, energy, color, radius=0.6):
+    ld = bpy.data.lights.new(name, 'POINT'); ld.energy = energy; ld.color = color; ld.shadow_soft_size = radius
+    lo = bpy.data.objects.new(name, ld); lo.location = loc; lo.data.use_shadow = False
+    COLL_LIGHT.objects.link(lo)
+_dg_point('BoatRim', (0.85, 12.2, N.WATER_Z + 1.15), 78.0, (1.0, 0.72, 0.44))
+_dg_point('LakeBounce', (7.5, 8.8, N.WATER_Z + 0.9), 18.0, (1.0, 0.78, 0.52))
 S.setup_compositor(scene)
 S.setup_render(scene, res=(1280, 720), samples=20)
 E = {

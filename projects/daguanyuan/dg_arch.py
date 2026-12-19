@@ -1164,3 +1164,70 @@ def interior_yihong(cx, cy, zf, M, coll):
         lantern(f'yh_int_lan{sx}', cx + sx, cy - 0.6, zf + 2.55, 0.50, M['lantern_amber'], coll, M['wood'])
     point_light('L_yh_room', cx - 0.3, cy - 0.6, zf + 2.30, 58, (1.0, 0.56, 0.28), 0.8, coll)
     point_light('L_yh_bed', cx + 2.4, cy + 0.2, zf + 2.05, 18, (1.0, 0.52, 0.24), 0.5, coll)
+
+
+# ================= 花墙细节（第四轮：月洞/漏窗/壁柱/墙帽瓦/潮湿勒脚） =================
+
+def wall_leak_window(name, cx, cy, zc, r, M, coll, rot=0.0, thick=0.48, face=-1):
+    """在直墙外侧贴一枚圆形漏窗：石圈 + 深色瓦格 + 苔绿底片，打破长墙的空与平。
+    face=-1 表示本地 -Y 面（即世界东/南向外侧）。"""
+    c, s = math.cos(rot), math.sin(rot)
+
+    def W(lx, ly, lz):
+        return (cx + lx * c - ly * s, cy + lx * s + ly * c, zc + lz)
+
+    # 苔绿底片（略内凹），读作漏窗后的竹影
+    rr = r * 0.92
+    n = 20
+    verts = [W(0.0, face * (thick * 0.5 + 0.012), 0.0)]
+    for k in range(n):
+        a = 2 * math.pi * k / n
+        verts.append(W(math.cos(a) * rr, face * (thick * 0.5 + 0.012), math.sin(a) * rr))
+    faces = []
+    for k in range(n):
+        a = 1 + k; b = 1 + (k + 1) % n
+        faces.append((0, a, b) if face < 0 else (0, b, a))
+    mesh_obj(name + '_disc', verts, faces, M['moss'], coll)
+    # 石券外圈
+    ly = face * (thick * 0.5 + 0.045)
+    pts = [W(math.cos(2 * math.pi * k / 24) * (r + 0.035), ly, math.sin(2 * math.pi * k / 24) * (r + 0.035)) for k in range(25)]
+    tube(name + '_ring', pts, 0.072, M['stone'], coll, seg=7, caps=False)
+    # 瓦花格：横竖各三道，端部收在圆内
+    bars = []
+    for f in (-0.48, 0.0, 0.48):
+        d = f * r
+        h = math.sqrt(max(r * r - d * d, 0.01))
+        bars.append((W(-h, ly + face * 0.022, d), W(h, ly + face * 0.022, d)))
+        bars.append((W(d, ly + face * 0.022, -h), W(d, ly + face * 0.022, h)))
+    for i, (a, b) in enumerate(bars):
+        tube(f'{name}_bar{i}', [a, b], 0.030, M['roof'], coll, seg=5)
+    # 内圈小菱花
+    pts2 = [W(math.cos(2 * math.pi * k / 4 + math.pi / 4) * (r * 0.42), ly + face * 0.018, math.sin(2 * math.pi * k / 4 + math.pi / 4) * (r * 0.42)) for k in range(5)]
+    tube(name + '_lozenge', pts2, 0.024, M['stone'], coll, seg=5, caps=False)
+
+
+def wall_details(name, p0, p1, z0, height, thick, M, coll, pilaster_every=2.4, coping_every=0.34):
+    """直墙附加层：潮湿勒脚、壁柱、墙帽筒瓦排。全部为浅层贴附，不改墙体拓扑。"""
+    dx, dy = p1[0] - p0[0], p1[1] - p0[1]
+    L = math.hypot(dx, dy); ang = math.atan2(dy, dx)
+    mx, my = (p0[0] + p1[0]) * 0.5, (p0[1] + p1[1]) * 0.5
+    # 潮湿勒脚（石脚 + 苔线）
+    box(name + '_damp', mx, my, z0 + 0.42, L, thick + 0.10, 0.52, M['stone_wall'], coll, rot=ang)
+    box(name + '_mossline', mx, my, z0 + 0.46, L, thick + 0.13, 0.19, M['moss'], coll, rot=ang)
+    # 壁柱（打破白墙连续平直）
+    npil = max(1, int(round(L / pilaster_every)))
+    for i in range(npil + 1):
+        t = i / npil
+        px = p0[0] + dx * t; py = p0[1] + dy * t
+        box(f'{name}_pil{i}', px, py, z0 + 0.40, 0.17, thick + 0.15, height - 0.40, M['plaster'], coll, rot=ang)
+        box(f'{name}_pilbase{i}', px, py, z0 + 0.42, 0.25, thick + 0.23, 0.46, M['stone_wall'], coll, rot=ang)
+    # 墙帽筒瓦排：沿墙长密排横向短瓦筒，形成可辨识的瓦顶节奏
+    nc = max(2, int(L / coping_every))
+    for i in range(nc):
+        t = (i + 0.5) / nc
+        px = p0[0] + dx * t; py = p0[1] + dy * t
+        hw = thick * 0.5 + 0.21
+        nx, ny = -dy / L, dx / L
+        a = (px - nx * hw, py - ny * hw, z0 + height + 0.245)
+        b = (px + nx * hw, py + ny * hw, z0 + height + 0.245)
+        tube(f'{name}_tile{i}', [a, b], 0.052, M['roof_rib'], coll, seg=5)

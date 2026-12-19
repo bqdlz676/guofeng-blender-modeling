@@ -312,15 +312,24 @@ def make_materials():
     M['bamboo_culm'] = noise_mat('bamboo_culm', (0.040, 0.060, 0.030), (0.115, 0.135, 0.068), scale=6.0, bump=0.25, rough=0.55, spec=0.35)
     M['bamboo_leaf'] = noise_mat('bamboo_leaf', (0.020, 0.038, 0.024), (0.072, 0.096, 0.050), scale=8.0, bump=0.25, rough=0.88)
     M['lotus_leaf'] = noise_mat('lotus_leaf', (0.022, 0.044, 0.034), (0.065, 0.090, 0.062), scale=5.0, bump=0.35, rough=0.62, spec=0.34)
+    # 受光新荷与成熟莲蓬（第四轮：区分嫩叶/莲蓬，避免莲蓬读成白蘑菇）
+    M['lotus_leaf_sun'] = noise_mat('lotus_leaf_sun', (0.045, 0.085, 0.036), (0.115, 0.165, 0.060), scale=5.0, bump=0.35, rough=0.58, spec=0.36)
+    M['lotus_pod'] = noise_mat('lotus_pod', (0.16, 0.115, 0.045), (0.30, 0.225, 0.090), scale=7.0, bump=0.4, rough=0.86)
     M['lotus_flower'] = noise_mat('lotus_flower', (0.32, 0.14, 0.14), (0.68, 0.42, 0.38), scale=6.0, bump=0.2, rough=0.8)
     M['lotus_flower_inner'] = simple_mat('lotus_flower_inner', (0.68, 0.52, 0.45), rough=0.82, spec=0.14)
     M['reed'] = noise_mat('reed', (0.085, 0.078, 0.045), (0.23, 0.20, 0.11), scale=6.0, bump=0.2, rough=0.92)
     M['reed_plume'] = simple_mat('reed_plume', (0.36, 0.29, 0.19), rough=0.95, spec=0.05)
     M['water'] = water_mat('water')
+    # 第四轮水面点景：锦鲤与飞鸟
+    M['koi_orange'] = simple_mat('koi_orange', (0.86, 0.28, 0.06), rough=0.30, spec=0.45)
+    M['koi_white'] = simple_mat('koi_white', (0.86, 0.82, 0.72), rough=0.32, spec=0.42)
+    M['bird'] = simple_mat('bird', (0.05, 0.045, 0.055), rough=0.9, spec=0.05)
     M['moon'] = simple_mat('moon_disc', (1.0, 0.92, 0.78), rough=0.5, emission=(1.0, 0.86, 0.68), emit=2.2)
     M['firefly'] = simple_mat('firefly', (1.0, 0.6, 0.22), rough=0.4, emission=(1.0, 0.55, 0.16), emit=3.2)
     # 透光叶片材质（几何叶片用）
     M['leaf_green_l'] = foliage_mat('leaf_green_l', (0.022, 0.050, 0.026), (0.090, 0.135, 0.058), trans_fac=0.38, bias=1.45)
+    # 受光新叶：树冠外缘提亮偏黄绿，拉开明暗层次（第四轮）
+    M['leaf_sun_l'] = foliage_mat('leaf_sun_l', (0.060, 0.120, 0.032), (0.210, 0.300, 0.090), trans_fac=0.42, bias=1.5)
     M['leaf_deep_l'] = foliage_mat('leaf_deep_l', (0.010, 0.026, 0.016), (0.040, 0.075, 0.038), trans_fac=0.22, bias=1.20)
     M['leaf_willow_l'] = foliage_mat('leaf_willow_l', (0.050, 0.082, 0.030), (0.150, 0.185, 0.072), trans_fac=0.42, bias=1.4)
     M['leaf_pink_l'] = foliage_mat('leaf_pink_l', (0.235, 0.085, 0.095), (0.560, 0.255, 0.270), trans_fac=0.45, bias=1.35, scale=6.0)

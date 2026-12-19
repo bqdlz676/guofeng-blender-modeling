@@ -18,7 +18,7 @@ PALETTE = {
     # ---------- 建筑：日光下的真实反照率，釉面瓦/湿石/朱漆带粗糙高光 ----------
     'roof_slate': ('diffuse', (0.060, 0.100, 0.140)),      # 青灰筒瓦，微雨湿釉光
     'roof_ridge': ('diffuse', (0.035, 0.055, 0.075)),
-    'roof_rib': ('diffuse', (0.095, 0.132, 0.172)),         # 筒瓦垄，略亮以读出瓦行
+    'roof_rib': ('diffuse', (0.145, 0.195, 0.255)),         # 筒瓦垄，略亮以读出瓦行
     'thatch': ('diffuse', (0.38, 0.30, 0.17)),
     'bark_roof': ('diffuse', (0.22, 0.18, 0.13)),
     'stone_wall': ('diffuse', (0.40, 0.385, 0.335)),
@@ -30,7 +30,7 @@ PALETTE = {
     'paper_lit': ('emit', (0.60, 0.50, 0.34), (1.0, 0.62, 0.34), 0.22),
     'paper_dim': ('emit', (0.50, 0.42, 0.30), (1.0, 0.58, 0.32), 0.11),
     'lantern_red': ('emit', (0.42, 0.06, 0.025), (1.0, 0.17, 0.05), 0.95),
-    'lantern_amber': ('emit', (0.55, 0.32, 0.11), (1.0, 0.46, 0.15), 0.60),
+    'lantern_amber': ('emit', (0.55, 0.30, 0.10), (1.0, 0.40, 0.10), 0.34),
     'firefly': ('emit', (1.0, 0.6, 0.22), (1.0, 0.55, 0.16), 1.15),
     'fabric_red': ('diffuse', (0.42, 0.075, 0.055)),
     'fabric_teal': ('diffuse', (0.055, 0.19, 0.19)),
@@ -52,6 +52,7 @@ PALETTE = {
     'terrain_relief': ('tex', 'terrain_v3.png', None),
     'plaque': ('tex', 'plaque_v4.png', None),
     # ---------- 自然 ----------
+    'water': ('water', 1.333, 0.016),   # 第四轮：水面此前漏出色板被渲染器跳过，补回后才有真实倒影与波光
     'soil': ('diffuse', (0.15, 0.125, 0.085)),
     'moss': ('diffuse', (0.10, 0.19, 0.065)),
     'field': ('diffuse', (0.13, 0.20, 0.07)),
@@ -59,25 +60,30 @@ PALETTE = {
     'trunk_bark': ('tex', 'bark_trunk.png', None),
     'willow_bark': ('tex', 'willow_bark_trunk.png', None),
     'pine_needle': ('diffuse', (0.040, 0.105, 0.060)),
-    'leaf_green': ('diffuse', (0.070, 0.190, 0.052)),
+    'leaf_green': ('diffuse', (0.075, 0.210, 0.052)),
+    'leaf_sun_l': ('diffuse', (0.215, 0.360, 0.085)),
     'leaf_willow': ('diffuse', (0.105, 0.210, 0.058)),
     'leaf_blossom': ('diffuse', (0.58, 0.20, 0.27)),
     'leaf_blossom_white': ('diffuse', (0.64, 0.57, 0.50)),
     'leaf_maple': ('diffuse', (0.44, 0.10, 0.035)),
     'bamboo_culm': ('diffuse', (0.10, 0.175, 0.062)),
     'bamboo_leaf': ('diffuse', (0.075, 0.195, 0.052)),
-    'lotus_leaf': ('diffuse', (0.038, 0.092, 0.048)),
-    'lotus_flower': ('diffuse', (0.52, 0.26, 0.25)),
-    'lotus_flower_inner': ('diffuse', (0.74, 0.56, 0.50)),
-    'reed': ('diffuse', (0.28, 0.245, 0.125)),
+    'lotus_leaf': ('diffuse', (0.036, 0.088, 0.048)),
+    'lotus_leaf_sun': ('diffuse', (0.085, 0.170, 0.062)),
+    'lotus_pod': ('diffuse', (0.32, 0.235, 0.085)),
+    'lotus_flower': ('diffuse', (0.74, 0.36, 0.37)),
+    'lotus_flower_inner': ('diffuse', (0.88, 0.72, 0.64)),
+    'reed': ('diffuse', (0.36, 0.315, 0.155)),
     'reed_plume': ('diffuse', (0.44, 0.36, 0.24)),
     'grass_l': ('diffuse', (0.10, 0.23, 0.06)),
     'shrub_l': ('diffuse', (0.07, 0.18, 0.05)),
-    'water': ('water', 1.333, 0.045),
+    'koi_orange': ('diffuse', (0.98, 0.34, 0.05)),
+    'koi_white': ('diffuse', (0.95, 0.60, 0.28)),
+    'bird': ('diffuse', (0.06, 0.055, 0.065)),
     # 树冠叶团实例模板（export 材质名带 _l 后缀；此前漏配导致所有树只剩光杆）
-    'leaf_green_l': ('diffuse', (0.100, 0.250, 0.062)),
+    'leaf_green_l': ('diffuse', (0.108, 0.285, 0.060)),
     'leaf_deep_l': ('diffuse', (0.035, 0.090, 0.040)),
-    'leaf_willow_l': ('diffuse', (0.165, 0.300, 0.072)),
+    'leaf_willow_l': ('diffuse', (0.180, 0.325, 0.078)),
     'pine_needle_l': ('diffuse', (0.042, 0.120, 0.058)),
     'leaf_maple_l': ('diffuse', (0.470, 0.120, 0.042)),
     'leaf_pink_l': ('diffuse', (0.660, 0.300, 0.360)),
@@ -183,6 +189,9 @@ def build_scene(meta, cam_name, width, height, spp, fog=True, sky_path=None):
                          'irradiance': rgb((0.85, 1.05, 1.40))}
     scene['sky_top'] = {'type': 'directional', 'direction': [0.05, -0.10, -0.99],
                         'irradiance': rgb((0.60, 0.72, 0.86))}
+    # 东侧湖面反照的暖灰补光：托亮朝向镜头的墙面/檐口细节，不抢逆光主调（第四轮）
+    scene['bounce_fill'] = {'type': 'directional', 'direction': [-0.80, -0.22, -0.55],
+                            'irradiance': rgb((1.15, 0.90, 0.64))}
     li = 0
     for L in meta['lights']:
         c = np.array(L['color'], np.float64)

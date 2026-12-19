@@ -37,12 +37,14 @@ if __name__ == '__main__':
     ap.add_argument('--bloomw', type=float, default=0.14)
     ap.add_argument('--contrast', type=float, default=0.16)
     ap.add_argument('--grain', type=float, default=0.008)
+    ap.add_argument('--shaft', type=float, default=0.38)
+    ap.add_argument('--white', type=float, default=0.985)
     ap.add_argument('--tag', default='v4')
     a = ap.parse_args()
     meta = json.load(open(os.path.join(ROOT, 'mi_export', 'scene.json')))
     kw = dict(fog_density=a.fog, fog_max=a.fogmax, mist_strength=a.mist, mist_height=a.misth,
               sky_gain=a.skygain, bloom_tight=a.bloomt, bloom_wide=a.bloomw, vignette=a.vig,
-              saturation=a.sat, contrast=a.contrast, grain=a.grain)
+              saturation=a.sat, contrast=a.contrast, grain=a.grain, shaft_strength=a.shaft, white=a.white)
     for cam in a.cams.split(','):
         lin = np.load(os.path.join(ROOT, a.dir, cam + '_linear.npy'))
         dep = np.load(os.path.join(ROOT, a.dir, cam + '_depth.npy'))
