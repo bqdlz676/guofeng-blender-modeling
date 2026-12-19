@@ -1,0 +1,7 @@
+interface:
+  display_name: "项目奖惩法"
+  short_description: "项目运行法：元规则·正负奖励账本·阶段改写"
+  default_prompt: "使用 $mystery-revival-setting 帮我完成……"
+
+policy:
+  allow_implicit_invocation: true

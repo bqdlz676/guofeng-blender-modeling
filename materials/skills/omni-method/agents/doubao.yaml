@@ -1,0 +1,7 @@
+interface:
+  display_name: "总工法手册"
+  short_description: "把做事方法汇成一份手册：工程、设计、踩坑、清理、逆向、写作、视觉审美和 Blender 场景制作"
+  default_prompt: "使用 $omni-method 按总工法手册的流程和方法把活干完，带证据汇报"
+
+policy:
+  allow_implicit_invocation: true

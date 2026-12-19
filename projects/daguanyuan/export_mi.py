@@ -1,0 +1,211 @@
+# -*- coding: utf-8 -*-
+"""把 daguanyuan.blend 的几何/灯光/相机导出为 Mitsuba 3 所需资源（Blender 仅作建模端）。
+输出: mi_export/ply/<mat>.ply  mi_export/scene.json  mi_export/terrain_colors.npy  mi_export/terrain_xy.npy
+"""
+import bpy, json, os, time
+import numpy as np
+from mathutils import Vector
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(ROOT, 'mi_export')
+PLY = os.path.join(OUT, 'ply')
+os.makedirs(PLY, exist_ok=True)
+
+# 使用贴图的材质（导出时按三角角点拆点以保留 UV 接缝）
+TEXTURED = {'plaster', 'plaster_ochre', 'plaster_red', 'wood_dark', 'wood_warm', 'column_red',
+            'column_dark', 'floor_wood', 'stone_base', 'pave', 'pave_wet', 'plaque', 'terrain_relief'}
+SKIP = {'mist_haze'}
+
+
+def write_ply(path, verts, normals, faces=None, tris=None, uv=None):
+    verts = np.ascontiguousarray(verts, dtype=np.float32)
+    normals = np.ascontiguousarray(normals, dtype=np.float32)
+    nv = verts.shape[0]
+    if tris is not None:
+        nt = tris.shape[0]
+        header = ["ply", "format binary_little_endian 1.0", f"element vertex {nv}",
+                  "property float x", "property float y", "property float z",
+                  "property float nx", "property float ny", "property float nz"]
+        if uv is not None:
+            header += ["property float s", "property float t"]
+        header += [f"element face {nt}", "property list uchar int vertex_indices", "end_header", ""]
+        with open(path, 'wb') as f:
+            f.write(("\n".join(header)).encode('ascii'))
+            vdata = np.empty((nv, 6 + (2 if uv is not None else 0)), dtype=np.float32)
+            vdata[:, 0:3] = verts; vdata[:, 3:6] = normals
+            if uv is not None:
+                vdata[:, 6:8] = np.ascontiguousarray(uv, dtype=np.float32)
+            vdata.tofile(f)
+            fdata = np.empty(nt, dtype=[('n', 'u1'), ('a', '<i4'), ('b', '<i4'), ('c', '<i4')])
+            fdata['n'] = 3; fdata['a'] = tris[:, 0]; fdata['b'] = tris[:, 1]; fdata['c'] = tris[:, 2]
+            fdata.tofile(f)
+    else:
+        nt = faces.shape[0]
+        header = ["ply", "format binary_little_endian 1.0", f"element vertex {nv}",
+                  "property float x", "property float y", "property float z",
+                  "property float nx", "property float ny", "property float nz",
+                  f"element face {nt}", "property list uchar int vertex_indices", "end_header", ""]
+        with open(path, 'wb') as f:
+            f.write(("\n".join(header)).encode('ascii'))
+            vdata = np.empty((nv, 6), dtype=np.float32)
+            vdata[:, 0:3] = verts; vdata[:, 3:6] = normals
+            vdata.tofile(f)
+            fdata = np.empty(nt, dtype=[('n', 'u1'), ('a', '<i4'), ('b', '<i4'), ('c', '<i4')])
+            fdata['n'] = 3; fdata['a'] = faces[:, 0]; fdata['b'] = faces[:, 1]; fdata['c'] = faces[:, 2]
+            fdata.tofile(f)
+
+
+def _tri_dtype(n):
+    return np.dtype([('a', '<i4'), ('b', '<i4'), ('c', '<i4'), ('d', '<i4')])
+
+
+def export_scene():
+    t0 = time.time()
+    deps = bpy.context.evaluated_depsgraph_get()
+    acc = {}   # mat -> dict(verts=[], normals=[], tris=[], uvs=[], nv=0)
+    counts = {}
+    terrain_obj = None
+    n_font = 0
+    for ob in bpy.data.objects:
+        if ob.type not in ('MESH', 'FONT'):
+            continue
+        ev = None
+        if ob.type == 'FONT':
+            # 文字对象转为求值网格再导出（此前只导 MESH，匾额题字在 Mitsuba 里全部丢失）
+            try:
+                ev = ob.evaluated_get(deps)
+                me = ev.to_mesh()
+                n_font += 1
+            except Exception as exc:
+                print('FONT_SKIP', ob.name, exc)
+                continue
+            matname = ob.data.materials[0].name if ob.data.materials and ob.data.materials[0] else 'NONE'
+        else:
+            me = ob.data
+            matname = me.materials[0].name if me.materials and me.materials[0] else 'NONE'
+        if not me.polygons:
+            if ev is not None:
+                ev.to_mesh_clear()
+            continue
+        if matname in SKIP:
+            if ev is not None:
+                ev.to_mesh_clear()
+            continue
+        if matname == 'terrain_relief':
+            terrain_obj = ob
+        count = counts.setdefault(matname, {'objs': 0, 'tris': 0})
+        count['objs'] += 1
+        count['tris'] += len(me.polygons)
+        bucket = acc.setdefault(matname, {'verts': [], 'normals': [], 'tris': [], 'uvs': [], 'nv': 0, 'has_uv': (matname in TEXTURED)})
+        M = np.array(ob.matrix_world, dtype=np.float64)
+        M3 = M[:3, :3]; T = M[:3, 3]
+        nv = len(me.vertices)
+        co = np.empty(nv * 3, dtype=np.float32); me.vertices.foreach_get('co', co); co = co.reshape(nv, 3)
+        wv = (co.astype(np.float64) @ M3.T + T).astype(np.float32)
+        vn = np.empty(nv * 3, dtype=np.float32)
+        try:
+            me.vertex_normals.foreach_get('vector', vn)
+        except Exception:
+            me.vertices.foreach_get('normal', vn)
+        vn = vn.reshape(nv, 3).astype(np.float64)
+        try:
+            N3 = np.linalg.inv(M3).T
+        except Exception:
+            N3 = M3
+        wn = (vn @ N3.T)
+        ln = np.linalg.norm(wn, axis=1, keepdims=True); ln[ln < 1e-9] = 1.0
+        wn = (wn / ln).astype(np.float32)
+        me.calc_loop_triangles()
+        nt = len(me.loop_triangles)
+        if nt == 0:
+            continue
+        tri_v = np.empty(nt * 3, dtype=np.int32); me.loop_triangles.foreach_get('vertices', tri_v)
+        tri_v = tri_v.reshape(nt, 3)
+        if matname in TEXTURED:
+            uvl = me.uv_layers.active
+            uvs = None
+            if uvl is not None:
+                arr = np.empty(len(me.loops) * 2, dtype=np.float32); uvl.data.foreach_get('uv', arr)
+                tri_l = np.empty(nt * 3, dtype=np.int32); me.loop_triangles.foreach_get('loops', tri_l)
+                uvs = arr.reshape(-1, 2)[tri_l.reshape(nt, 3)]  # (nt,3,2)
+                if matname == 'terrain_relief':
+                    # 平面投影：按包围盒范围生成 UV，与 terrain 贴图对应
+                    uvs = np.zeros((nt, 3, 2), dtype=np.float32)
+                    uvs[..., 0] = (wv[tri_v, 0] + 100.0) / 200.0
+                    uvs[..., 1] = (wv[tri_v, 1] + 110.0) / 220.0
+            else:
+                uvs = np.zeros((nt, 3, 2), dtype=np.float32)
+            # 按角点拆点
+            base = bucket['nv']
+            cv = wv[tri_v.reshape(-1)]
+            cn = wn[tri_v.reshape(-1)]
+            bucket['verts'].append(cv); bucket['normals'].append(cn)
+            bucket['uvs'].append(uvs.reshape(-1, 2))
+            indices = (np.arange(nt * 3, dtype=np.int32) + base).reshape(nt, 3)
+            bucket['tris'].append(indices)
+            bucket['nv'] += nt * 3
+        else:
+            base = bucket['nv']
+            bucket['verts'].append(wv); bucket['normals'].append(wn)
+            bucket['tris'].append((tri_v + base).astype(np.int32))
+            bucket['nv'] += nv
+        if ev is not None:
+            ev.to_mesh_clear()
+            ev = None
+        if matname == 'terrain_relief' and terrain_obj is not None and 'Col' in me.color_attributes:
+            ca = me.color_attributes['Col']
+            arr = np.empty(len(me.loops) * 4, dtype=np.float32); ca.data.foreach_get('color', arr)
+            arr = arr.reshape(-1, 4)
+            loops_v = np.empty(len(me.loops), dtype=np.int32); me.loops.foreach_get('vertex_index', loops_v)
+            colv = np.zeros((nv, 3), dtype=np.float32); cnt = np.zeros(nv, dtype=np.float32)
+            np.add.at(colv, loops_v, arr[:, :3]); np.add.at(cnt, loops_v, 1.0)
+            colv /= np.maximum(cnt, 1.0)[:, None]
+            np.save(os.path.join(OUT, 'terrain_colors.npy'), colv)
+            np.save(os.path.join(OUT, 'terrain_xy.npy'), wv[:, :2].astype(np.float32))
+    # 写 PLY
+    summary = {}
+    for matname, b in acc.items():
+        if not b['verts']:
+            continue
+        verts = np.concatenate(b['verts'], axis=0)
+        normals = np.concatenate(b['normals'], axis=0)
+        tris = np.concatenate(b['tris'], axis=0).astype(np.int32)
+        uv = np.concatenate(b['uvs'], axis=0) if b['has_uv'] and b['uvs'] else None
+        path = os.path.join(PLY, matname + '.ply')
+        write_ply(path, verts, normals, tris=tris, uv=uv)
+        summary[matname] = {'objs': counts[matname]['objs'], 'tris': int(tris.shape[0]), 'verts': int(verts.shape[0]), 'uv': uv is not None}
+        print('PLY', matname, summary[matname]['tris'], 'tris', summary[matname]['verts'], 'verts', 'uv' if uv is not None else '')
+    # 灯光
+    lights = []
+    for ob in bpy.data.objects:
+        if ob.type != 'LIGHT':
+            continue
+        d = ob.data
+        loc = ob.matrix_world.translation
+        quat = ob.matrix_world.to_quaternion()
+        direction = quat @ Vector((0, 0, -1))
+        lights.append({'name': ob.name, 'type': d.type, 'energy': float(d.energy),
+                       'color': [float(c) for c in d.color],
+                       'loc': [float(v) for v in loc],
+                       'dir': [float(v) for v in direction]})
+    # 相机
+    cams = {}
+    for ob in bpy.data.objects:
+        if ob.type != 'CAMERA':
+            continue
+        d = ob.data
+        loc = ob.matrix_world.translation.copy()
+        fwd = ob.matrix_world.to_quaternion() @ Vector((0, 0, -1))
+        tgt = loc + fwd * 10.0
+        cams[ob.name] = {'loc': [float(v) for v in loc], 'target': [float(v) for v in tgt],
+                         'lens': float(d.lens), 'sensor_width': float(d.sensor_width),
+                         'dof_dist': float(d.dof.focus_distance) if d.dof else 0.0,
+                         'fstop': float(d.dof.aperture_fstop) if d.dof else 0.0}
+    meta = {'materials': summary, 'lights': lights, 'cameras': cams,
+            'terrain_has_colors': terrain_obj is not None}
+    json.dump(meta, open(os.path.join(OUT, 'scene.json'), 'w'), ensure_ascii=False, indent=1)
+    print('EXPORT_DONE %.1fs mats=%d' % (time.time() - t0, len(summary)))
+
+
+if __name__ == '__main__':
+    export_scene()

@@ -1,0 +1,7 @@
+interface:
+  display_name: "Director-Style Vibe Coding"
+  short_description: "xQc making games with AI: the director method, 40 rules, and the spoken command library"
+  default_prompt: "Use $xqc-vibe-coding to help me finish…"
+
+policy:
+  allow_implicit_invocation: true

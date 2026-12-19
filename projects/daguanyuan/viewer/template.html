@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>大观园 · 红楼梦数字园林</title>
+<link rel="preconnect" href="https://miaoda.feishu.cn">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@300;400;500;600;700;900&family=Noto+Sans+SC:wght@300;400;500&display=swap">
+<style>
+:root{
+  --bg:#070a0c; --ink:#ece4d2; --ink-dim:#a99f8b; --gold:#dfb970; --gold-soft:#f0d7a2;
+  --line:rgba(223,185,112,.22); --glass:rgba(9,14,16,.58); --glass-2:rgba(9,14,16,.78);
+  --serif:"Noto Serif SC","Songti SC","STSong","SimSun",serif;
+  --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--serif);overflow:hidden}
+button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer}
+img{display:block}
+
+/* ---------- 加载幕 ---------- */
+#loader{position:fixed;inset:0;z-index:99;background:radial-gradient(120% 90% at 50% 40%,#0e1518 0%,#070a0c 68%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .9s ease}
+#loader.done{opacity:0;pointer-events:none}
+#loader .seal{width:52px;height:52px;border:1px solid var(--gold);display:grid;place-items:center;color:var(--gold);font-size:24px;font-weight:600;
+  box-shadow:0 0 34px rgba(223,185,112,.14) inset}
+#loader h1{margin:0;font-size:26px;letter-spacing:.5em;text-indent:.5em;font-weight:500;color:var(--ink)}
+#loader p{margin:0;font-family:var(--sans);font-size:11px;letter-spacing:.32em;color:var(--ink-dim);font-weight:300}
+#loader .bar{width:132px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);animation:sweep 1.8s infinite ease-in-out}
+@keyframes sweep{0%{transform:scaleX(.1);opacity:.3}50%{transform:scaleX(1);opacity:1}100%{transform:scaleX(.1);opacity:.3}}
+
+/* ---------- 全景画布 ---------- */
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;background:#0a1012;touch-action:none;cursor:grab;transition:opacity .45s ease}
+#gl.dragging{cursor:grabbing}
+.veil{position:fixed;inset:0;pointer-events:none;z-index:2;
+  background:linear-gradient(180deg,rgba(4,7,8,.62) 0%,rgba(4,7,8,0) 17%),radial-gradient(120% 95% at 50% 46%,transparent 48%,rgba(3,6,7,.55) 100%)}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:.06;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/></filter><rect width='140' height='140' filter='url(%23n)'/></svg>")}
+
+/* ---------- 顶栏 ---------- */
+header{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:flex-start;
+  padding:max(18px,env(safe-area-inset-top)) 22px 0;pointer-events:none}
+.brand{display:flex;gap:13px;align-items:center;pointer-events:auto;text-shadow:0 2px 18px rgba(0,0,0,.7)}
+.brand .stamp{width:38px;height:38px;border:1px solid rgba(223,185,112,.75);display:grid;place-items:center;color:var(--gold);
+  font-size:17px;letter-spacing:0;background:rgba(10,16,18,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.brand h1{margin:0;font-size:22px;font-weight:600;letter-spacing:.16em;line-height:1.15;color:var(--ink)}
+.brand small{display:block;margin-top:4px;font-family:var(--sans);font-weight:300;font-size:10.5px;letter-spacing:.26em;color:var(--ink-dim)}
+.brand small .sub-short{display:none}
+nav{display:flex;gap:8px;pointer-events:auto}
+.pill{height:36px;padding:0 15px;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  color:var(--ink);font-size:12.5px;letter-spacing:.16em;display:inline-flex;align-items:center;gap:7px;transition:all .25s ease;white-space:nowrap}
+.pill:hover{border-color:rgba(223,185,112,.55);color:var(--gold-soft)}
+.pill.on{background:rgba(223,185,112,.94);color:#171208;border-color:transparent;font-weight:600}
+.pill .dot{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.7}
+
+/* ---------- 全景信息层 ---------- */
+.pano-layer{position:fixed;inset:0;z-index:6;pointer-events:none;transition:opacity .45s ease}
+.pano-layer.hide{opacity:0;pointer-events:none!important}
+.compass{position:absolute;top:max(86px,calc(env(safe-area-inset-top) + 70px));left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:5px;color:rgba(236,228,210,.75);font-family:var(--sans);font-size:9.5px;letter-spacing:.3em}
+.compass .ring{width:34px;height:34px;border:1px solid rgba(223,185,112,.35);border-radius:50%;position:relative;background:rgba(7,11,13,.3);backdrop-filter:blur(6px)}
+.compass .ring i{position:absolute;left:50%;top:50%;width:1px;height:12px;background:var(--gold);transform-origin:50% 0;transform:translate(-50%,0) rotate(var(--rot,0deg));transition:transform .08s linear}
+.compass .ring i::before{content:"";position:absolute;left:-3px;top:-1px;border-left:3.5px solid transparent;border-right:3.5px solid transparent;border-bottom:6px solid var(--gold)}
+
+.hero-note{position:absolute;left:24px;bottom:118px;max-width:430px;pointer-events:none}
+.hero-note .k{font-family:var(--sans);font-size:10px;letter-spacing:.34em;color:var(--gold);margin-bottom:9px}
+.hero-note h2{margin:0 0 8px;font-size:24px;font-weight:500;letter-spacing:.14em;text-shadow:0 2px 22px rgba(0,0,0,.8)}
+.hero-note p{margin:0;font-size:13px;line-height:1.85;color:rgba(236,228,210,.8);letter-spacing:.06em;text-shadow:0 1px 12px rgba(0,0,0,.9)}
+.hint{position:absolute;right:24px;bottom:118px;font-family:var(--sans);font-weight:300;font-size:11px;letter-spacing:.18em;color:rgba(242,235,218,.8);text-align:right;line-height:2;text-shadow:0 1px 8px rgba(0,0,0,.95),0 0 22px rgba(0,0,0,.85)}
+.hint b{font-weight:400;color:rgba(240,215,162,.8)}
+
+/* 底部景点条 */
+.chips-wrap{position:fixed;left:0;right:0;bottom:0;z-index:8;padding:14px 0 max(18px,env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,transparent,rgba(4,7,8,.72) 46%,rgba(4,7,8,.92));transition:opacity .4s ease}
+.chips-wrap.hide{opacity:0;pointer-events:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:0 22px;scrollbar-width:none;-ms-overflow-style:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:9px;height:42px;padding:0 17px 0 13px;border:1px solid rgba(236,228,210,.14);
+  background:rgba(10,15,17,.52);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:rgba(236,228,210,.86);
+  font-size:13px;letter-spacing:.12em;transition:all .25s ease;white-space:nowrap}
+.chip em{font-style:normal;font-family:var(--sans);font-size:9.5px;letter-spacing:.08em;color:var(--gold);opacity:.85}
+.chip:hover{border-color:rgba(223,185,112,.5);color:var(--gold-soft);transform:translateY(-1px)}
+.chip.on{background:rgba(223,185,112,.94);color:#181208;border-color:transparent;font-weight:600}
+.chip.on em{color:#5c4218}
+.chip.zero em{color:var(--gold)}
+
+/* ---------- 游园索引 ---------- */
+#index{position:fixed;inset:0;z-index:20;background:rgba(5,8,10,.9);backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);
+  overflow-y:auto;padding:96px 26px 60px;opacity:0;pointer-events:none;transition:opacity .4s ease}
+#index.open{opacity:1;pointer-events:auto}
+#index .head{max-width:1180px;margin:0 auto 26px;display:flex;align-items:flex-end;justify-content:space-between;gap:18px}
+#index .head h2{margin:0;font-size:25px;font-weight:500;letter-spacing:.2em}
+#index .head p{margin:6px 0 0;font-family:var(--sans);font-weight:300;font-size:11px;letter-spacing:.26em;color:var(--ink-dim)}
+.grid{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.card{position:relative;display:block;aspect-ratio:16/9.6;overflow:hidden;border:1px solid rgba(236,228,210,.1);text-align:left;background:#0c1214;padding:0}
+.card img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1);filter:saturate(.92)}
+.card:hover img{transform:scale(1.055);filter:saturate(1)}
+.card .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,7,8,.05) 30%,rgba(4,7,8,.86) 100%)}
+.card .cap{position:absolute;left:15px;right:14px;bottom:13px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.card .cap b{display:block;font-size:16.5px;font-weight:500;letter-spacing:.14em;color:var(--ink)}
+.card .cap span{display:block;margin-top:4px;font-size:11px;color:rgba(236,228,210,.6);letter-spacing:.06em}
+.card .cap em{font-style:normal;font-family:var(--sans);font-size:10px;color:var(--gold);letter-spacing:.1em}
+.card.wide{grid-column:span 1}
+
+/* ---------- 静景大图 ---------- */
+#stills{position:fixed;inset:0;z-index:15;background:#050809;opacity:0;pointer-events:none;transition:opacity .5s ease}
+#stills.open{opacity:1;pointer-events:auto}
+.still{position:absolute;inset:0;margin:0;opacity:0;transition:opacity .65s ease;pointer-events:none}
+.still.on{opacity:1;pointer-events:auto}
+.still img{width:100%;height:100%;object-fit:cover;object-position:center}
+.still .vign{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,7,8,.55) 0%,transparent 22%,transparent 58%,rgba(4,7,8,.9) 100%)}
+.still .caption{position:absolute;left:32px;right:32px;bottom:max(30px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:flex-end;gap:26px}
+.still .caption .t{max-width:560px}
+.still .caption .no{font-family:var(--sans);font-size:10.5px;letter-spacing:.34em;color:var(--gold);margin-bottom:10px}
+.still .caption h3{margin:0 0 10px;font-size:30px;font-weight:500;letter-spacing:.16em;color:var(--ink);text-shadow:0 2px 26px rgba(0,0,0,.8)}
+.still .caption .poem{margin:0 0 6px;font-size:15.5px;letter-spacing:.12em;color:var(--gold-soft)}
+.still .caption .note{margin:0;font-size:12.5px;line-height:1.8;color:rgba(236,228,210,.72);letter-spacing:.05em}
+.still-ctl{position:absolute;right:26px;top:max(88px,calc(env(safe-area-inset-top) + 62px));display:flex;gap:8px;z-index:16}
+.circle{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(12px);
+  color:var(--ink);display:grid;place-items:center;font-size:15px;transition:all .25s ease}
+.circle:hover{border-color:var(--gold);color:var(--gold)}
+.close-btn{position:absolute;right:26px;bottom:max(34px,env(safe-area-inset-bottom));z-index:17;display:inline-flex;align-items:center;gap:7px}
+
+#panoSrc{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:860px){
+  .grid{grid-template-columns:repeat(2,1fr);gap:11px}
+  header{padding-left:14px;padding-right:12px}
+  .brand{gap:9px}.brand .stamp{width:34px;height:34px;font-size:15px}
+  .brand h1{font-size:18px;letter-spacing:.1em}
+  .brand small{font-size:9px;letter-spacing:.16em}
+  .brand small .sub-long{display:none}
+  .brand small .sub-short{display:inline}
+  nav{gap:5px}
+  .pill{padding:0 9px;height:32px;font-size:11px;letter-spacing:.06em}
+  .pill .dot{display:none}
+  .hero-note{left:18px;right:18px;bottom:112px;max-width:none}
+  .hero-note h2{font-size:20px}
+  .hero-note p{font-size:12px;line-height:1.75}
+  .hint{display:none}
+  .still .caption{left:20px;right:20px;flex-direction:column;align-items:flex-start;gap:12px}
+  .still .caption h3{font-size:23px}
+  .still .caption .poem{font-size:13.5px}
+  .close-btn{position:absolute;left:16px;right:auto;top:max(16px,env(safe-area-inset-top));bottom:auto;height:34px;font-size:11.5px;padding:0 12px;z-index:22}
+  .still-ctl{top:max(16px,env(safe-area-inset-top));right:16px;bottom:auto;z-index:22}
+  .circle{width:36px;height:36px}
+  .chip{height:38px;font-size:12px;padding:0 13px 0 11px}
+  #index{padding:84px 16px 44px}
+  #index .head h2{font-size:21px}
+}
+@media (max-height:540px){
+  .hero-note{bottom:92px}.hint{bottom:92px}.chips-wrap{padding:10px 0 max(12px,env(safe-area-inset-bottom))}
+  .hero-note p{display:none}
+}
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="seal">园</div>
+  <h1>大观园</h1>
+  <p>红楼梦 · 数字园林全景</p>
+  <div class="bar"></div>
+</div>
+
+<canvas id="gl"></canvas>
+<div class="veil"></div>
+<div class="grain"></div>
+<img id="panoSrc" crossorigin="anonymous" src="__IMG_PANO__" alt="">
+
+<header>
+  <div class="brand">
+    <div class="stamp">观</div>
+    <div>
+      <h1>大观园 · 360°</h1>
+      <small><span class="sub-long">红楼梦 曹雪芹 著 ｜ BLENDER × MITSUBA</span><span class="sub-short">红楼梦 · 数字园林</span></small>
+    </div>
+  </div>
+  <nav>
+    <button class="pill on" id="btnPano"><span class="dot"></span>全景</button>
+    <button class="pill" id="btnIndex">游园</button>
+    <button class="pill" id="btnSpin">自转</button>
+  </nav>
+</header>
+
+<div class="pano-layer" id="panoLayer">
+  <div class="compass"><div class="ring"><i id="needle"></i></div><span>N</span></div>
+  <div class="hero-note">
+    <div class="k">沁芳湖心 · 暮色</div>
+    <h2>衔山抱水，灯火连垣</h2>
+    <p>拖动环顾三百六十度，滚轮缩放远近；下方十一景可登堂入室，细看正门、亭桥、院落与绛芸轩内室。</p>
+  </div>
+  <div class="hint"><b>拖动</b> 环顾四野<br><b>滚轮 / 双指</b> 缩放视野<br><b>双击</b> 复位视角</div>
+</div>
+
+<div class="chips-wrap" id="chipsWrap">
+  <div class="chips" id="chips"></div>
+</div>
+
+<section id="index">
+  <div class="head">
+    <div><h2>游园 · 十一景</h2><p>点击任一景，进入大图细看</p></div>
+    <button class="pill" id="btnIndexClose">返回全景</button>
+  </div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section id="stills">
+  <div class="still-ctl">
+    <button class="circle" id="btnPrev" aria-label="上一景">‹</button>
+    <button class="circle" id="btnNext" aria-label="下一景">›</button>
+  </div>
+  <button class="pill close-btn" id="btnBackPano">返回全景 360°</button>
+</section>
+
+<script>
+/* ===== 数据：十一景（图像在 DOM 中以 <img src> 静态引用） ===== */
+const VIEWS = [
+  {id:'aerial',   n:1, name:'大观园 · 鸟瞰',  kicker:'其一 · 全园总览', poem:'衔山抱水建来精，多少工夫筑始成。', note:'元春题大观园句。全园一案山石、一脉沁芳水，亭台楼阁依势而落。', img:'__IMG_AERIAL__'},
+  {id:'gate',     n:2, name:'正门',          kicker:'其二 · 朱门初入', poem:'门栏窗槅，皆细雕新鲜花样。', note:'正门五间，朱漆铜钉，抱鼓石分列两侧；入门便见翠嶂挡门。', img:'__IMG_GATE__'},
+  {id:'qinfang',  n:3, name:'沁芳亭 · 沁芳桥', kicker:'其三 · 水心一亭', poem:'绕堤柳借三篙翠，隔岸花分一脉香。', note:'沁芳桥跨水，桥上有亭；荷灯顺流，倒影与灯火相映。', img:'__IMG_QINFANG__'},
+  {id:'xiaoxiang',n:4, name:'潇湘馆 · 月洞门', kicker:'其四 · 凤尾森森', poem:'凤尾森森，龙吟细细。', note:'白墙青瓦，月洞门内修竹千竿；石灯一盏，照见幽窗。', img:'__IMG_XIAOXIANG__'},
+  {id:'yihong',   n:5, name:'怡红院',        kicker:'其五 · 蕉棠两植', poem:'蕉棠两植，其意暗蓄红绿。', note:'海棠、芭蕉映于粉墙前；院中石径穿花，廊灯初上。', img:'__IMG_YIHONG__'},
+  {id:'hengwu',   n:6, name:'蘅芜苑',        kicker:'其六 · 异草清芬', poem:'牵藤引蔓，垂檐绕柱；冷香清远。', note:'院墙围合，假山石屏如画屏横立；回廊环抱正厅。', img:'__IMG_HENGWU__'},
+  {id:'daoxiang', n:7, name:'稻香村',        kicker:'其七 · 田舍家风', poem:'一畦春韭绿，十里稻花香。', note:'茅檐草舍、木篱菜畦，柴门半掩于昏暮里。', img:'__IMG_DAOXIANG__'},
+  {id:'ouxiang',  n:8, name:'藕香榭',        kicker:'其八 · 荷风四面', poem:'芙蓉影破归兰桨，菱藕香深写竹桥。', note:'水榭探入池心，朱栏四面；池中荷叶田田，莲灯浮水面。', img:'__IMG_OUXIANG__'},
+  {id:'tower',    n:9, name:'大观楼',        kicker:'其九 · 层楼耸翠', poem:'层楼耸翠，两翼齐飞。', note:'园中正殿，重檐歇山；东西缀锦、含芳两阁翼然相衬。', img:'__IMG_TOWER__'},
+  {id:'interior', n:10, name:'怡红院 · 绛芸轩', kicker:'其十 · 登堂入室', poem:'绛芸轩里，灯火温然。', note:'架子床、折屏、书案与鎏金小灯，按原著内室陈设布置；推门可入。', img:'__IMG_INTERIOR__'},
+  {id:'lake',     n:11, name:'沁芳湖 · 柳岸', kicker:'其十一 · 隔水望楼台', poem:'柳丝垂岸，荷灯浮波。', note:'老柳垂枝作框，远亭、池杉与满园灯火倒映湖心。', img:'__IMG_LAKE__'}
+];
+const P = {yaw: 0.02, pitch: 0.03, fov: 68, auto: false, ready: false, tex: null, prog: null, view: 0};
+
+/* ===== DOM 构建：静景图、索引卡、底栏 ===== */
+const stillsEl = document.getElementById('stills');
+const gridEl = document.getElementById('grid');
+const chipsEl = document.getElementById('chips');
+VIEWS.forEach((v, i) => {
+  const fig = document.createElement('figure');
+  fig.className = 'still'; fig.dataset.i = i;
+  fig.innerHTML = `<img src="${v.img}" alt="${v.name}"><div class="vign"></div>
+    <div class="caption"><div class="t">
+      <div class="no">NO.${String(v.n).padStart(2,'0')} · ${v.kicker}</div>
+      <h3>${v.name}</h3><p class="poem">${v.poem}</p><p class="note">${v.note}</p>
+    </div></div>`;
+  stillsEl.appendChild(fig);
+
+  const card = document.createElement('button');
+  card.className = 'card'; card.dataset.i = i;
+  card.innerHTML = `<img src="${v.img}" alt="${v.name}" loading="lazy"><div class="shade"></div>
+    <div class="cap"><div><b>${v.name}</b><span>${v.kicker}</span></div><em>${String(v.n).padStart(2,'0')}</em></div>`;
+  card.onclick = () => { closeIndex(); openStill(i); };
+  gridEl.appendChild(card);
+
+  const chip = document.createElement('button');
+  chip.className = 'chip' + (i === 0 ? ' zero' : ''); chip.dataset.i = i;
+  chip.innerHTML = `<em>${String(v.n).padStart(2,'0')}</em>${v.name}`;
+  chip.onclick = () => openStill(i);
+  chipsEl.appendChild(chip);
+});
+
+/* ===== 状态切换 ===== */
+const gl = document.getElementById('gl');
+const loader = document.getElementById('loader');
+const panoLayer = document.getElementById('panoLayer');
+const chipsWrap = document.getElementById('chipsWrap');
+const indexEl = document.getElementById('index');
+const btnPano = document.getElementById('btnPano');
+const btnIndex = document.getElementById('btnIndex');
+const btnSpin = document.getElementById('btnSpin');
+
+function setPill() {
+  btnPano.classList.toggle('on', P.view === 'pano');
+  btnIndex.classList.toggle('on', P.view === 'index');
+  btnSpin.classList.toggle('on', P.auto);
+}
+function openPano() {
+  P.view = 'pano';
+  stillsEl.classList.remove('open');
+  indexEl.classList.remove('open');
+  panoLayer.classList.remove('hide');
+  chipsWrap.classList.remove('hide');
+  gl.style.opacity = '1';
+  document.querySelectorAll('.still.on').forEach(e => e.classList.remove('on'));
+  document.querySelectorAll('.chip.on').forEach(e => e.classList.remove('on'));
+  document.querySelectorAll('.chip')[0].classList.add('on');
+  setPill();
+}
+function closeIndex() { indexEl.classList.remove('open'); }
+function openIndex() {
+  P.view = 'index'; indexEl.classList.add('open'); setPill();
+}
+function openStill(i) {
+  P.view = i;
+  indexEl.classList.remove('open');
+  panoLayer.classList.add('hide');
+  chipsWrap.classList.add('hide');
+  gl.style.opacity = '0';
+  stillsEl.classList.add('open');
+  document.querySelectorAll('.still').forEach((e, k) => e.classList.toggle('on', k === i));
+  document.querySelectorAll('.chip').forEach((e, k) => e.classList.toggle('on', k === i));
+  setPill();
+}
+btnPano.onclick = openPano;
+btnIndex.onclick = () => indexEl.classList.contains('open') ? closeIndex() : openIndex();
+document.getElementById('btnIndexClose').onclick = openPano;
+document.getElementById('btnBackPano').onclick = openPano;
+btnSpin.onclick = () => { P.auto = !P.auto; setPill(); };
+document.getElementById('btnPrev').onclick = () => { let i = (P.view - 1 + VIEWS.length) % VIEWS.length; openStill(i); };
+document.getElementById('btnNext').onclick = () => { let i = (P.view + 1) % VIEWS.length; openStill(i); };
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape') openPano();
+  if (P.view !== 'pano' && P.view !== 'index') {
+    if (e.key === 'ArrowLeft') document.getElementById('btnPrev').click();
+    if (e.key === 'ArrowRight') document.getElementById('btnNext').click();
+  }
+});
+
+/* ===== WebGL 全景 ===== */
+const VSH = `attribute vec2 p; varying vec2 v; void main(){ v = p; gl_Position = vec4(p, 0.0, 1.0); }`;
+const FSH = `
+precision highp float;
+varying vec2 v;
+uniform sampler2D tex;
+uniform vec2 res;
+uniform float yaw, pitch, tanHalf;
+const float PI = 3.141592653589793;
+void main(){
+  vec2 ndc = v;
+  float aspect = res.x / res.y;
+  float cp = cos(pitch), sp = sin(pitch), cy = cos(yaw), sy = sin(yaw);
+  vec3 fwd = vec3(cp * sy, cp * cy, sp);
+  vec3 right = vec3(cy, -sy, 0.0);
+  vec3 upv = cross(right, fwd);
+  vec3 d = normalize(fwd + right * ndc.x * aspect * tanHalf + upv * ndc.y * tanHalf);
+  float lon = atan(d.y, d.x);
+  float lat = asin(clamp(d.z, -1.0, 1.0));
+  vec2 uv = vec2(lon / (2.0 * PI) + 0.5, 0.5 - lat / PI);
+  gl_FragColor = texture2D(tex, uv);
+}`;
+function initGL() {
+  const glc = gl.getContext('webgl', {antialias: true, alpha: false, preserveDrawingBuffer: false});
+  if (!glc) return null;
+  function sh(type, src) { const s = glc.createShader(type); glc.shaderSource(s, src); glc.compileShader(s); return s; }
+  const prog = glc.createProgram();
+  glc.attachShader(prog, sh(glc.VERTEX_SHADER, VSH));
+  glc.attachShader(prog, sh(glc.FRAGMENT_SHADER, FSH));
+  glc.linkProgram(prog);
+  if (!glc.getProgramParameter(prog, glc.LINK_STATUS)) return null;
+  const buf = glc.createBuffer();
+  glc.bindBuffer(glc.ARRAY_BUFFER, buf);
+  glc.bufferData(glc.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), glc.STATIC_DRAW);
+  const loc = glc.getAttribLocation(prog, 'p');
+  glc.enableVertexAttribArray(loc);
+  glc.vertexAttribPointer(loc, 2, glc.FLOAT, false, 0, 0);
+  return {glc, prog};
+}
+const G = initGL();
+function uploadTex(img) {
+  if (!G) return;
+  const glc = G.glc;
+  const t = glc.createTexture();
+  glc.bindTexture(glc.TEXTURE_2D, t);
+  glc.pixelStorei(glc.UNPACK_FLIP_Y_WEBGL, false);
+  glc.texImage2D(glc.TEXTURE_2D, 0, glc.RGBA, glc.RGBA, glc.UNSIGNED_BYTE, img);
+  const pot = (n) => (n & (n - 1)) === 0;
+  glc.texParameteri(glc.TEXTURE_2D, glc.TEXTURE_WRAP_S, pot(img.width) ? glc.REPEAT : glc.CLAMP_TO_EDGE);
+  glc.texParameteri(glc.TEXTURE_2D, glc.TEXTURE_WRAP_T, glc.CLAMP_TO_EDGE);
+  glc.texParameteri(glc.TEXTURE_2D, glc.TEXTURE_MIN_FILTER, glc.LINEAR);
+  glc.texParameteri(glc.TEXTURE_2D, glc.TEXTURE_MAG_FILTER, glc.LINEAR);
+  P.tex = t; P.ready = true;
+  loader.classList.add('done');
+  requestDraw();
+}
+let dirty = true, raf = null;
+function requestDraw() { if (!raf) raf = requestAnimationFrame(frame); }
+function frame() {
+  raf = null;
+  if (P.view === 'pano' && P.auto && P.ready) { P.yaw += 0.0016; dirty = true; }
+  if (P.ready) draw();
+  if (dirty || (P.view === 'pano' && P.auto)) { dirty = false; requestDraw(); }
+}
+function draw() {
+  const glc = G.glc;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.round(gl.clientWidth * dpr), h = Math.round(gl.clientHeight * dpr);
+  if (gl.width !== w || gl.height !== h) { gl.width = w; gl.height = h; }
+  glc.viewport(0, 0, w, h);
+  glc.useProgram(G.prog);
+  glc.bindTexture(glc.TEXTURE_2D, P.tex);
+  glc.uniform1i(glc.getUniformLocation(G.prog, 'tex'), 0);
+  glc.uniform2f(glc.getUniformLocation(G.prog, 'res'), w, h);
+  glc.uniform1f(glc.getUniformLocation(G.prog, 'yaw'), P.yaw);
+  glc.uniform1f(glc.getUniformLocation(G.prog, 'pitch'), P.pitch);
+  glc.uniform1f(glc.getUniformLocation(G.prog, 'tanHalf'), Math.tan(P.fov * Math.PI / 360));
+  glc.drawArrays(glc.TRIANGLE_STRIP, 0, 4);
+  const needle = document.getElementById('needle');
+  if (needle) needle.style.setProperty('--rot', (-P.yaw * 180 / Math.PI).toFixed(1) + 'deg');
+}
+
+/* 指针交互：拖动环顾 / 滚轮缩放 / 双指捏合 / 双击复位 */
+let drag = null, pinch = null;
+gl.addEventListener('pointerdown', e => {
+  if (P.view !== 'pano') return;
+  gl.setPointerCapture(e.pointerId);
+  drag = {x: e.clientX, y: e.clientY, yaw: P.yaw, pitch: P.pitch};
+  gl.classList.add('dragging'); P.auto = false; setPill();
+});
+gl.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  const k = P.fov / 68 * 0.0026;
+  P.yaw = drag.yaw - dx * k;
+  P.pitch = Math.max(-1.32, Math.min(1.32, drag.pitch + dy * k));
+  dirty = true; requestDraw();
+});
+function endDrag() { drag = null; gl.classList.remove('dragging'); }
+gl.addEventListener('pointerup', endDrag);
+gl.addEventListener('pointercancel', endDrag);
+gl.addEventListener('wheel', e => {
+  if (P.view !== 'pano') return;
+  e.preventDefault();
+  P.fov = Math.max(32, Math.min(96, P.fov + (e.deltaY > 0 ? 4.5 : -4.5)));
+  dirty = true; requestDraw();
+}, {passive: false});
+gl.addEventListener('dblclick', () => { P.yaw = 0.02; P.pitch = 0.03; P.fov = 68; dirty = true; requestDraw(); });
+gl.addEventListener('touchstart', e => {
+  if (e.touches.length === 2) {
+    drag = null;
+    const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    pinch = {d, fov: P.fov};
+  }
+}, {passive: true});
+gl.addEventListener('touchmove', e => {
+  if (e.touches.length === 2 && pinch) {
+    e.preventDefault();
+    const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    P.fov = Math.max(32, Math.min(96, pinch.fov * pinch.d / Math.max(d, 1)));
+    dirty = true; requestDraw();
+  }
+}, {passive: false});
+gl.addEventListener('touchend', () => { pinch = null; });
+window.addEventListener('resize', () => { dirty = true; requestDraw(); });
+
+/* 加载全景 */
+const srcImg = document.getElementById('panoSrc');
+function boot() {
+  if (!G) {
+    // WebGL 不可用：直接展示静景第一景
+    loader.classList.add('done');
+    openStill(0);
+    return;
+  }
+  srcImg.crossOrigin = 'anonymous';
+  const go = () => {
+    try { uploadTex(srcImg); } catch (err) {
+      // 纹理跨域失败：降级展示静景
+      loader.classList.add('done');
+      openStill(0);
+    }
+  };
+  if (srcImg.complete && srcImg.naturalWidth) go(); else {
+    srcImg.addEventListener('load', go, {once: true});
+    srcImg.addEventListener('error', () => { loader.classList.add('done'); openStill(0); }, {once: true});
+  }
+}
+setTimeout(() => { if (!P.ready) loader.classList.add('done'); }, 9000);
+boot();
+openPano();
+</script>
+</body>
+</html>

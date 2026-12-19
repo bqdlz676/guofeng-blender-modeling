@@ -1,0 +1,7 @@
+interface:
+  display_name: "جماليات الحكاية"
+  short_description: "إخفاء الفكرة في الأشياء: الصورة، البياض، الحسّ المشترك، والغياب في الحكاية"
+  default_prompt: "استخدم $fable-aesthetics لمساعدتي في إكمال…"
+
+policy:
+  allow_implicit_invocation: true

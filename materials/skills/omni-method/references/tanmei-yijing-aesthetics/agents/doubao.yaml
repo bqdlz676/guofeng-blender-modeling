@@ -1,0 +1,7 @@
+interface:
+  display_name: "谈美与意境"
+  short_description: "先过工艺底线，再按距离、虚实、节奏、小美好与缺席做视觉意境的动手方法"
+  default_prompt: "使用 $tanmei-yijing-aesthetics 帮我完成……"
+
+policy:
+  allow_implicit_invocation: true

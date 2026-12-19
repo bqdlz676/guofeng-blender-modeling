@@ -1,0 +1,7 @@
+interface:
+  display_name: "落文史志"
+  short_description: "项目记忆：哪些跤摔过、哪些坑还在、改动前先查这里"
+  default_prompt: "使用 $luowen-history 帮我判断这件事该不该做……"
+
+policy:
+  allow_implicit_invocation: true

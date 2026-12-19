@@ -1,0 +1,62 @@
+{
+ "renders/final/pano_equirect.jpg": {
+  "url": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Nv2HbAEvuoU2WUx5Q76c85Uyn8g",
+  "sha1": "48225598337a8d8741ba0a4dadad64c98fe6fa40",
+  "size": 1258689
+ },
+ "renders/final/Cam_Aerial.jpg": {
+  "url": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NotGbYSz7ocTjPx6drWcSgI4nJo",
+  "sha1": "810aeca47fd1c95df10f6abb266533355a4b788b",
+  "size": 333222
+ },
+ "renders/final/Cam_Gate.jpg": {
+  "url": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FiBNbIUXtomTKXxCGAdcVnWrndf",
+  "sha1": "6daaf64dfbbdfdfcda99c8484a363c235bf810cf",
+  "size": 310912
+ },
+ "renders/final/Cam_Qinfang.jpg": {
+  "url": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CEoobqWpQoitAHxza5PcAF8snbb",
+  "sha1": "36a8cf1156049ebe720f6a158114a854ff04b44c",
+  "size": 270833
+ },
+ "renders/final/Cam_Xiaoxiang.jpg": {
+  "url": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BsvQboiptoavOmxSQpecX9Qkn4b",
+  "sha1": "be489d15c6a691721e10190856e2108befd5c634",
+  "size": 354287
+ },
+ "renders/final/Cam_Yihong.jpg": {
+  "url": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HIVqbs6h0oPf2AxPQ43czWRuntc",
+  "sha1": "3aefa1d6b94f8ee7cb1e7f806b99f3e33a8abbbd",
+  "size": 314356
+ },
+ "renders/final/Cam_Hengwu.jpg": {
+  "url": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CDPAbrLMgogXkGxokfYcf7yYnnd",
+  "sha1": "a47bcff711268a4efb4231c57b735b059d5b0dee",
+  "size": 363370
+ },
+ "renders/final/Cam_Daoxiang.jpg": {
+  "url": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NoZTbsGQzouZ2ZxZrY6cYOB6nAd",
+  "sha1": "48627730d9fa50e2727543774e62065687e130fe",
+  "size": 310668
+ },
+ "renders/final/Cam_Ouxiang.jpg": {
+  "url": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WpMDbWE6Qo1bqtx29KKcGzt0nrh",
+  "sha1": "7de95d1b04b398e96b3d0d0451221d6bc73d2ea2",
+  "size": 253679
+ },
+ "renders/final/Cam_Tower.jpg": {
+  "url": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZoMOb8nTno1UnnxvZe2cAOHhncf",
+  "sha1": "7cc3eec53b8ef5764541df1a4a2d87c8b91d4740",
+  "size": 250332
+ },
+ "renders/final/Cam_Interior.jpg": {
+  "url": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OVgobexBYoFOaCxwvMMcwe4pn6d",
+  "sha1": "5bb16d5b5726c114e388510ff2c003bc225bd71d",
+  "size": 199857
+ },
+ "renders/final/Cam_Lake.jpg": {
+  "url": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/D1sEbsPWdoZhG8xiFBbcBS8ZnPe",
+  "sha1": "28014252b7d47f292c66cbbb947a605019bd4772",
+  "size": 321150
+ }
+}

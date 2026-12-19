@@ -1,0 +1,77 @@
+{
+ "brick_wall_11": {
+  "size_m": 4000.0,
+  "diff": "pbr/brick_wall_11/diff.jpg",
+  "nor": "pbr/brick_wall_11/nor.jpg",
+  "arm": "pbr/brick_wall_11/arm.jpg"
+ },
+ "grey_roof_tiles_02": {
+  "size_m": 1500.0,
+  "diff": "pbr/grey_roof_tiles_02/diff.jpg",
+  "nor": "pbr/grey_roof_tiles_02/nor.jpg",
+  "arm": "pbr/grey_roof_tiles_02/arm.jpg"
+ },
+ "dark_wood": {
+  "size_m": 2000.0,
+  "diff": "pbr/dark_wood/diff.jpg",
+  "nor": "pbr/dark_wood/nor.jpg",
+  "arm": "pbr/dark_wood/arm.jpg"
+ },
+ "dark_wooden_planks": {
+  "size_m": 2000.0,
+  "diff": "pbr/dark_wooden_planks/diff.jpg",
+  "nor": "pbr/dark_wooden_planks/nor.jpg",
+  "arm": "pbr/dark_wooden_planks/arm.jpg"
+ },
+ "smoked_walnut_veneer": {
+  "size_m": 1000.0,
+  "diff": "pbr/smoked_walnut_veneer/diff.jpg",
+  "nor": "pbr/smoked_walnut_veneer/nor.jpg",
+  "arm": "pbr/smoked_walnut_veneer/arm.jpg"
+ },
+ "old_wood_floor": {
+  "size_m": 3000.0,
+  "diff": "pbr/old_wood_floor/diff.jpg",
+  "nor": "pbr/old_wood_floor/nor.jpg",
+  "arm": "pbr/old_wood_floor/arm.jpg"
+ },
+ "precast_stone_paving": {
+  "size_m": 2240.000009536743,
+  "diff": "pbr/precast_stone_paving/diff.jpg",
+  "nor": "pbr/precast_stone_paving/nor.jpg",
+  "arm": "pbr/precast_stone_paving/arm.jpg"
+ },
+ "granite_tile": {
+  "size_m": 2299.999952316284,
+  "diff": "pbr/granite_tile/diff.jpg",
+  "nor": "pbr/granite_tile/nor.jpg",
+  "arm": "pbr/granite_tile/arm.jpg"
+ },
+ "monastery_stone_floor": {
+  "size_m": 1799.9999523162842,
+  "diff": "pbr/monastery_stone_floor/diff.jpg",
+  "nor": "pbr/monastery_stone_floor/nor.jpg",
+  "arm": "pbr/monastery_stone_floor/arm.jpg"
+ },
+ "floral_jacquard": {
+  "size_m": 252.9498182468769,
+  "diff": "pbr/floral_jacquard/diff.jpg",
+  "nor": "pbr/floral_jacquard/nor.jpg",
+  "arm": "pbr/floral_jacquard/arm.jpg"
+ },
+ "_hdri": {
+  "file": "pbr/kloppenheim_06_puresky.hdr"
+ },
+ "plastered_wall_03": {
+  "size_m": 4000,
+  "diff": "pbr/plastered_wall_03/diff.jpg",
+  "nor": "pbr/plastered_wall_03/nor.jpg",
+  "arm": "pbr/plastered_wall_03/arm.jpg"
+ },
+ "stone_floor": {
+  "size_m": 1800.0,
+  "diff": "pbr/stone_floor/diff.jpg",
+  "nor": "pbr/stone_floor/nor.jpg",
+  "arm": "pbr/stone_floor/arm.jpg"
+ }
+}

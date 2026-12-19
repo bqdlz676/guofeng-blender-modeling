@@ -1,0 +1,7 @@
+interface:
+  display_name: "李白李贺诗境方法"
+  short_description: "李白与李贺诗篇：太白以气驭象，长吉暗底炼奇；通感、夸张落地与画面转译"
+  default_prompt: "使用 $libai-lihe-aesthetics 帮我完成……"
+
+policy:
+  allow_implicit_invocation: true

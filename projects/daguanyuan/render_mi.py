@@ -1,0 +1,239 @@
+# -*- coding: utf-8 -*-
+"""Mitsuba 3 渲染器（Blender 仅用于建模）：读取 mi_export 资源，CPU 路径追踪 + 体积雾 + 天光。
+用法: python3 render_mi.py --cams Cam_Aerial,Cam_Qinfang --res 960x540 --spp 24 --out renders/mi_preview [--fog 1]
+"""
+import os, sys, json, time, argparse, math
+import numpy as np
+import mitsuba as mi
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+EXPORT = os.path.join(ROOT, 'mi_export')
+
+mi.set_variant(os.environ.get('MI_VARIANT', 'scalar_rgb'))
+
+TEX = os.path.join(EXPORT, 'tex')
+# 材质表：('diffuse', rgb) / ('plastic', rgb, alpha) / ('tex', filename, alpha|None) /
+#         ('conductor', mat, alpha) / ('emit', rgb, rgb, strength) / ('water', ior, alpha)
+PALETTE = {
+    # ---------- 建筑：日光下的真实反照率，釉面瓦/湿石/朱漆带粗糙高光 ----------
+    'roof_slate': ('diffuse', (0.060, 0.100, 0.140)),      # 青灰筒瓦，微雨湿釉光
+    'roof_ridge': ('diffuse', (0.035, 0.055, 0.075)),
+    'thatch': ('diffuse', (0.38, 0.30, 0.17)),
+    'bark_roof': ('diffuse', (0.22, 0.18, 0.13)),
+    'stone_wall': ('diffuse', (0.40, 0.385, 0.335)),
+    'rock_taihu': ('diffuse', (0.36, 0.34, 0.30)),
+    'rock_moss': ('diffuse', (0.14, 0.22, 0.10)),
+    'rock_dark': ('diffuse', (0.15, 0.17, 0.16)),
+    'gold': ('conductor', 'Au', 0.16),
+    'paper_lit': ('emit', (0.60, 0.50, 0.34), (1.0, 0.62, 0.34), 0.22),
+    'paper_dim': ('emit', (0.50, 0.42, 0.30), (1.0, 0.58, 0.32), 0.11),
+    'lantern_red': ('emit', (0.42, 0.06, 0.025), (1.0, 0.17, 0.05), 0.95),
+    'lantern_amber': ('emit', (0.55, 0.32, 0.11), (1.0, 0.46, 0.15), 0.60),
+    'firefly': ('emit', (1.0, 0.6, 0.22), (1.0, 0.55, 0.16), 1.15),
+    'fabric_red': ('diffuse', (0.42, 0.075, 0.055)),
+    'fabric_teal': ('diffuse', (0.055, 0.19, 0.19)),
+    'fabric_cream': ('diffuse', (0.68, 0.61, 0.46)),
+    'door_red': ('diffuse', (0.42, 0.075, 0.040)),
+    'ceramic': ('diffuse', (0.20, 0.34, 0.32)),
+    # 贴图材质（已提亮版本）
+    'plaster': ('tex', 'plaster_dusk.png', None),
+    'plaster_ochre': ('tex', 'plaster_ochre_v4.png', None),
+    'plaster_red': ('tex', 'plaster_red_v4.png', None),
+    'wood_dark': ('tex', 'wood_dark_v3.png', None),
+    'wood_warm': ('tex', 'wood_warm_v3.png', None),
+    'column_red': ('tex', 'column_red_v4.png', 0.30),
+    'column_dark': ('tex', 'column_dark_v3.png', None),
+    'floor_wood': ('tex', 'floor_wood_v3.png', None),
+    'stone_base': ('tex', 'stone_base_v3.png', None),
+    'pave': ('tex', 'pave_v3.png', None),
+    'pave_wet': ('tex', 'pave_wet_v4.png', 0.12),
+    'terrain_relief': ('tex', 'terrain_v3.png', None),
+    'plaque': ('tex', 'plaque_v4.png', None),
+    # ---------- 自然 ----------
+    'soil': ('diffuse', (0.15, 0.125, 0.085)),
+    'moss': ('diffuse', (0.10, 0.19, 0.065)),
+    'field': ('diffuse', (0.13, 0.20, 0.07)),
+    'mountain_far': ('diffuse', (0.085, 0.145, 0.170)),
+    'trunk_bark': ('diffuse', (0.072, 0.060, 0.046)),
+    'willow_bark': ('diffuse', (0.092, 0.078, 0.058)),
+    'pine_needle': ('diffuse', (0.040, 0.105, 0.060)),
+    'leaf_green': ('diffuse', (0.070, 0.190, 0.052)),
+    'leaf_willow': ('diffuse', (0.105, 0.210, 0.058)),
+    'leaf_blossom': ('diffuse', (0.58, 0.20, 0.27)),
+    'leaf_blossom_white': ('diffuse', (0.64, 0.57, 0.50)),
+    'leaf_maple': ('diffuse', (0.44, 0.10, 0.035)),
+    'bamboo_culm': ('diffuse', (0.10, 0.175, 0.062)),
+    'bamboo_leaf': ('diffuse', (0.075, 0.195, 0.052)),
+    'lotus_leaf': ('diffuse', (0.045, 0.115, 0.058)),
+    'lotus_flower': ('diffuse', (0.36, 0.15, 0.14)),
+    'reed': ('diffuse', (0.22, 0.20, 0.095)),
+    'grass_l': ('diffuse', (0.10, 0.23, 0.06)),
+    'shrub_l': ('diffuse', (0.07, 0.18, 0.05)),
+    'water': ('water', 1.333, 0.045),
+    # 树冠叶团实例模板（export 材质名带 _l 后缀；此前漏配导致所有树只剩光杆）
+    'leaf_green_l': ('diffuse', (0.082, 0.215, 0.058)),
+    'leaf_willow_l': ('diffuse', (0.120, 0.235, 0.060)),
+    'pine_needle_l': ('diffuse', (0.030, 0.095, 0.050)),
+    'leaf_maple_l': ('diffuse', (0.430, 0.098, 0.036)),
+    'leaf_pink_l': ('diffuse', (0.620, 0.270, 0.340)),
+    'leaf_white_l': ('diffuse', (0.640, 0.590, 0.520)),
+}
+
+
+def rgb(v):
+    return {'type': 'rgb', 'value': [float(v[0]), float(v[1]), float(v[2])]}
+
+
+def build_material(name, spec):
+    t = spec[0]
+    if t == 'diffuse':
+        return {'type': 'diffuse', 'reflectance': rgb(spec[1])}
+    if t == 'plastic':
+        return {'type': 'roughplastic', 'diffuse_reflectance': rgb(spec[1]), 'alpha': float(spec[2]),
+                'int_ior': 1.5, 'nonlinear': True}
+    if t == 'conductor':
+        return {'type': 'roughconductor', 'material': spec[1], 'alpha': float(spec[2])}
+    if t == 'emit':
+        return {'type': 'diffuse', 'reflectance': rgb(spec[1]),
+                '_emit_radiance': rgb(tuple(c * spec[3] for c in spec[2]))}
+    if t == 'water':
+        # 带菲涅尔反射的湿润石面/水面：反射天空与建筑，吸收体色带一点碧青
+        return {'type': 'roughplastic', 'diffuse_reflectance': rgb((0.020, 0.078, 0.058)),
+                'alpha': float(spec[2]), 'int_ior': float(spec[1]), 'nonlinear': True}
+    if t == 'tex':
+        fn = os.path.join(TEX, spec[1])
+        tex = {'type': 'bitmap', 'filename': fn, 'filter_type': 'bilinear', 'wrap_mode': 'repeat'}
+        if spec[2] is None:
+            return {'type': 'diffuse', 'reflectance': tex}
+        return {'type': 'roughplastic', 'diffuse_reflectance': tex, 'alpha': float(spec[2]),
+                'int_ior': 1.5, 'nonlinear': True}
+    raise ValueError('unknown material spec ' + name)
+
+
+# ---------------- 天空（见 dg_sky.py） ----------------
+from dg_sky import SUN_TO, SUN_PROP, make_equirect
+
+
+def make_sky(path):
+    # 照明用环境图：先重模糊成平滑天光梯度（去掉高频云/日盘），避免低采样下环境采样的椒盐噪点
+    img = make_equirect(2048, 1024)
+    try:
+        from scipy.ndimage import gaussian_filter
+        img = gaussian_filter(img, sigma=(26.0, 26.0, 0))
+    except Exception as exc:
+        print('SKY_BLUR_SKIP', exc)
+    mi.Bitmap(np.ascontiguousarray(img.astype(np.float32))).write(path)
+
+
+def make_medium():
+    # 清晨薄雾：强前向散射 → 逆光处出现透亮空气感与光柱
+    return {
+        'type': 'homogeneous',
+        'sigma_t': rgb((0.0042, 0.0050, 0.0056)),
+        'albedo': rgb((0.88, 0.92, 0.95)),
+        'phase': {'type': 'hg', 'g': 0.72},
+    }
+
+
+def build_scene(meta, cam_name, width, height, spp, fog=True, sky_path=None):
+    scene = {'type': 'scene'}
+    scene['integrator'] = {'type': 'volpath' if fog else 'path', 'max_depth': 7 if fog else 5, 'rr_depth': 4 if fog else 3, 'hide_emitters': False}
+    cam = meta['cameras'][cam_name]
+    fov = math.degrees(2 * math.atan(0.5 * cam['sensor_width'] / cam['lens']))
+    scene['sensor'] = {
+        'type': 'perspective', 'fov': fov, 'fov_axis': 'x', 'near_clip': 0.05, 'far_clip': 800.0,
+        'to_world': mi.ScalarTransform4f.look_at(origin=cam['loc'], target=cam['target'], up=[0.0, 0.0, 1.0]),
+        'sampler': {'type': 'independent', 'sample_count': int(spp)},  # box 滤波：避免预滤波把噪声抹成团块导致 OIDN 误判为纹理
+        'film': {'type': 'hdrfilm', 'width': int(width), 'height': int(height),
+                 'rfilter': {'type': 'box'}, 'pixel_format': 'rgb'},
+    }
+    mats_out = {}
+    for name, s in PALETTE.items():
+        mats_out[name] = build_material(name, s)
+    scene['sky_emitter'] = {'type': 'envmap', 'filename': sky_path, 'scale': 0.85}
+    if fog:
+        scene['fog_medium'] = make_medium()
+        scene['sensor']['medium'] = {'type': 'ref', 'id': 'fog_medium'}
+    idx = 0
+    for name, info in meta['materials'].items():
+        spec = PALETTE.get(name)
+        if spec is None:
+            continue
+        m = dict(mats_out[name])
+        emit = m.pop('_emit_radiance', None)
+        m2 = {'type': 'twosided', 'bsdf': m} if m.get('type') != 'twosided' else m
+        shape = {'type': 'ply', 'filename': os.path.join(EXPORT, 'ply', name + '.ply'),
+                 'bsdf': m2, 'face_normals': True}
+        if emit is not None:
+            shape['emitter'] = {'type': 'area', 'radiance': emit}
+        if fog:
+            shape['medium'] = {'type': 'ref', 'id': 'fog_medium'}
+        scene['shape_%02d_%s' % (idx, name)] = shape
+        idx += 1
+    # 低角度暖阳（东北偏东 26°）作轮廓逆光；冷蓝天光补背光面；顶部冷漫反射
+    # Mitsuba directional 的 direction 是光的传播方向（球体实验确认；SUN_PROP 为传播方向）
+    scene['sun_key'] = {'type': 'directional', 'direction': SUN_PROP,
+                        'irradiance': rgb((4.70, 3.15, 1.72))}
+    scene['sky_fill'] = {'type': 'directional', 'direction': [0.50, 0.62, -0.60],
+                         'irradiance': rgb((0.85, 1.05, 1.40))}
+    scene['sky_top'] = {'type': 'directional', 'direction': [0.05, -0.10, -0.99],
+                        'irradiance': rgb((0.60, 0.72, 0.86))}
+    li = 0
+    for L in meta['lights']:
+        c = np.array(L['color'], np.float64)
+        if L['type'] == 'SUN':
+            continue
+        e = L['energy'] * 0.075
+        scene['pt_%d' % li] = {'type': 'point', 'position': L['loc'], 'intensity': rgb((c * e).tolist())}
+        li += 1
+    return scene
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--cams', default='Cam_Aerial')
+    ap.add_argument('--res', default='960x540')
+    ap.add_argument('--spp', type=int, default=24)
+    ap.add_argument('--out', default='renders/mi_preview')
+    ap.add_argument('--fog', type=int, default=0)
+    ap.add_argument('--seed', type=int, default=1)
+    ap.add_argument('--depth', type=int, default=1)
+    ap.add_argument('--raw', type=int, default=0)
+    ap.add_argument('--nosky', type=int, default=0)
+    args = ap.parse_args()
+    W, H = [int(v) for v in args.res.lower().split('x')]
+    meta = json.load(open(os.path.join(EXPORT, 'scene.json')))
+    outdir = os.path.join(ROOT, args.out)
+    os.makedirs(outdir, exist_ok=True)
+    sky = os.path.join(EXPORT, 'tex', 'sky.exr')
+    if not args.nosky or not os.path.exists(sky):
+        make_sky(sky)
+        print('SKY_WRITTEN', sky)
+    cams = [c for c in args.cams.split(',') if c]
+    for i, cam in enumerate(cams):
+        t0 = time.time()
+        d = build_scene(meta, cam, W, H, args.spp, fog=bool(args.fog), sky_path=sky)
+        scene = mi.load_dict(d)
+        t_load = time.time() - t0
+        t1 = time.time()
+        img = mi.render(scene, spp=args.spp, seed=args.seed + i)
+        t_render = time.time() - t1
+        arr = np.array(img, dtype=np.float32)
+        np.save(os.path.join(outdir, cam + '_linear.npy'), arr[..., :3].astype(np.float32))
+        depth = None
+        if args.depth:
+            dd = dict(d)
+            dd['integrator'] = {'type': 'aov', 'aovs': 'dd.y:depth'}
+            dd['sensor']['sampler']['sample_count'] = 4
+            try:
+                scd = mi.load_dict(dd)
+                dimg = np.array(mi.render(scd, spp=4, seed=args.seed + 100 + i), dtype=np.float32)
+                depth = dimg[..., 0]
+                np.save(os.path.join(outdir, cam + '_depth.npy'), depth.astype(np.float32))
+            except Exception as exc:
+                print('DEPTH_FAIL', cam, str(exc)[:160])
+        print('MI_RENDERED %s load=%.1fs render=%.1fs spp=%d' % (cam, t_load, t_render, args.spp))
+
+
+if __name__ == '__main__':
+    main()

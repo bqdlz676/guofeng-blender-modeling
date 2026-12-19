@@ -1,0 +1,7 @@
+interface:
+  display_name: "剑来美学"
+  short_description: "烽火戏诸侯《剑来》：文白相济·器物载道·留白与小美好"
+  default_prompt: "使用 $jianlai-aesthetics 帮我完成……"
+
+policy:
+  allow_implicit_invocation: true

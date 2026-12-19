@@ -1,0 +1,7 @@
+interface:
+  display_name: "王阳明方法论"
+  short_description: "照王阳明方法查知行断线、自欺与未验证（做法非终审标准）"
+  default_prompt: "使用 $yangming-method 按王阳明方法审一下这份交付：每条声称的「行」在哪，有没有没验证却报完成的部分"
+
+policy:
+  allow_implicit_invocation: true
