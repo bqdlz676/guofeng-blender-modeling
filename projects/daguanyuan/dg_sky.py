@@ -110,8 +110,8 @@ def sky_rgb(dx, dy, dz, sun_disc=True):
     sunlit = np.clip(0.07 + 0.44 * sunside + 0.28 * edge + 0.44 * bevel
                      + 0.46 * (wisp - 0.5) + 0.16 * (wisp2 - 0.5), 0, 1)
     lit = sunlit[..., None]
-    c_sh = np.array([0.040, 0.030, 0.095], np.float32)
-    c_mid = np.array([0.230, 0.150, 0.290], np.float32)
+    c_sh = np.array([0.170, 0.145, 0.235], np.float32)
+    c_mid = np.array([0.520, 0.370, 0.440], np.float32)
     hgt = np.clip(h / 0.40, 0, 1)[..., None]
     c_li = (np.array([1.16, 0.52, 0.16], np.float32) * (1 - hgt)
             + np.array([0.82, 0.34, 0.30], np.float32) * hgt)
@@ -119,11 +119,11 @@ def sky_rgb(dx, dy, dz, sun_disc=True):
     lw = np.clip((sunlit - 0.22) / 0.46, 0, 1)[..., None] ** 1.15
     ccol = ccol * (1 - lw) + c_li * lw
     # 云腹厚度遮挡：密度高处沉入暗蓝紫，保持受光边明亮
-    cthick = np.clip((dens - 0.556) / 0.09, 0, 1) * (0.62 - 0.48 * np.clip(bevel, 0, 1))
+    cthick = np.clip((dens - 0.556) / 0.09, 0, 1) * (0.34 - 0.26 * np.clip(bevel, 0, 1))
     ccol = ccol * (1 - cthick[..., None])
     ccol = ccol * (0.82 + 0.26 * np.clip((h - 0.04) / 0.24, 0, 1))[..., None]
     # 云的不透明度随细碎噪声破损，边缘半透，露出天色
-    opac = cl * (0.78 + 0.22 * np.clip((f3 - 0.30) / 0.35, 0, 1)) * 0.97
+    opac = cl * (0.78 + 0.22 * np.clip((f3 - 0.30) / 0.35, 0, 1)) * 0.86
     sky = sky * (1 - opac[..., None]) + ccol * opac[..., None]
 
     # 高空横向卷层云带：给冷蓝天几缕粉紫丝缕，打破天空的平涂感

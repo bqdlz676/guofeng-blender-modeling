@@ -37,8 +37,35 @@ PALETTE = {
     'fabric_cream': ('diffuse', (0.68, 0.61, 0.46)),
     'door_red': ('diffuse', (0.42, 0.075, 0.040)),
     'ceramic': ('diffuse', (0.20, 0.34, 0.32)),
+    # 外部专业高模资产（Poly Haven CC0，真实树皮/叶片/苔石贴图，提亮副本见 prep_real_tex.py）
+    'island_tree_01': ('tex', 'real/island_tree_01_diff_lit.jpg', None),
+    'island_tree_01_leaves': ('cutout', 'real/island_tree_01_leaves_cut.png', 'real/island_tree_01_leaves_alpha.png'),
+    'island_tree_01_branches': ('tex', 'real/island_tree_01_branches_diff_lit.jpg', None),
+    'island_tree_02': ('tex', 'real/island_tree_02_diff_lit.jpg', None),
+    'island_tree_02_leaves': ('cutout', 'real/island_tree_02_leaves_cut.png', 'real/island_tree_02_leaves_alpha.png'),
+    'island_tree_02_branches': ('tex', 'real/island_tree_02_branches_diff_lit.jpg', None),
+    'island_tree_03': ('tex', 'real/island_tree_03_diff_lit.jpg', None),
+    'island_tree_03_leaves': ('cutout', 'real/island_tree_03_leaves_cut.png', 'real/island_tree_03_leaves_alpha.png'),
+    'island_tree_03_branches': ('tex', 'real/island_tree_03_branches_diff_lit.jpg', None),
+    'tree_small_02_trunk': ('tex', 'real/tree_small_02_diff_lit.jpg', None),
+    'tree_small_02_leaves': ('cutout', 'real/tree_small_02_leaves_cut.png', 'real/tree_small_02_leaves_alpha.png'),
+    'tree_small_02_branches': ('tex', 'real/tree_small_02_branch_diff_lit.jpg', None),
+    'shrub_01': ('tex', 'real/shrub_01_diff_lit.jpg', None),
+    'shrub_02': ('tex', 'real/shrub_02_diff_lit.jpg', None),
+    'shrub_03': ('tex', 'real/shrub_03_diff_lit.jpg', None),
+    'shrub_04': ('tex', 'real/shrub_04_diff_lit.jpg', None),
+    'fern_02': ('tex', 'real/fern_02_diff_lit.jpg', None),
+    'grass_medium_01': ('cutout', 'real/grass_medium_01_cut.png', 'real/grass_medium_01_alpha.png'),
+    'grass_medium_02': ('cutout', 'real/grass_medium_02_cut.png', 'real/grass_medium_02_alpha.png'),
+    'rock_moss_set_01': ('tex', 'real/rock_moss_set_01_diff_lit.jpg', None),
+    'rock_moss_set_02': ('tex', 'real/rock_moss_set_02_diff_lit.jpg', None),
+    'boulder_01': ('tex', 'real/boulder_01_diff_lit.jpg', None),
+    'lotus_white': ('tex', 'real/lotus_white_diff.png', None),
+    'water_lily': ('tex', 'real/water_lily_diff.png', None),
+    'water_lily_pad': ('tex', 'real/water_lily_diff.png', None),
+    'water_lily_flower': ('tex', 'real/water_lily_diff.png', None),
     # 贴图材质（已提亮版本）
-    'plaster': ('tex', 'plaster_dusk.png', None),
+    'plaster': ('tex', 'plaster_ivory.png', None),
     'plaster_ochre': ('tex', 'plaster_ochre_v4.png', None),
     'plaster_red': ('tex', 'plaster_red_v4.png', None),
     'wood_dark': ('tex', 'wood_dark_v3.png', None),
@@ -111,6 +138,14 @@ def build_material(name, spec):
         # 带菲涅尔反射的湿润石面/水面：反射天空与建筑，吸收体色带一点碧青
         return {'type': 'roughplastic', 'diffuse_reflectance': rgb((0.020, 0.078, 0.058)),
                 'alpha': float(spec[2]), 'int_ior': float(spec[1]), 'nonlinear': True}
+    if t == 'cutout':
+        # 透明裁切叶片/草丛：mask 用单通道透明度贴图，内层 twosided diffuse；不裁切时黑底卡片会糊成黑树冠
+        return {'type': 'mask',
+                'opacity': {'type': 'bitmap', 'filename': os.path.join(TEX, spec[2]), 'raw': True,
+                            'filter_type': 'bilinear', 'wrap_mode': 'repeat'},
+                'bsdf': {'type': 'diffuse',
+                         'reflectance': {'type': 'bitmap', 'filename': os.path.join(TEX, spec[1]),
+                                         'filter_type': 'bilinear', 'wrap_mode': 'repeat'}}}
     if t == 'tex':
         fn = os.path.join(TEX, spec[1])
         tex = {'type': 'bitmap', 'filename': fn, 'filter_type': 'bilinear', 'wrap_mode': 'repeat'}
@@ -172,7 +207,7 @@ def build_scene(meta, cam_name, width, height, spp, fog=True, sky_path=None):
             continue
         m = dict(mats_out[name])
         emit = m.pop('_emit_radiance', None)
-        m2 = {'type': 'twosided', 'bsdf': m} if m.get('type') != 'twosided' else m
+        m2 = m if m.get('type') in ('twosided', 'mask') else {'type': 'twosided', 'bsdf': m}  # mask 已内含双向漫反射，不能套 twosided
         shape = {'type': 'ply', 'filename': os.path.join(EXPORT, 'ply', name + '.ply'),
                  'bsdf': m2, 'face_normals': True}
         if emit is not None:
@@ -184,14 +219,14 @@ def build_scene(meta, cam_name, width, height, spp, fog=True, sky_path=None):
     # 低角度暖阳（东北偏东 26°）作轮廓逆光；冷蓝天光补背光面；顶部冷漫反射
     # Mitsuba directional 的 direction 是光的传播方向（球体实验确认；SUN_PROP 为传播方向）
     scene['sun_key'] = {'type': 'directional', 'direction': SUN_PROP,
-                        'irradiance': rgb((4.70, 3.15, 1.72))}
+                        'irradiance': rgb((5.50, 3.70, 1.95))}
     scene['sky_fill'] = {'type': 'directional', 'direction': [0.50, 0.62, -0.60],
-                         'irradiance': rgb((0.85, 1.05, 1.40))}
+                         'irradiance': rgb((1.05, 1.16, 1.08))}
     scene['sky_top'] = {'type': 'directional', 'direction': [0.05, -0.10, -0.99],
-                        'irradiance': rgb((0.60, 0.72, 0.86))}
+                        'irradiance': rgb((0.78, 0.86, 0.78))}
     # 东侧湖面反照的暖灰补光：托亮朝向镜头的墙面/檐口细节，不抢逆光主调（第四轮）
     scene['bounce_fill'] = {'type': 'directional', 'direction': [-0.80, -0.22, -0.55],
-                            'irradiance': rgb((1.15, 0.90, 0.64))}
+                            'irradiance': rgb((1.20, 1.00, 0.72))}
     li = 0
     for L in meta['lights']:
         c = np.array(L['color'], np.float64)

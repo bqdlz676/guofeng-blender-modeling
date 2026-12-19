@@ -60,6 +60,22 @@ def _tri_dtype(n):
     return np.dtype([('a', '<i4'), ('b', '<i4'), ('c', '<i4'), ('d', '<i4')])
 
 
+def _mat_is_textured(mat):
+    """Blender 材质节点里带图像贴图即按带 UV 导出（兼容外部 glTF 高模资产）。"""
+    if mat is None:
+        return False
+    if mat.name in TEXTURED:
+        return True
+    try:
+        if mat.use_nodes and mat.node_tree:
+            for nd in mat.node_tree.nodes:
+                if nd.type == 'TEX_IMAGE':
+                    return True
+    except Exception:
+        pass
+    return False
+
+
 def export_scene():
     t0 = time.time()
     deps = bpy.context.evaluated_depsgraph_get()
@@ -72,7 +88,6 @@ def export_scene():
             continue
         ev = None
         if ob.type == 'FONT':
-            # 文字对象转为求值网格再导出（此前只导 MESH，匾额题字在 Mitsuba 里全部丢失）
             try:
                 ev = ob.evaluated_get(deps)
                 me = ev.to_mesh()
@@ -80,24 +95,17 @@ def export_scene():
             except Exception as exc:
                 print('FONT_SKIP', ob.name, exc)
                 continue
-            matname = ob.data.materials[0].name if ob.data.materials and ob.data.materials[0] else 'NONE'
         else:
             me = ob.data
-            matname = me.materials[0].name if me.materials and me.materials[0] else 'NONE'
         if not me.polygons:
             if ev is not None:
                 ev.to_mesh_clear()
             continue
-        if matname in SKIP:
-            if ev is not None:
-                ev.to_mesh_clear()
+        mats = list(me.materials) if me.materials else []
+        mat_names = [m.name if m is not None else 'NONE' for m in mats]
+        if not mat_names:
+            if ev is not None: ev.to_mesh_clear()
             continue
-        if matname == 'terrain_relief':
-            terrain_obj = ob
-        count = counts.setdefault(matname, {'objs': 0, 'tris': 0})
-        count['objs'] += 1
-        count['tris'] += len(me.polygons)
-        bucket = acc.setdefault(matname, {'verts': [], 'normals': [], 'tris': [], 'uvs': [], 'nv': 0, 'has_uv': (matname in TEXTURED)})
         M = np.array(ob.matrix_world, dtype=np.float64)
         M3 = M[:3, :3]; T = M[:3, 3]
         nv = len(me.vertices)
@@ -119,41 +127,72 @@ def export_scene():
         me.calc_loop_triangles()
         nt = len(me.loop_triangles)
         if nt == 0:
+            if ev is not None: ev.to_mesh_clear()
             continue
         tri_v = np.empty(nt * 3, dtype=np.int32); me.loop_triangles.foreach_get('vertices', tri_v)
         tri_v = tri_v.reshape(nt, 3)
-        if matname in TEXTURED:
-            uvl = me.uv_layers.active
-            uvs = None
-            if uvl is not None:
-                arr = np.empty(len(me.loops) * 2, dtype=np.float32); uvl.data.foreach_get('uv', arr)
-                tri_l = np.empty(nt * 3, dtype=np.int32); me.loop_triangles.foreach_get('loops', tri_l)
-                uvs = arr.reshape(-1, 2)[tri_l.reshape(nt, 3)]  # (nt,3,2)
+        tri_l = np.empty(nt * 3, dtype=np.int32); me.loop_triangles.foreach_get('loops', tri_l)
+        tri_l = tri_l.reshape(nt, 3)
+        tri_p = np.empty(nt, dtype=np.int32); me.loop_triangles.foreach_get('polygon_index', tri_p)
+        npoly = len(me.polygons)
+        poly_m = np.empty(npoly, dtype=np.int32); me.polygons.foreach_get('material_index', poly_m)
+        tri_m = poly_m[np.clip(tri_p, 0, npoly - 1)]
+        uvl = me.uv_layers.active
+        loop_uv = None
+        if uvl is not None:
+            arr = np.empty(len(me.loops) * 2, dtype=np.float32); uvl.data.foreach_get('uv', arr)
+            loop_uv = arr.reshape(-1, 2)
+        slots = np.unique(tri_m)
+        for si in slots:
+            si = int(si)
+            matname = mat_names[si] if si < len(mat_names) else mat_names[0]
+            if matname in SKIP:
+                continue
+            sel = (tri_m == si)
+            if not sel.any():
+                continue
+            mat_obj = mats[si] if si < len(mats) else None
+            is_tex = _mat_is_textured(mat_obj)
+            if matname == 'terrain_relief':
+                terrain_obj = ob
+            count = counts.setdefault(matname, {'objs': 0, 'tris': 0})
+            count['objs'] += 1
+            count['tris'] += int(sel.sum())
+            bucket = acc.setdefault(matname, {'verts': [], 'normals': [], 'tris': [], 'uvs': [], 'nv': 0, 'has_uv': bool(is_tex)})
+            if is_tex:
+                # 按三角角点拆点保留 UV 接缝
+                sv = tri_v[sel]; sl = tri_l[sel]
+                nsel = sv.shape[0]
+                base = bucket['nv']
+                cv = wv[sv.reshape(-1)]; cn = wn[sv.reshape(-1)]
                 if matname == 'terrain_relief':
-                    # 平面投影：按包围盒范围生成 UV，与 terrain 贴图对应
-                    uvs = np.zeros((nt, 3, 2), dtype=np.float32)
-                    uvs[..., 0] = (wv[tri_v, 0] + 100.0) / 200.0
-                    uvs[..., 1] = (wv[tri_v, 1] + 110.0) / 220.0
+                    pts = wv[sv].reshape(-1, 3)
+                    uvs = np.empty((nsel * 3, 2), dtype=np.float32)
+                    uvs[:, 0] = (pts[:, 0] + 100.0) / 200.0
+                    uvs[:, 1] = (pts[:, 1] + 110.0) / 220.0
+                elif loop_uv is not None:
+                    uvs = loop_uv[sl.reshape(-1)].astype(np.float32).copy()
+                    # glTF→Blender 导入的 Real* 资产 UV 为 OpenGL 约定；Mitsuba bitmap 垂直方向相反，导出时翻转 V
+                    if ob.name.startswith('Real'):
+                        uvs[:, 1] = 1.0 - uvs[:, 1]
+                else:
+                    uvs = np.zeros((nsel * 3, 2), dtype=np.float32)
+                bucket['verts'].append(cv); bucket['normals'].append(cn); bucket['uvs'].append(uvs)
+                idx = (np.arange(nsel * 3, dtype=np.int32) + base).reshape(nsel, 3)
+                bucket['tris'].append(idx); bucket['nv'] += nsel * 3
             else:
-                uvs = np.zeros((nt, 3, 2), dtype=np.float32)
-            # 按角点拆点
-            base = bucket['nv']
-            cv = wv[tri_v.reshape(-1)]
-            cn = wn[tri_v.reshape(-1)]
-            bucket['verts'].append(cv); bucket['normals'].append(cn)
-            bucket['uvs'].append(uvs.reshape(-1, 2))
-            indices = (np.arange(nt * 3, dtype=np.int32) + base).reshape(nt, 3)
-            bucket['tris'].append(indices)
-            bucket['nv'] += nt * 3
-        else:
-            base = bucket['nv']
-            bucket['verts'].append(wv); bucket['normals'].append(wn)
-            bucket['tris'].append((tri_v + base).astype(np.int32))
-            bucket['nv'] += nv
-        if ev is not None:
-            ev.to_mesh_clear()
-            ev = None
-        if matname == 'terrain_relief' and terrain_obj is not None and 'Col' in me.color_attributes:
+                base = bucket['nv']
+                if len(slots) == 1:
+                    # 单材质对象共用顶点，保持原有低内存路径
+                    bucket['verts'].append(wv); bucket['normals'].append(wn)
+                    bucket['tris'].append((tri_v + base).astype(np.int32)); bucket['nv'] += nv
+                else:
+                    sv = tri_v[sel]
+                    used = np.unique(sv)
+                    remap = np.full(nv, -1, dtype=np.int32); remap[used] = np.arange(len(used), dtype=np.int32) + base
+                    bucket['verts'].append(wv[used]); bucket['normals'].append(wn[used])
+                    bucket['tris'].append(remap[sv].astype(np.int32)); bucket['nv'] += len(used)
+        if terrain_obj is ob and 'Col' in me.color_attributes:
             ca = me.color_attributes['Col']
             arr = np.empty(len(me.loops) * 4, dtype=np.float32); ca.data.foreach_get('color', arr)
             arr = arr.reshape(-1, 4)
@@ -163,6 +202,9 @@ def export_scene():
             colv /= np.maximum(cnt, 1.0)[:, None]
             np.save(os.path.join(OUT, 'terrain_colors.npy'), colv)
             np.save(os.path.join(OUT, 'terrain_xy.npy'), wv[:, :2].astype(np.float32))
+        if ev is not None:
+            ev.to_mesh_clear()
+            ev = None
     # 写 PLY
     summary = {}
     for matname, b in acc.items():

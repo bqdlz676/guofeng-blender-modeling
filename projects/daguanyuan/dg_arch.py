@@ -458,11 +458,14 @@ def plaque(name, text, cx, cy, z, w, h, mat_board, mat_gold, coll, rot=0.0):
     for sx in (-1, 1):
         wx, wy = xf(sx * (w / 2), -0.005, cx, cy, rot)
         box(name + '_goldV' + str(sx), wx, wy, z - h / 2, 0.045, 0.13, h, mat_trim, coll, rot=rot)
-    # 实测 FONT_SERIF 字形盒约为字号 1/3：按字幅与字高双约束反推字号，确保远看可读
-    size = min(h * 1.85, w * 2.15 / max(len(text), 1))
-    # 牌匾字面朝南
+    # 题字必须在匾心而不是垂到框外：align_y=CENTER 时直接放在匾心 z；
+    # 字号按匾高 0.62、匾宽 0.80/字数 双约束，避免三字挤满或溢出（第五轮修复）
+    size = min(h * 0.62, w * 0.80 / max(len(text), 1))
     wx, wy = xf(0, -0.095, cx, cy, rot)
-    text_obj(name + '_txt', text, wx, wy, z - h / 2 + size * 0.01, size, mat_trim, coll, extrude=0.022, face='south', rot_z=rot, font=FONT_SERIF)
+    import os as _os
+    _f = '/usr/share/fonts/truetype/arphic/ukai.ttc'
+    _font = _f if _os.path.exists(_f) else FONT_SERIF
+    text_obj(name + '_txt', text, wx, wy, z, size, mat_trim, coll, extrude=0.020, face='south', rot_z=rot, font=_font, spacing=1.04)
 
 
 def _window_auto(name, cx, cy, z0, w, h, mat_bar, mat_paper, coll, rot=0.0, lit=True, pattern='grid'):

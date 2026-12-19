@@ -336,7 +336,6 @@ zf_lx, zr_lx = A.hall('LuxueHall', -40.5, 53.2, 8.2, 4.4, G(-40.5, 53.2) - 0.3, 
                       lanterns=2, lit=True)
 # 紫菱洲
 A.pavilion('ZilingPav', -22.2, 15.2, 0.02, 2.25, 4, M, COLL_ARCH, col_h=2.85, roof_h=2.65, plaque_text='紫菱洲', plaque_rot=math.pi / 2)
-A.pavilion('ZilingPav', -22.2, 15.2, 0.02, 2.25, 4, M, COLL_ARCH, col_h=2.85, roof_h=2.65, plaque_text='紫菱洲', plaque_rot=math.pi / 2)
 # ---------- 中景月洞花墙（第四轮主镜可见面：湖岸 x=-28.6, y24.4..32.2，正对主镜，门后真竹林出院） ----------
 _MWX = -28.6
 _z0_mw = min(G(_MWX, 24.4), G(_MWX, 26.0), G(_MWX, 28.45), G(_MWX, 30.9), G(_MWX, 32.2)) - 0.30

@@ -186,7 +186,9 @@ def finalize(rgb, depth=None, exposure=1.25, sky_img=None, fog_density=0.0016, f
     y = np.ascontiguousarray(y.astype(np.float32))
     # 4) OIDN 显示空间降噪
     if denoise:
-        y = np.clip(oidn_denoise(y), 0.0, 1.0)
+        yd = np.clip(oidn_denoise(y), 0.0, 1.0)
+        # denoise_mix<1 时保留一部分未降噪细节，避免 OIDN 把细密树叶/荷瓣抹成水彩
+        y = yd * denoise_mix + y * (1.0 - denoise_mix)
     # 5) 天空合成（同样走 ACES，颜色与场景一致）
     if sky_img is not None and sky_mask is not None:
         si = np.asarray(sky_img, dtype=np.float32)
@@ -254,7 +256,8 @@ def finalize_cinema(rgb, depth, cam, exposure=1.05, fog_density=0.0070, fog_max=
                     bloom_thr=(0.76, 0.90), grain=0.008, vignette=0.34, saturation=1.02,
                     contrast=0.16, shadow_tint=(0.86, 1.00, 1.02), high_tint=(1.06, 1.00, 0.90),
                     black=0.012, white=0.985, lift=(0.006, 0.012, 0.014), seed=7, denoise=True,
-                    sharpen=24, warm_hi=(1.03, 1.0, 0.96), water_z=-0.34, mist_scale=0.0, shaft_strength=0.38):
+                    sharpen=24, warm_hi=(1.03, 1.0, 0.96), water_z=-0.34, mist_scale=0.0, shaft_strength=0.38,
+                    sky_hdri=None, hdri_warm=1.0, hdri_cloud=1.0, denoise_mix=1.0):
     """东方古典电影成片管线：45/50/5 明暗律 + 深度远雾 + 贴水低雾 + 冷影暖亮分离 + 双层柔光。"""
     import dg_sky
     w3 = np.array([0.2126, 0.7152, 0.0722], np.float32)
@@ -295,7 +298,11 @@ def finalize_cinema(rgb, depth, cam, exposure=1.05, fog_density=0.0070, fog_max=
         x = x * (1.0 - f_low[..., None]) + mc * f_low[..., None]
     # 5) 天空接管（合成 HDR 天光，走同一曝光与 ACES）
     if cam is not None:
-        sky = dg_sky.render_sky_for_cam(cam, wi, h, gain=sky_gain)
+        if sky_hdri:
+            import hdri_bg
+            sky = hdri_bg.render_hdri_for_cam(cam, wi, h, sky_hdri, gain=sky_gain, warm=hdri_warm, cloud_boost=hdri_cloud)
+        else:
+            sky = dg_sky.render_sky_for_cam(cam, wi, h, gain=sky_gain)
         sm = sky_mask[..., None]
         x = x * (1.0 - sm) + sky * sm
     # 5.5) 屏幕空间体积光：以日盘为汇聚点，从树冠/亭檐缝隙透出的径向光柱（线性空间叠加）
@@ -339,7 +346,9 @@ def finalize_cinema(rgb, depth, cam, exposure=1.05, fog_density=0.0070, fog_max=
     y = np.ascontiguousarray(y.astype(np.float32))
     # 7) 显示空间 OIDN
     if denoise:
-        y = np.clip(oidn_denoise(y), 0.0, 1.0)
+        yd = np.clip(oidn_denoise(y), 0.0, 1.0)
+        # denoise_mix<1 时保留一部分未降噪细节，避免 OIDN 把细密树叶/荷瓣抹成水彩
+        y = yd * denoise_mix + y * (1.0 - denoise_mix)
     # 8) 调色：冷影暖亮分离 + S 曲线 + 饱和
     lum = (y @ w3)[..., None]
     t = _smoothstep(0.06, 0.70, lum)
