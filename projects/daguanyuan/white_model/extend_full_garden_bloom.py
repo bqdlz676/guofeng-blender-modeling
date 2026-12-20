@@ -148,4 +148,6 @@ def main():
     bpy.ops.wm.save_mainfile()
     print('BLOOM_SAVED',flush=True)
 
-main()
+
+if __name__=='__main__':
+    main()

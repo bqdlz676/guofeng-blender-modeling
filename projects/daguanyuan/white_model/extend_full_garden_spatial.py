@@ -791,4 +791,6 @@ def main():
     print('SP_DONE objs',cnt,'t=%.1fs'%(time.time()-T0),flush=True)
     bpy.ops.wm.save_mainfile(); print('SP_SAVED',flush=True)
 
-main()
+
+if __name__=='__main__':
+    main()

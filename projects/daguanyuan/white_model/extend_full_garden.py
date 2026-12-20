@@ -283,13 +283,12 @@ def main():
     wall_line(col,'XX_Wall_E',P(site,12,-11.5),P(site,12,11.5))
     wall_line(col,'XX_Wall_N',P(site,12,11.5),P(site,-12,11.5))
     wall_line(col,'XX_Wall_W',P(site,-12,11.5),P(site,-12,-11.5))
-    bamboo_grove(col,'XX_Bamboo_W',0,0,1.15,8.4,40,21,site=site,clx=-10.4,cly=-0.6)
-    bamboo_grove(col,'XX_Bamboo_E',0,0,1.05,6.6,28,22,site=site,clx=10.4,cly=1.0)
+    bamboo_grove(col,'XX_Bamboo_W',0,0,0.8,3.6,24,21,site=site,clx=-10.6,cly=-6.4)
+    bamboo_grove(col,'XX_Bamboo_E',0,0,0.8,1.1,10,22,site=site,clx=-10.2,cly=-8.7)
     bamboo_grove(col,'XX_Bamboo_N',0,0,3.8,0.85,18,23,site=site,clx=-1.5,cly=10.35)
     for i,(lx,ly) in enumerate([(-6.2,-8.8),(-3.2,-9.0),(4.0,-8.7)]):
         x,y=P(site,lx,ly); copy_asset(ROCK_TEMPL[i%len(ROCK_TEMPL)],col,f'XX_Rock_{i}',x,y,0.55+0.08*(i%2),0.4*i+RZ(site))
-    for i,(lx,ly) in enumerate([(-8.8,8.6),(-8.2,6.7)]):
-        x,y=P(site,lx,ly); copy_asset(TREE_TEMPL[4+i],col,f'XX_Tree_{i}',x,y,0.44,0.7*i+RZ(site))
+
     print('EXT_DONE_XIAOXIANG',round(time.time()-T0,1),flush=True)
 
     # ---------- 2. 怡红院 (东侧，错位 +6°，南退贴湖) ----------
@@ -379,4 +378,6 @@ def main():
     bpy.ops.wm.save_as_mainfile(filepath=ROOT+'/daguanyuan_full_white.blend')
     print('EXT_SAVED',ROOT+'/daguanyuan_full_white.blend',flush=True)
 
-main()
+
+if __name__=='__main__':
+    main()
