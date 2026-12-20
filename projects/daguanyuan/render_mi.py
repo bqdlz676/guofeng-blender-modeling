@@ -65,7 +65,7 @@ PALETTE = {
     'water_lily_pad': ('tex', 'real/water_lily_diff.png', None),
     'water_lily_flower': ('tex', 'real/water_lily_diff.png', None),
     # 贴图材质（已提亮版本）
-    'plaster': ('tex', 'plaster_ivory.png', None),
+    'plaster': ('tex', 'plaster_ivory.png', None, 0.05),  # 旧粉墙：UV 米制，缩放 0.05≈5.7m 一瓦片
     'plaster_ochre': ('tex', 'plaster_ochre_v4.png', None),
     'plaster_red': ('tex', 'plaster_red_v4.png', None),
     'wood_dark': ('tex', 'wood_dark_v3.png', None),
@@ -78,6 +78,24 @@ PALETTE = {
     'pave_wet': ('tex', 'pave_wet_v4.png', 0.12),
     'terrain_relief': ('tex', 'terrain_v3.png', None),
     'plaque': ('tex', 'plaque_v4.png', None),
+    'plaque_ziling': ('tex', 'ziling_lacquer_v8.png', None),
+    'plaque_huafang': ('tex', 'huafang_lacquer_v8.png', None),
+    
+    # 第七轮：画舫朱漆/木作与金饰（线性空间）
+    'hf_lacquer': ('diffuse', (0.165, 0.030, 0.020)),
+    'hf_hull': ('plastic', (0.215, 0.050, 0.030), 0.24),
+    'hf_lacquer_dark': ('diffuse', (0.060, 0.015, 0.012)),
+    'huafang_paper': ('emit', (0.38, 0.285, 0.165), (1.0, 0.62, 0.34), 0.155),
+    'hf_lantern': ('emit', (0.24, 0.030, 0.012), (1.0, 0.170, 0.055), 0.22),
+    'plaque_gold_soft': ('emit', (0.66, 0.45, 0.17), (1.0, 0.70, 0.32), 0.24),
+    'hf_wood': ('diffuse', (0.095, 0.060, 0.032)),
+    'hf_deck': ('plastic', (0.245, 0.165, 0.090), 0.42),
+    'hf_gold': ('plastic', (0.78, 0.54, 0.18), 0.28),
+    # 第七轮：新荷叶材质（放射叶脉贴图）
+    'lotus_v7_deep': ('tex', 'real/lotus_v7_deep.png', None),
+    'lotus_v7_sun': ('tex', 'real/lotus_v7_sun.png', None),
+    'lotus_v7_old': ('tex', 'real/lotus_v7_old.png', None),
+    'lotus_stem': ('diffuse', (0.075, 0.105, 0.040)),
     # ---------- 自然 ----------
     'water': ('water', 1.333, 0.016),   # 第四轮：水面此前漏出色板被渲染器跳过，补回后才有真实倒影与波光
     'soil': ('diffuse', (0.15, 0.125, 0.085)),
@@ -159,6 +177,8 @@ def build_material(name, spec):
     if t == 'tex':
         fn = os.path.join(TEX, spec[1])
         tex = {'type': 'bitmap', 'filename': fn, 'filter_type': 'bilinear', 'wrap_mode': 'repeat'}
+        if len(spec) > 3:
+            tex['to_uv'] = mi.ScalarTransform4f().scale(float(spec[3]))
         if spec[2] is None:
             return {'type': 'diffuse', 'reflectance': tex}
         return {'type': 'roughplastic', 'diffuse_reflectance': tex, 'alpha': float(spec[2]),
@@ -236,7 +256,7 @@ def build_scene(meta, cam_name, width, height, spp, fog=True, sky_path=None):
                         'irradiance': rgb((0.78, 0.86, 0.78))}
     # 东侧湖面反照的暖灰补光：托亮朝向镜头的墙面/檐口细节，不抢逆光主调（第四轮）
     scene['bounce_fill'] = {'type': 'directional', 'direction': [-0.80, -0.22, -0.55],
-                            'irradiance': rgb((1.20, 1.00, 0.72))}
+                            'irradiance': rgb((1.30, 1.09, 0.78))}
     li = 0
     for L in meta['lights']:
         c = np.array(L['color'], np.float64)
