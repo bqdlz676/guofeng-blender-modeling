@@ -28,7 +28,9 @@ def ring(bm,x0,x1,y0,y1,zb,zt,out,inset=0.08):
     bmesh.ops.recalc_face_normals(bm,faces=fs)
 plats=[o for o in bpy.data.objects if o.type=='MESH' and len(o.data.vertices) and o.name.endswith('_Platform') and not o.name.startswith(('Pv','厅堂_jiangnan_','楼阁_jiangnan_','水榭_jiangnan_'))]
 # 排除主台基同名的水榭/厅堂；仅保留14座小台基（亭3/厢房5/茅屋4/门屋1/水上 OX）
-plats=[o for o in plats if o.name.startswith(('亭·四角_','民居·厢房_','茅屋_','门屋/','OX_')) and min(o.dimensions.x,o.dimensions.y)>2.0]
+plats0=[o for o in plats if o.name.startswith(('亭·四角_','民居·厢房_','茅屋_','门屋/','OX_')) and min(o.dimensions.x,o.dimensions.y)>2.0]
+plats1=[o for o in bpy.data.objects if o.type=='MESH' and len(o.data.vertices) and o.name.endswith(('_HutEBase','_HutWBase','_HallBase','_ChanBase','_StudyBase','_Row_North_Base','_Row_South_Base')) and not o.name.startswith(('Pv','ColumnBases')) and min(o.dimensions.x,o.dimensions.y)>2.0]
+plats=plats0+plats1
 summary=[]
 for po in sorted(plats,key=lambda o:o.name):
     ps=[po.matrix_world@v.co for v in po.data.vertices]; z0=min(p.z for p in ps); z1=max(p.z for p in ps); h=z1-z0
@@ -40,7 +42,7 @@ for po in sorted(plats,key=lambda o:o.name):
         bx0,bx1,by0,by1=min(p.x for p in belt),max(p.x for p in belt),min(p.y for p in belt),max(p.y for p in belt)
     else: bx0,bx1,by0,by1=x0,x1,y0,y1
     bm=bmesh.new(); nb=0
-    is_hut=po.name.startswith('茅屋_')
+    is_hut=po.name.startswith('茅屋_') or ('_Hut' in po.name) or ('_Row_' in po.name)
     if is_hut:
         zb=z0+min(0.04,h*0.15); zt=min(z1-0.02, zb+min(0.16,h*0.55))
         ring(bm,bx0,bx1,by0,by1,zb,zt,0.085,0.08); nb=1
