@@ -47,9 +47,9 @@ def rect_union_at(pts,zlo,zhi):
     return (min(p.x for p in s),max(p.x for p in s),min(p.y for p in s),max(p.y for p in s))
 
 plats=[o for o in bpy.data.objects if o.type=='MESH' and len(o.data.vertices) and
-       (o.name.startswith('厅堂_jiangnan_') or o.name.startswith('楼阁_jiangnan_') or o.name.startswith('水榭_jiangnan_')) and
-       o.name.endswith('_Platform')]
-plats=[o for o in plats if min(o.dimensions.x,o.dimensions.y)>6.0 or '_3_' in o.name]
+       (((o.name.startswith('厅堂_jiangnan_') or o.name.startswith('楼阁_jiangnan_') or o.name.startswith('水榭_jiangnan_')) and
+       o.name.endswith('_Platform')) or (o.name.endswith('_MainBase') and 4.0<min(o.dimensions.x,o.dimensions.y) and max(o.dimensions.x,o.dimensions.y)<80.0))]
+plats=[o for o in plats if (min(o.dimensions.x,o.dimensions.y)>6.0 or '_3_' in o.name or o.name.endswith('_MainBase')) and not o.name.startswith(('Pv37_','Pv38_'))]
 # 相对台基高度归一化的五层线脚：(起,止,外扩) 从台基底面以上 0.24 处起叠，低台基按高度压缩
 BANDS=[(0.00,0.15,0.150),(0.15,0.30,0.105),(0.30,0.58,0.050),(0.58,0.72,0.115),(0.72,0.80,0.075)]
 summary=[]

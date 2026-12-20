@@ -38,9 +38,9 @@ def rect_union_at(pts,zlo,zhi):
     if len(s)<12: s=pts
     return (min(p.x for p in s),max(p.x for p in s),min(p.y for p in s),max(p.y for p in s))
 plats=[o for o in bpy.data.objects if o.type=='MESH' and len(o.data.vertices) and
-       (o.name.startswith('厅堂_jiangnan_') or o.name.startswith('楼阁_jiangnan_') or o.name.startswith('水榭_jiangnan_')) and
-       o.name.endswith('_Platform')]
-plats=[o for o in plats if min(o.dimensions.x,o.dimensions.y)>6.0 or '_3_' in o.name]
+       (((o.name.startswith('厅堂_jiangnan_') or o.name.startswith('楼阁_jiangnan_') or o.name.startswith('水榭_jiangnan_')) and
+       o.name.endswith('_Platform')) or (o.name.endswith('_MainBase') and 4.0<min(o.dimensions.x,o.dimensions.y) and max(o.dimensions.x,o.dimensions.y)<80.0))]
+plats=[o for o in plats if (min(o.dimensions.x,o.dimensions.y)>6.0 or '_3_' in o.name or o.name.endswith('_MainBase')) and not o.name.startswith(('Pv37_','Pv38_'))]
 summary=[]
 for po in sorted(plats,key=lambda o:o.name):
     pts=[po.matrix_world@v.co for v in po.data.vertices]
