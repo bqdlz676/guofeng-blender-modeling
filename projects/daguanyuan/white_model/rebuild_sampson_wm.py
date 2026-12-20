@@ -638,3 +638,4 @@ import runpy
 HERE=os.path.dirname(os.path.abspath(__file__))
 runpy.run_path(os.path.join(HERE,'extend_full_garden.py'),run_name='__main__')
 runpy.run_path(os.path.join(HERE,'extend_full_garden_bloom.py'),run_name='__main__')
+runpy.run_path(os.path.join(HERE,'extend_full_garden_spatial.py'),run_name='__main__')

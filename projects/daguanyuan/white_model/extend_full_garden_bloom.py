@@ -8,6 +8,7 @@ from mathutils.bvhtree import BVHTree
 T0=time.time(); ROOT='/home/user/Doubao/chats/38454122521460994/blender-daguanyuan'
 WHITE='/home/user/Doubao/chats/38454122521460994/guofeng-blender-modeling/projects/daguanyuan/white_model'
 sys.path.insert(0,WHITE)
+from garden_sites import SITES, P, RZ
 clay=bpy.data.materials['ClayGrey']
 ter=bpy.data.objects['Terrain_Main']; mw=ter.matrix_world
 TBVH=BVHTree.FromPolygons([mw@v.co for v in ter.data.vertices],[tuple(p.vertices) for p in ter.data.polygons])
@@ -53,10 +54,11 @@ def leaflet(bm,p,d,L,W,side):
     for k in range(2):
         a,b=rows[k],rows[k+1]; bm.faces.new((a[0],a[1],b[1],b[0])); bm.faces.new((a[1],a[2],b[2],b[1]))
 
-def peony_bed(col,name,cx,cy,sx,sy,n,seed=1,scale=1.0):
+def peony_bed(col,name,cx,cy,sx,sy,n,seed=1,scale=1.0,site=None,clx=0.0,cly=0.0):
     rng=random.Random(seed); bm=bmesh.new()
     for i in range(n):
-        a=rng.uniform(0,6.283); rr=math.sqrt(rng.random()); x=cx+math.cos(a)*sx*rr; y=cy+math.sin(a)*sy*rr; z=gz(x,y)
+        a=rng.uniform(0,6.283); rr=math.sqrt(rng.random()); lx=clx+math.cos(a)*sx*rr; ly=cly+math.sin(a)*sy*rr
+        x,y=P(site,lx,ly) if site else (cx+lx,cy+ly); z=gz(x,y)
         H=rng.uniform(.55,.95)*scale; p0=Vector((x,y,z)); p1=Vector((x+rng.uniform(-.06,.06),y+rng.uniform(-.06,.06),z+H))
         _cyl(bm,p0,p1,0.018*scale,0.012*scale,5)
         # 复叶三出
@@ -91,37 +93,57 @@ def lush_banana(col,name,cx,cy,seed=1,s=1.0):
                 a,b=rows[k],rows[k+1]; bm.faces.new((a[0],a[1],b[1],b[0])); bm.faces.new((a[1],a[2],b[2],b[1]))
     return finish(bm,col,name)
 
-def lotus_cluster(col,name,cx,cy,pads,seed=1,npads=8,rad0=5.2,rad1=7.6):
-    rng=random.Random(seed)
-    for i in range(npads):
-        a=2*math.pi*i/npads+rng.uniform(-.18,.18); r=rng.uniform(rad0,rad1); x=cx+math.cos(a)*r; y=cy+math.sin(a)*r
-        src=pads[i%len(pads)]; ob=bpy.data.objects.new(f'{name}_Pad_{i:02d}',src.data); ob.location=(x,y,0.02); ob.rotation_euler=(0,0,rng.uniform(0,6.28)); ob.scale=src.scale*rng.uniform(.62,.95); col.objects.link(ob)
-    bm=bmesh.new()
-    for i in range(5):
-        a=rng.uniform(0,6.283); r=rng.uniform(rad0+0.1,rad1-0.2); x=cx+math.cos(a)*r; y=cy+math.sin(a)*r; z=gz(x,y); z=z if z<0 else -0.30
-        top=Vector((x,y,z+0.26)) if z<0 else Vector((x,y,0.34))
+def _lotus_ok(x,y,area):
+    if gz(x,y)>-0.10: return False
+    if area=='qinfang':
+        if abs(x+31.5)<2.9 and y>-35.8: return False
+        if (x+31.0)**2+(y+37.2)**2 < 4.9**2: return False
+    if area=='ouxiang':
+        if abs(x-36.5)<2.6 and y>-33.5: return False
+        if ((x-36.5)/7.9)**2+((y+37.0)/6.6)**2 < 1.12**2: return False
+    return True
+
+def lotus_cluster(col,name,cx,cy,pads,seed=1,npads=8,rad0=5.2,rad1=7.6,area='generic'):
+    rng=random.Random(seed); got=0; tries=0
+    while got<npads and tries<200:
+        tries+=1; a=2*math.pi*tries/npads+rng.uniform(-.4,.4); r=rng.uniform(rad0,rad1); x=cx+math.cos(a)*r; y=cy+math.sin(a)*r
+        if not _lotus_ok(x,y,area): continue
+        src=pads[got%len(pads)]; ob=bpy.data.objects.new(f'{name}_Pad_{got:02d}',src.data); ob.location=(x,y,0.02); ob.rotation_euler=(0,0,rng.uniform(0,6.28)); ob.scale=src.scale*rng.uniform(.62,.95); col.objects.link(ob); got+=1
+    bm=bmesh.new(); got=0; tries=0
+    while got<5 and tries<120:
+        tries+=1; a=rng.uniform(0,6.283); r=rng.uniform(rad0+0.1,rad1-0.2); x=cx+math.cos(a)*r; y=cy+math.sin(a)*r
+        if not _lotus_ok(x,y,area): continue
+        z=-0.30; top=Vector((x,y,z+0.28))
         _cyl(bm,(x,y,-0.4),(top.x,top.y,top.z-0.02),0.028,0.022,6)
-        peony_bloom(bm,top,0.16,rng)
+        peony_bloom(bm,top,0.16,rng); got+=1
     return finish(bm,col,name+'_Blooms')
 
 def main():
     col=newcol('Garden_Blooms')
-    peony_bed(col,'XX_PeonyFrontW',-55.5,15.2,2.2,1.1,16,101,0.95)
-    peony_bed(col,'XX_PeonyFrontE',-44.0,15.2,2.0,1.0,14,102,0.92)
-    peony_bed(col,'YH_PeonyFrontA',42.4,12.4,3.3,1.7,22,103,1.08)
-    peony_bed(col,'YH_PeonyFrontB',53.8,12.2,4.0,1.8,24,104,1.12)
-    peony_bed(col,'YH_PeonyWing',32.6,25.8,2.4,2.2,14,105,1.0)
-    peony_bed(col,'HW_FlowerFront',43.2,35.9,3.0,0.65,14,106,0.90)
-    peony_bed(col,'HW_FlowerEast',60.9,42.8,1.8,4.4,18,107,0.96)
-    peony_bed(col,'DX_PumpkinFlower',-50.8,37.8,2.8,1.15,14,108,1.12)
-    # 替换旧芭蕉为三茎十一叶丰叶版
+    # 花畦全走各院局部坐标，随院落一起错位，不再回到旧的左右镜像世界坐标
+    beds=[
+      ('XX_PeonyW','xiaoxiang',-4.7,-9.4,2.0,0.72,14,101,0.95),
+      ('XX_PeonyE','xiaoxiang', 4.7,-9.4,2.0,0.72,14,102,0.92),
+      ('XX_PeonyInnerW','xiaoxiang',-8.4,-6.4,0.9,1.4,8,109,0.86),
+      ('YH_PeonyA','yihong',-6.1,-8.0,2.4,1.35,20,103,1.08),
+      ('YH_PeonyB','yihong', 6.0,-8.1,2.6,1.35,22,104,1.12),
+      ('YH_PeonyW','yihong',-14.7,-6.3,1.9,1.2,12,105,1.00),
+      ('YH_PeonyE','yihong', 14.4,-6.4,1.8,1.2,12,110,1.00),
+      ('HW_PeonyFront','hengwu',-4.9,-7.3,2.1,1.15,14,106,0.92),
+      ('HW_PeonyEast','hengwu', 12.9,3.2,1.1,4.4,14,107,0.96),
+      ('HW_PeonyWest','hengwu',-13.0,4.0,1.1,3.8,12,111,0.94),
+      ('DX_PumpkinFlower','daoxiang',15.2,3.2,1.2,0.6,10,108,1.12),
+    ]
+    for nm,site,lx,ly,sx,sy,n,seed,sc in beds:
+        cx,cy=P(site,lx,ly); peony_bed(col,nm,0,0,sx,sy,n,seed,sc,site=site,clx=lx,cly=ly)
     for o in list(bpy.data.objects):
         if o.name.startswith('YH_Bajiao_'): bpy.data.objects.remove(o,do_unlink=True)
-    for i,(x,y,s) in enumerate([(39.0,12.2,1.05),(56.6,11.8,1.0),(62.6,27.6,1.05),(33.5,28.2,0.95)]):
-        lush_banana(col,f'YH_BajiaoLush_{i}',x,y,201+i,s)
+    for i,(lx,ly,s) in enumerate([(-9.0,-8.8,1.05),(8.5,-9.1,1.0),(13.3,5.8,1.02),(-13.3,6.2,0.96)]):
+        x,y=P('yihong',lx,ly); lush_banana(col,f'YH_BajiaoLush_{i}',x,y,201+i,s)
     pads=[o for o in bpy.data.objects if o.type=='MESH' and o.name.startswith('Pad_') and '.' not in o.name][:72]
-    lotus_cluster(col,'QF_Lotus',-35.0,-31.8,pads,301,9,5.2,7.4)
-    lotus_cluster(col,'OX_Lotus',35.0,-31.8,pads,302,10,7.6,9.5)
+    qfc=P('qinfang',0,0); oxc=P('ouxiang',0,0)
+    lotus_cluster(col,'QF_Lotus',-31.3,-32.5,pads,301,9,3.2,7.4,'qinfang')
+    lotus_cluster(col,'OX_Lotus',oxc[0],oxc[1],pads,302,10,8.2,10.2,'ouxiang')
     print('BLOOM_DONE t=%.1fs'%(time.time()-T0),flush=True)
     bpy.ops.wm.save_mainfile()
     print('BLOOM_SAVED',flush=True)
