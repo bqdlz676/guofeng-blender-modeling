@@ -1,0 +1,62 @@
+{
+ "mesh_objects": 6213,
+ "vertices": 55071103,
+ "triangles": 44739952,
+ "empty": 0,
+ "nan": 0,
+ "nomat": 0,
+ "materials": [
+  "ClayGrey"
+ ],
+ "unique_meshes": 1334,
+ "categories": {
+  "roof": {
+   "objects": 75,
+   "unique_meshes": 75,
+   "vertices": 624104
+  },
+  "eave": {
+   "objects": 16,
+   "unique_meshes": 16,
+   "vertices": 5776
+  },
+  "wood": {
+   "objects": 79,
+   "unique_meshes": 79,
+   "vertices": 140552
+  },
+  "opening": {
+   "objects": 172,
+   "unique_meshes": 161,
+   "vertices": 1108094
+  },
+  "rock_terrain": {
+   "objects": 462,
+   "unique_meshes": 86,
+   "vertices": 14081706
+  },
+  "plant": {
+   "objects": 583,
+   "unique_meshes": 195,
+   "vertices": 33903336
+  },
+  "path_wall": {
+   "objects": 1035,
+   "unique_meshes": 267,
+   "vertices": 1918332
+  },
+  "furniture": {
+   "objects": 346,
+   "unique_meshes": 207,
+   "vertices": 1154437
+  }
+ },
+ "new_modules": {
+  "Meta_ChishouV36": 11,
+  "Meta_BaseTrimV37": 20,
+  "Meta_BaseLotusV38": 20,
+  "Meta_ColumnPlinthV39": 23,
+  "Meta_RoadV35": 2
+ },
+ "audit_seconds": 14.7
+}
