@@ -46,6 +46,17 @@ def add_base(bm,cx,cy,cz):
     _boxb(bm,cx,cy,cz+0.035,0.52,0.52,0.070,0.0,0.022)  # 方座
     add_frustum(bm,cx,cy,cz+0.070,cz+0.175,0.255,0.205,12)  # 收分覆盆
     add_torus(bm,cx,cy,cz+0.145,0.220,0.018,12,5)  # 覆盆连珠环
+    # 覆盆外圈 8 枚仰莲瓣浅浮雕（5 顶点封闭菱锥）
+    for k in range(8):
+        a=2*math.pi*(k+0.5)/8.0
+        nx,ny=math.cos(a),math.sin(a); ux,uy=-ny,nx
+        r0=0.226; ox=cx+nx*r0; oy=cy+ny*r0; zc=cz+0.120
+        w=0.043; h=0.050; d=0.034
+        c0=Vector((ox,oy,zc))
+        U=Vector((ux,uy,0)); V=Vector((0,0,1)); N=Vector((nx,ny,0))
+        rim=[bm.verts.new(c0+U*(w*su)+V*(h*sv)+N*(-0.010)) for su,sv in ((1,0),(0,1),(-1,0),(0,-1))]
+        ap=bm.verts.new(c0+N*d); fs=[bm.faces.new((rim[i],rim[(i+1)%4],ap)) for i in range(4)]+[bm.faces.new(tuple(reversed(rim)))]
+        bmesh.ops.recalc_face_normals(bm,faces=fs)
 
 # 已有柱础的三个对象包围盒（按 XY 框+柱底 z 邻域跳过）
 existing=[]
