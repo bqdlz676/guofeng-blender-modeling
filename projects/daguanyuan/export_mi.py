@@ -14,7 +14,10 @@ os.makedirs(PLY, exist_ok=True)
 # 使用贴图的材质（导出时按三角角点拆点以保留 UV 接缝）
 TEXTURED = {'plaster', 'plaster_ochre', 'plaster_red', 'wood_dark', 'wood_warm', 'column_red',
             'column_dark', 'floor_wood', 'stone_base', 'pave', 'pave_wet', 'plaque', 'terrain_relief',
-            'trunk_bark', 'willow_bark'}
+            'trunk_bark', 'willow_bark',
+            # v9：所有自定义 bitmap 材质必须写入 UV，否则贴图会退化成单色（荷叶/匾额曾因此丢失叶脉与大漆底纹）
+            'lotus_v8_deep', 'lotus_v8_sun', 'lotus_v8_old', 'plaque_ziling', 'plaque_huafang',
+            'hf_hull_plank', 'hf_deck2', 'embank', 'water', 'silk_red', 'silk_cream'}
 SKIP = {'mist_haze'}
 
 
@@ -66,6 +69,11 @@ def _mat_is_textured(mat):
         return False
     if mat.name in TEXTURED:
         return True
+    try:
+        if bool(mat.get('mi_uv', False)):
+            return True
+    except Exception:
+        pass
     try:
         if mat.use_nodes and mat.node_tree:
             for nd in mat.node_tree.nodes:
@@ -170,9 +178,20 @@ def export_scene():
                     uvs = np.empty((nsel * 3, 2), dtype=np.float32)
                     uvs[:, 0] = (pts[:, 0] + 100.0) / 200.0
                     uvs[:, 1] = (pts[:, 1] + 110.0) / 220.0
+                elif matname in ('water', 'terrain_relief'):
+                    pts = wv[sv].reshape(-1, 3)
+                    uvs = np.empty((nsel * 3, 2), dtype=np.float32)
+                    if matname == 'water':
+                        # 世界平面 UV：每 7m 平铺一次法线波谱，避免水面只有平面镜反射
+                        uvs[:, 0] = pts[:, 0] / 7.0 + 0.37
+                        uvs[:, 1] = pts[:, 1] / 7.0 + 0.11
+                    else:
+                        uvs[:, 0] = (pts[:, 0] + 100.0) / 200.0
+                        uvs[:, 1] = (pts[:, 1] + 110.0) / 220.0
                 elif loop_uv is not None:
                     uvs = loop_uv[sl.reshape(-1)].astype(np.float32).copy()
                     # glTF→Blender 导入的 Real* 资产 UV 为 OpenGL 约定；Mitsuba bitmap 垂直方向相反，导出时翻转 V
+                    # v9 自制叶片/匾额/驳岸/画舫不叫 Real*，按 Blender UV 原样导出（与 plaster/wood 一致）
                     if ob.name.startswith('Real'):
                         uvs[:, 1] = 1.0 - uvs[:, 1]
                 else:

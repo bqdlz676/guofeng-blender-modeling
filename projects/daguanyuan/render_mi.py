@@ -26,10 +26,10 @@ PALETTE = {
     'rock_moss': ('diffuse', (0.085, 0.135, 0.065)),
     'rock_dark': ('diffuse', (0.085, 0.095, 0.090)),
     'gold': ('plastic', (0.82, 0.56, 0.20), 0.24),
-    'plaque_gold': ('emit', (0.72, 0.48, 0.18), (1.0, 0.68, 0.30), 0.30),
-    'paper_lit': ('emit', (0.60, 0.50, 0.34), (1.0, 0.62, 0.34), 0.22),
-    'paper_dim': ('emit', (0.50, 0.42, 0.30), (1.0, 0.58, 0.32), 0.11),
-    'lantern_red': ('emit', (0.42, 0.06, 0.025), (1.0, 0.17, 0.05), 0.95),
+    'plaque_gold': ('plastic', (0.76, 0.52, 0.18), 0.28),  # v9 改实体鎏金，不再自发光成灯牌
+    'paper_lit': ('emit', (0.54, 0.44, 0.30), (1.0, 0.60, 0.34), 0.12),
+    'paper_dim': ('emit', (0.45, 0.37, 0.27), (1.0, 0.56, 0.32), 0.065),
+    'lantern_red': ('emit', (0.40, 0.045, 0.020), (1.0, 0.16, 0.050), 0.38),
     'lantern_amber': ('emit', (0.55, 0.30, 0.10), (1.0, 0.40, 0.10), 0.34),
     'firefly': ('emit', (1.0, 0.6, 0.22), (1.0, 0.55, 0.16), 1.15),
     'fabric_red': ('diffuse', (0.42, 0.075, 0.055)),
@@ -65,7 +65,7 @@ PALETTE = {
     'water_lily_pad': ('tex', 'real/water_lily_diff.png', None),
     'water_lily_flower': ('tex', 'real/water_lily_diff.png', None),
     # 贴图材质（已提亮版本）
-    'plaster': ('tex', 'plaster_ivory.png', None, 0.05),  # 旧粉墙：UV 米制，缩放 0.05≈5.7m 一瓦片
+    'plaster': ('tex', 'plaster_ivory_v9.png', None, 0.05),  # v9 做旧粉墙：雨痕/墙脚苔渍/剥落
     'plaster_ochre': ('tex', 'plaster_ochre_v4.png', None),
     'plaster_red': ('tex', 'plaster_red_v4.png', None),
     'wood_dark': ('tex', 'wood_dark_v3.png', None),
@@ -85,19 +85,37 @@ PALETTE = {
     'hf_lacquer': ('diffuse', (0.165, 0.030, 0.020)),
     'hf_hull': ('plastic', (0.215, 0.050, 0.030), 0.24),
     'hf_lacquer_dark': ('diffuse', (0.060, 0.015, 0.012)),
-    'huafang_paper': ('emit', (0.38, 0.285, 0.165), (1.0, 0.62, 0.34), 0.155),
-    'hf_lantern': ('emit', (0.24, 0.030, 0.012), (1.0, 0.170, 0.055), 0.22),
-    'plaque_gold_soft': ('emit', (0.66, 0.45, 0.17), (1.0, 0.70, 0.32), 0.24),
+    'huafang_paper': ('diffuse', (0.36, 0.27, 0.16)),
+    'hf_lantern': ('emit', (0.34, 0.030, 0.014), (1.0, 0.15, 0.045), 0.13),
+    'plaque_gold_soft': ('emit', (0.52, 0.38, 0.14), (1.0, 0.72, 0.34), 0.21),
     'hf_wood': ('diffuse', (0.095, 0.060, 0.032)),
     'hf_deck': ('plastic', (0.245, 0.165, 0.090), 0.42),
     'hf_gold': ('plastic', (0.78, 0.54, 0.18), 0.28),
-    # 第七轮：新荷叶材质（放射叶脉贴图）
+    # 第七轮：旧荷叶材质保留兼容（第八轮改用 lotus_v8_*，圆叶无裂口+放射叶脉+法线）
     'lotus_v7_deep': ('tex', 'real/lotus_v7_deep.png', None),
     'lotus_v7_sun': ('tex', 'real/lotus_v7_sun.png', None),
     'lotus_v7_old': ('tex', 'real/lotus_v7_old.png', None),
-    'lotus_stem': ('diffuse', (0.075, 0.105, 0.040)),
+    'lotus_stem': ('diffuse', (0.070, 0.105, 0.040)),
+    # 第八轮：自然荷叶（蜡质微光 + 贴图 + 法线叶脉）
+    'lotus_v8_deep': ('tex', 'real/lotus_v8_deep.png', 0.46),
+    'lotus_v8_sun': ('tex', 'real/lotus_v8_sun.png', 0.44),
+    'lotus_v8_old': ('tex', 'real/lotus_v8_old.png', 0.54),
+    'lotus_pod2': ('plastic', (0.34, 0.36, 0.16), 0.42),
+    'lotus_petal': ('diffuse', (0.72, 0.40, 0.42)),
+    'lotus_bud': ('plastic', (0.72, 0.48, 0.50), 0.48),
+    'marble_white': ('plastic', (0.64, 0.62, 0.56), 0.36),
+    'hill_far': ('diffuse', (0.42, 0.50, 0.55)),
+    'hill_mid': ('diffuse', (0.30, 0.40, 0.44)),
+    'hill_near': ('diffuse', (0.16, 0.25, 0.27)),
+    # 第八轮：画舫船壳/甲板/丝绸
+    'hf_hull_plank': ('tex', 'hull_plank_v9.png', 0.20),
+    'hf_deck2': ('tex', 'floor_wood_v3.png', 0.34),
+    'silk_red': ('diffuse', (0.38, 0.045, 0.030)),
+    'silk_cream': ('diffuse', (0.55, 0.45, 0.29)),
+    # 第八轮：青石驳岸
+    'embank': ('tex', 'os/embank_v9.png', None),
     # ---------- 自然 ----------
-    'water': ('water', 1.333, 0.016),   # 第四轮：水面此前漏出色板被渲染器跳过，补回后才有真实倒影与波光
+    'water': ('water', 1.333, 0.0042),   # 第四轮：水面此前漏出色板被渲染器跳过，补回后才有真实倒影与波光
     'soil': ('diffuse', (0.15, 0.125, 0.085)),
     'moss': ('diffuse', (0.10, 0.19, 0.065)),
     'field': ('diffuse', (0.13, 0.20, 0.07)),
@@ -146,11 +164,55 @@ for _jf in sorted(_glob.glob(os.path.join(ROOT, 'assets_proc', 'bk_*.json'))):
         print('BK_MAT_WARN', _jf, _e)
 
 
+# 第八轮：法线/凹凸贴图（Mitsuba normalmap/bumpmap 包裹原 BSDF；贴图坐标沿用材质 UV）
+NORMAL_MAP = {
+    'lotus_v8_deep': ('real/lotus_v8_n.png', 0.85, None),
+    'lotus_v8_sun': ('real/lotus_v8_n.png', 0.85, None),
+    'lotus_v8_old': ('real/lotus_v8_n.png', 0.85, None),
+    'plaster': ('plaster_v9_n.png', 0.55, 0.05),
+    'hf_hull_plank': ('hull_plank_v9_n.png', 0.70, None),
+    'embank': ('os/embank_v9_n.png', 0.85, None),
+    'water': ('water_normal_v9.png', 0.60, None),
+}
+BUMP_MAP = {
+    'wood_dark': ('os/bump_wood_dark.png', 0.10, None),
+    'wood_warm': ('os/bump_wood_warm.png', 0.10, None),
+    'column_red': ('os/bump_column_red.png', 0.08, None),
+    'stone_base': ('os/bump_stone_base.png', 0.10, None),
+    'floor_wood': ('os/bump_floor_wood.png', 0.10, None),
+}
+
+
+def _wrap_maps(name, bsdf):
+    nm = NORMAL_MAP.get(name)
+    if nm:
+        tex = {'type': 'bitmap', 'filename': os.path.join(TEX, nm[0]), 'raw': True,
+               'filter_type': 'bilinear', 'wrap_mode': 'repeat'}
+        if nm[2] is not None:
+            tex['to_uv'] = mi.ScalarTransform4f().scale(float(nm[2]))
+        bsdf = {'type': 'normalmap', 'normalmap': tex, 'bsdf': bsdf}
+    bm = BUMP_MAP.get(name)
+    if bm:
+        tex = {'type': 'bitmap', 'filename': os.path.join(TEX, bm[0]), 'filter_type': 'bilinear',
+               'wrap_mode': 'repeat', 'raw': True}
+        if bm[2] is not None:
+            tex['to_uv'] = mi.ScalarTransform4f().scale(float(bm[2]))
+        bsdf = {'type': 'bumpmap', 'scale': float(bm[1]), 'bump': tex, 'bsdf': bsdf}
+    return bsdf
+
+
 def rgb(v):
     return {'type': 'rgb', 'value': [float(v[0]), float(v[1]), float(v[2])]}
 
 
 def build_material(name, spec):
+    bsdf = _build_material_base(name, spec)
+    if isinstance(bsdf, dict):
+        bsdf = _wrap_maps(name, bsdf)
+    return bsdf
+
+
+def _build_material_base(name, spec):
     t = spec[0]
     if t == 'diffuse':
         return {'type': 'diffuse', 'reflectance': rgb(spec[1])}
@@ -164,7 +226,7 @@ def build_material(name, spec):
                 '_emit_radiance': rgb(tuple(c * spec[3] for c in spec[2]))}
     if t == 'water':
         # 带菲涅尔反射的湿润石面/水面：反射天空与建筑，吸收体色带一点碧青
-        return {'type': 'roughplastic', 'diffuse_reflectance': rgb((0.020, 0.078, 0.058)),
+        return {'type': 'roughplastic', 'diffuse_reflectance': rgb((0.012, 0.040, 0.032)),
                 'alpha': float(spec[2]), 'int_ior': float(spec[1]), 'nonlinear': True}
     if t == 'cutout':
         # 透明裁切叶片/草丛：mask 用单通道透明度贴图，内层 twosided diffuse；不裁切时黑底卡片会糊成黑树冠
@@ -249,14 +311,14 @@ def build_scene(meta, cam_name, width, height, spp, fog=True, sky_path=None):
     # 低角度暖阳（东北偏东 26°）作轮廓逆光；冷蓝天光补背光面；顶部冷漫反射
     # Mitsuba directional 的 direction 是光的传播方向（球体实验确认；SUN_PROP 为传播方向）
     scene['sun_key'] = {'type': 'directional', 'direction': SUN_PROP,
-                        'irradiance': rgb((5.50, 3.70, 1.95))}
+                        'irradiance': rgb((8.80, 5.40, 2.35))}
     scene['sky_fill'] = {'type': 'directional', 'direction': [0.50, 0.62, -0.60],
-                         'irradiance': rgb((1.05, 1.16, 1.08))}
+                         'irradiance': rgb((0.56, 0.68, 0.78))}
     scene['sky_top'] = {'type': 'directional', 'direction': [0.05, -0.10, -0.99],
-                        'irradiance': rgb((0.78, 0.86, 0.78))}
+                        'irradiance': rgb((0.40, 0.50, 0.56))}
     # 东侧湖面反照的暖灰补光：托亮朝向镜头的墙面/檐口细节，不抢逆光主调（第四轮）
     scene['bounce_fill'] = {'type': 'directional', 'direction': [-0.80, -0.22, -0.55],
-                            'irradiance': rgb((1.30, 1.09, 0.78))}
+                            'irradiance': rgb((0.82, 0.70, 0.54))}
     li = 0
     for L in meta['lights']:
         c = np.array(L['color'], np.float64)
