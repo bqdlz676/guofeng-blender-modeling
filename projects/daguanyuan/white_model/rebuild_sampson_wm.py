@@ -443,8 +443,16 @@ print('PADS',pid)
 # ---------- extra hand-built details: gable bargeboards/medallions + broadleaf bough canopy ----------
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from sampson_details import build_gable_details, build_bough_canopy
+from sampson_windows import build_window_screens
+from sampson_dougong import build_dougong
+from sampson_guahuo import build_guahuo
+from sampson_ornaments import build_ridge_ornaments
 build_gable_details(C_DETAIL,clay)
 build_bough_canopy(C_TREE,C_DETAIL,clay)
+build_window_screens(C_DETAIL,clay)
+build_dougong(C_DETAIL,clay)
+build_guahuo(C_DETAIL,clay)
+build_ridge_ornaments(C_DETAIL,clay)
 
 # ---------- camera & lights ----------
 camd=bpy.data.cameras.new('Cam_Hero'); cam=bpy.data.objects.new('Cam_Hero',camd); sc.collection.objects.link(cam)

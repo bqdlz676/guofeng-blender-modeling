@@ -24,8 +24,12 @@ def write_ply(path,verts,norms,tris):
         vd=np.empty((len(verts),6),dtype=np.float32); vd[:,0:3]=verts; vd[:,3:6]=norms; vd.tofile(f)
         fd=np.empty(len(tris),dtype=[('n','u1'),('a','<i4'),('b','<i4'),('c','<i4')]); fd['n']=3; fd['a']=tris[:,0]; fd['b']=tris[:,1]; fd['c']=tris[:,2]; fd.tofile(f)
 water=bpy.data.objects.get('Water_Lake')
-objs=[o for o in bpy.data.objects if o is not water]
+wobjs=[o for o in bpy.data.objects if o.type=='MESH' and o.name.startswith('Window_')]
+objs=[o for o in bpy.data.objects if o is not water and not o.name.startswith('Window_')]
 verts,norms,tris,ninfo=collect(objs)
+if wobjs:
+    wv,wn,wt,_=collect(wobjs); write_ply(os.path.join(OUT,'windows.ply'),wv,wn,wt)
+    print('PLY windows',len(wv),'verts',len(wt),'tris')
 print('CLAY EXTRACT',len(ninfo),'objs verts',len(verts),'tris',len(tris),'t=%.1fs'%(time.time()-t0))
 write_ply(os.path.join(OUT,'clay.ply'),verts,norms,tris)
 print('PLY clay',os.path.getsize(OUT+'/clay.ply')//1048576,'MB')
