@@ -447,6 +447,76 @@ for sx in (-1,1):
             ss=plant_scale(mn2)*0.92
             inst(MD[mn2],f'WallPlant_{sx}_{xx}',C_PLANT,(x,y,terrain_z(x,y)-0.03),(ss,ss,ss),random.uniform(0,6.28))
 
+# 落花落叶：水面、落脚平台与高台沿口散落小叶片，补点景生活层
+flv=[(0,0.115,0.0),(0.048,0.032,0.006),(0.030,-0.060,-0.003),(0,-0.092,0.003),(-0.038,-0.052,-0.003),(-0.050,0.035,0.005),(0,0.005,0.010)]
+flf=[(6,0,1),(6,1,2),(6,2,3),(6,3,4),(6,4,5),(6,5,0)]
+flm=bpy.data.meshes.new('Tpl_FallenLeaf'); flm.from_pydata(flv,[],flf); flm.update(); flm.materials.append(clay)
+rng_fl=random.Random(53); fli=0
+for _ in range(46):
+    sx=-1 if fli%2==0 else 1; xx=rng_fl.uniform(8.8,26.0); x=sx*xx
+    y=shore_y(x)-rng_fl.uniform(0.35,2.2)
+    if terrain_z(x,y)>-0.02: continue
+    fls=rng_fl.uniform(0.7,1.45)
+    ob=bpy.data.objects.new(f'FallenLeaf_{fli:02d}',flm); ob.location=(x,y,0.034); ob.rotation_euler[2]=rng_fl.uniform(0,6.28); ob.scale=(fls,fls,fls); C_PLANT.objects.link(ob); fli+=1
+for _ in range(10):
+    x=rng_fl.uniform(-4.4,4.4); y=rng_fl.uniform(-14.3,-12.6); fls=rng_fl.uniform(0.7,1.3)
+    ob=bpy.data.objects.new(f'FallenLeaf_{fli:02d}',flm); ob.location=(x,y,0.313); ob.rotation_euler[2]=rng_fl.uniform(0,6.28); ob.scale=(fls,fls,fls); C_PLANT.objects.link(ob); fli+=1
+for _ in range(8):
+    sx=-1 if fli%2==0 else 1; x=sx*rng_fl.uniform(4.8,8.2); y=rng_fl.uniform(-7.9,-6.0); fls=rng_fl.uniform(0.65,1.2)
+    ob=bpy.data.objects.new(f'FallenLeaf_{fli:02d}',flm); ob.location=(x,y,1.912); ob.rotation_euler[2]=rng_fl.uniform(0,6.28); ob.scale=(fls,fls,fls); C_PLANT.objects.link(ob); fli+=1
+print('FALLEN_LEAVES',fli)
+
+# ---------- v17: tiered rockery piles, pebble shoals, terrace-edge shrubs, planter bonsai ----------
+tier_rocks=[
+ # 左侧主叠石：三层大卵石托起三峰太湖石，总高约 4-5m，围绕台阶左翼与高台转角
+ ('MASTER_boulder_01',-16.4,-9.4,-0.68,2.9,0.4),('MASTER_boulder_01',-14.1,-9.3,-0.60,3.3,1.8),
+ ('MASTER_boulder_01',-11.9,-9.2,-0.70,2.7,3.0),('MASTER_boulder_01',-15.2,-10.9,-0.82,2.3,0.9),
+ ('MASTER_boulder_01',-12.8,-11.0,-0.85,2.1,2.4),('MASTER_bk_taihu1',-15.3,-9.8,0.75,7.2,0.7),
+ ('MASTER_bk_taihu2',-13.1,-10.0,0.85,7.4,2.1),('MASTER_bk_taihu1',-11.3,-9.6,0.45,5.8,3.5),
+ # 右侧主叠石
+ ('MASTER_boulder_01',16.4,-9.4,-0.68,3.0,1.1),('MASTER_boulder_01',14.1,-9.3,-0.60,3.3,2.6),
+ ('MASTER_boulder_01',11.9,-9.2,-0.70,2.7,4.0),('MASTER_boulder_01',15.2,-10.9,-0.82,2.4,1.7),
+ ('MASTER_boulder_01',12.8,-11.0,-0.85,2.1,3.2),('MASTER_bk_taihu2',15.3,-9.8,0.85,7.4,1.4),
+ ('MASTER_bk_taihu1',13.1,-10.0,0.75,7.2,2.8),('MASTER_bk_taihu1',11.3,-9.6,0.45,5.8,0.6),
+ # 两配殿外侧小叠石，补岸线中段高低起伏
+ ('MASTER_boulder_01',-22.0,-9.0,-0.55,2.4,1.2),('MASTER_boulder_01',-23.8,-9.2,-0.65,2.7,2.7),
+ ('MASTER_bk_taihu1',-22.8,-9.6,0.5,6.0,2.2),
+ ('MASTER_boulder_01',22.0,-9.0,-0.55,2.5,3.1),('MASTER_boulder_01',23.8,-9.2,-0.65,2.7,0.5),
+ ('MASTER_bk_taihu2',22.8,-9.6,0.5,6.2,1.6),
+]
+for i,(mn,x,y,z,s,rz) in enumerate(tier_rocks):
+    if mn in MD:
+        inst(MD[mn],f'TierRockery_{i:02d}',C_ROCK,(x,y,z),(s,s,s),rz)
+# 浅滩卵石带：沿水线稀疏散布小石，柔化硬质岸线
+rng_pb=random.Random(37)
+for k in range(18):
+    sx=-1 if k%2==0 else 1; xx=rng_pb.uniform(8.8,29.0)
+    x=sx*xx; y=shore_y(x)+rng_pb.uniform(-0.25,0.55)
+    if 'MASTER_boulder_01' in MD and abs(x)>8.4:
+        s=rng_pb.uniform(0.24,0.46)
+        inst(MD['MASTER_boulder_01'],f'PebbleShoal_{k:02d}',C_ROCK,(x,y,max(terrain_z(x,y),-0.04)-0.06),(s,s,s),rng_pb.uniform(0,6.28))
+# 配殿低台沿口灌木蕨草：贴在高台顶 z=1.15 的沿边，不进入通道
+edge_x=[12.6,14.8,17.2,19.6,22.2,24.8,27.2]
+kplant=0
+for sx in (-1,1):
+    for xx in edge_x:
+        mn=plant_meshes[kplant%len(plant_meshes)]; kplant+=1
+        if mn in MD:
+            s=plant_scale(mn)*(0.72 if mn=='MASTER_shrub_02' else 0.82)
+            inst(MD[mn],f'TerraceEdgePlant_{sx}_{xx:.1f}',C_PLANT,(sx*xx,-7.45,1.14),(s,s,s),random.uniform(0,6.28))
+# 台阶叠石脚边补蕨草与低灌木
+for k,(sx,xx) in enumerate([(-1,6.6),(-1,7.8),(-1,9.2),(-1,10.6),(1,6.6),(1,7.8),(1,9.2),(1,10.6),
+                            (-1,13.8),(-1,16.0),(1,13.8),(1,16.0)]):
+    mn=plant_meshes[k%len(plant_meshes)]
+    if mn in MD:
+        y=-11.15+random.uniform(-0.25,0.25); z=max(terrain_z(sx*xx,y),0.02)-0.04
+        s=plant_scale(mn)*0.85
+        inst(MD[mn],f'RockfootPlant_{k:02d}',C_PLANT,(sx*xx,y,z),(s,s,s),random.uniform(0,6.28))
+# 高台石花盆里的造型灌木
+if 'MASTER_shrub_02' in MD:
+    for sx in (-1,1):
+        inst(MD['MASTER_shrub_02'],f'PlanterBonsai_{sx}',C_PLANT,(sx*6.4,-7.0,2.52),(0.62,0.62,0.54),0.6*sx)
+
 # lily pads: sparse shallow coves near banks
 rng=random.Random(11)
 clusters=[(-14.5,1.5,14),(-24.0,1.8,12),(-34.0,1.6,10),(14.5,1.5,14),(24.0,1.8,12),(34.0,1.6,10)]
@@ -480,6 +550,8 @@ from sampson_eaves import build_eave_drips
 from sampson_lotus import build_lotus
 from sampson_stonedetails import build_stone_details
 from sampson_vines import build_vines
+from sampson_hall_screens import build_hall_screens
+from sampson_sceneprops import build_scene_props
 build_gable_details(C_DETAIL,clay)
 build_bough_canopy(C_TREE,C_DETAIL,clay)
 build_window_screens(C_DETAIL,clay)
@@ -490,6 +562,8 @@ build_eave_drips(C_DETAIL,clay)
 build_lotus(C_PLANT,clay,shore_y,terrain_z)
 build_stone_details(C_STAIR,clay)
 build_vines(C_DETAIL,clay)
+build_hall_screens(C_DETAIL,clay)
+build_scene_props(C_DETAIL,clay,terrain_z)
 
 # ---------- camera & lights ----------
 camd=bpy.data.cameras.new('Cam_Hero'); cam=bpy.data.objects.new('Cam_Hero',camd); sc.collection.objects.link(cam)

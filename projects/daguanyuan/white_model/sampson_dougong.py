@@ -107,8 +107,29 @@ def _replace(colname, bases, scale, clay):
     print('DOUGONG', name, len(bases), 'sets verts', len(me.vertices), 'zmin', round(zmin, 2))
 
 
+def _replace_tower_three_tiers(colname, bases, clay):
+    # 楼阁三层檐下都要有斗拱：补齐中檐 z≈10.72 与下檐 z≈6.80 两重，顶层沿用原 16 套高度
+    col = bpy.data.collections.get(colname)
+    if col is None: return
+    olds = [o for o in col.objects if o.type == 'MESH' and o.name.endswith('_Brackets')]
+    if not olds: return
+    old = olds[0]; name = old.name
+    zmin = min((old.matrix_world @ v.co).z for v in old.data.vertices)
+    bm = bmesh.new()
+    levels = [(zmin, 1.0), (10.72, 0.92), (6.80, 0.82)]
+    for z0, scale in levels:
+        for x, y in bases:
+            _one_set(bm, x, y, z0, scale)
+    for o in olds:
+        bpy.data.objects.remove(o, do_unlink=True)
+    me = bpy.data.meshes.new(name + '_detailed'); bm.to_mesh(me); bm.free()
+    me.materials.append(clay)
+    ob = bpy.data.objects.new(name, me); col.objects.link(ob)
+    print('DOUGONG', name, '3_tiers', len(bases)*3, 'sets verts', len(me.vertices), 'z', [round(z,2) for z,_ in levels])
+
+
 def build_dougong(col, clay):
     # 楼阁斗拱尺度按原 16 套檐下铺作；配殿取 0.80 缩放匹配其 0.6m 高檐下带
-    _replace('Arch_Tower', TOWER, 1.0, clay)
+    _replace_tower_three_tiers('Arch_Tower', TOWER, clay)
     _replace('Arch_LeftHall', HALL4, 0.80, clay)
     _replace('Arch_RightHall', HALL6, 0.80, clay)

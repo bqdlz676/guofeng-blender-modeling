@@ -133,7 +133,7 @@ def _add_cone_between(bm,a,b,r1,r2,segs=6):
     me=bpy.data.meshes.new('tmp'); tmp.to_mesh(me); tmp.free(); bm.from_mesh(me); bpy.data.meshes.remove(me)
 
 def build_bough_canopy(col_tree,col_detail,clay):
-    leaf_meshes=[_leaf_mesh('Tpl_LeafBroad',0.60,0.13,0.26,0.07),_leaf_mesh('Tpl_LeafSlender',0.42,0.10,0.34,0.055),_leaf_mesh('Tpl_LeafMid',0.52,0.17,-0.21,0.065)]
+    leaf_meshes=[_leaf_mesh('Tpl_LeafBroad',0.60,0.13,0.26,0.07),_leaf_mesh('Tpl_LeafSlender',0.42,0.10,0.34,0.055),_leaf_mesh('Tpl_LeafMid',0.52,0.17,-0.21,0.065),_leaf_mesh('Tpl_LeafLobed',0.68,0.19,0.40,0.115),_leaf_mesh('Tpl_LeafCurl',0.48,0.27,-0.44,0.085)]
     for m in leaf_meshes: m.materials.append(clay); m.use_fake_user=True
     # (anchor, target, bend, leaf_count, seed)
     boughs=[
@@ -166,9 +166,17 @@ def build_bough_canopy(col_tree,col_detail,clay):
       (Vector((19.3,-22.5,10.2)),Vector((6.8,-11.8,13.2)),1.2,52,26),
       (Vector((-17.0,-19.0,13.2)),Vector((-0.5,-12.6,14.6)),1.2,58,27),
       (Vector((17.5,-19.0,13.2)),Vector((0.5,-12.6,14.6)),1.2,58,28),
+      # 中景遮挡枝：从左右大树树冠伸到配殿屋顶上方与立面前，补植物压建筑轮廓
+      (Vector((-25.0,-11.0,10.5)),Vector((-12.8,-5.0,11.8)),1.6,60,29),
+      (Vector((25.0,-11.0,10.5)),Vector((12.8,-5.0,11.8)),1.6,60,30),
+      (Vector((-24.0,-12.0,12.5)),Vector((-14.6,-6.2,13.8)),1.5,54,31),
+      (Vector((24.0,-12.0,12.5)),Vector((14.6,-6.2,13.8)),1.5,54,32),
+      (Vector((-27.0,-10.0,8.5)),Vector((-14.8,-4.0,9.0)),1.4,48,33),
+      (Vector((27.0,-10.0,8.5)),Vector((14.8,-4.0,9.0)),1.4,48,34),
     ]
     total_leaves=0
     for bi,(p0,p2,bend,nleaf,seed) in enumerate(boughs):
+        if nleaf >= 52: nleaf += 14
         rng=random.Random(100+seed)
         p1=(p0+p2)*0.5+Vector((0,-0.4,bend))
         bm=bmesh.new()
@@ -220,8 +228,8 @@ def build_bough_canopy(col_tree,col_detail,clay):
             placements.append((pos,d))
         _mesh_obj(bm,f'BoughWood_{bi:02d}',col_tree,clay,True)
         for li,(pos,d) in enumerate(placements):
-            lm=leaf_meshes[rng.randrange(0,3)]
-            sc=rng.uniform(0.72,1.12)
+            lm=leaf_meshes[rng.randrange(0,len(leaf_meshes))]
+            sc=rng.uniform(0.68,1.18)
             q=d.to_track_quat('Y','Z')
             q=q@Quaternion((0,1,0),rng.uniform(-1.15,1.15))
             ob=bpy.data.objects.new(f'BoughLeaf_{bi:02d}_{li:02d}',lm)
