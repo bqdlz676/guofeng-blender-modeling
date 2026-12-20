@@ -219,7 +219,7 @@ def build_window_screens(col, clay):
     _remove_wall_plugs()
     # 前后立面 x 开间中心/宽度
     front_old_x = [(-7.87, -6.00), (-4.64, -2.64), (-1.00, 1.00), (2.64, 4.64), (6.00, 7.87)]
-    front_old_z = [(7.60, 9.00), (11.68, 13.08)]
+    front_old_z = [(3.00, 4.40), (7.60, 9.00), (11.68, 13.08)]
     top_x = [(-7.77, -6.10), (-4.54, -2.74), (-0.90, 0.90), (2.74, 4.54), (6.10, 7.77)]
     top_z = (14.43, 15.49)
     side_y = [(1.20, 2.94), (7.06, 8.80)]
@@ -231,7 +231,7 @@ def build_window_screens(col, clay):
         zc = (z0 + z1) / 2.0; H = z1 - z0
         for xi, (x0, x1) in enumerate(front_old_x):
             W = x1 - x0; xc = (x0 + x1) / 2.0
-            _make_window(col, clay, f'Window_Front_Old_L{zi+2}_{xi}', (xc, 0.52, zc), (0, -1),
+            _make_window(col, clay, f'Window_Front_Old_L{zi+1}_{xi}', (xc, 0.52, zc), (0, -1),
                          W, H, clear_inset=0.10, has_frame=False); n += 1
     # 前立面四层：墙洞无框，自补外框
     z0, z1 = top_z; zc = (z0 + z1) / 2.0; H = z1 - z0

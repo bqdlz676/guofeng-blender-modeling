@@ -89,6 +89,9 @@ def build_guahuo(col, clay):
         # 前檐（含明间、次间、梢间五开间）
         for a, b in zip(xs[:-1], xs[1:]):
             tp.append(('x', 0.35, a + 0.20, b - 0.20, ztop, H))
+        # 后檐五开间（与墙面平齐略外挑，补背立面密度）
+        for a, b in zip(xs[:-1], xs[1:]):
+            tp.append(('x', 9.65, a + 0.20, b - 0.20, ztop, H))
         # 左右山面各三开间
         for px in (-8.74, 8.74):
             for a, b in zip(ys[:-1], ys[1:]):
@@ -102,6 +105,7 @@ def build_guahuo(col, clay):
         ztop = (min((beams[0].matrix_world @ v.co).z for v in beams[0].data.vertices) if beams else 5.39)
         hx = [-25.61, -22.33, -18.67, -15.39]
         p = [('x', -1.29, a + 0.22, b - 0.22, ztop, 0.68) for a, b in zip(hx[:-1], hx[1:])]
+        p += [('x', 10.16, a + 0.22, b - 0.22, ztop, 0.68) for a, b in zip(hx[:-1], hx[1:])]
         _make('Arch_LeftHall', '厅堂_jiangnan_4_Guahuo', p, clay)
     h6 = bpy.data.collections.get('Arch_RightHall')
     if h6:
@@ -109,4 +113,5 @@ def build_guahuo(col, clay):
         ztop = (min((beams[0].matrix_world @ v.co).z for v in beams[0].data.vertices) if beams else 5.36)
         hx = [14.69, 18.43, 22.57, 26.31]
         p = [('x', -1.70, a + 0.22, b - 0.22, ztop, 0.68) for a, b in zip(hx[:-1], hx[1:])]
+        p += [('x', 10.47, a + 0.22, b - 0.22, ztop, 0.68) for a, b in zip(hx[:-1], hx[1:])]
         _make('Arch_RightHall', '厅堂_jiangnan_6_Guahuo', p, clay)

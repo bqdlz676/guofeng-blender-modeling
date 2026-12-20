@@ -272,7 +272,7 @@ C_WATER.objects.link(bpy.data.objects.new('Water_Lake',wm))
 print('WATER_GRID',len(wv),len(wf))
 
 # ---------- append high-poly assets from previous library ----------
-src_map={'MASTER_island_tree_01':'RealTree_island_tree_01_01','MASTER_island_tree_02':'RealTree_island_tree_02_00','MASTER_island_tree_03':'RealTree_island_tree_03_06','MASTER_tree_small_02':'RealTree_tree_small_02_13','MASTER_bk_taihu1':'RealBK_taihu1_A','MASTER_bk_taihu2':'RealBK_taihu2_B','MASTER_boulder_01':'RealRock_01','MASTER_rock_moss_set_01':'RealRock_02','MASTER_rock_moss_set_02':'RealRock_00','MASTER_water_lily_pad':'WmWaterLily_Pad_000','MASTER_shrub_02':'RealShrub_00','MASTER_fern_02':'RealFern_00','MASTER_grass_medium_01':'RealGrass_04','MASTER_grass_medium_02':'RealGrass_01'}
+src_map={'MASTER_island_tree_01':'RealTree_island_tree_01_01','MASTER_island_tree_02':'RealTree_island_tree_02_00','MASTER_island_tree_03':'RealTree_island_tree_03_06','MASTER_tree_small_02':'RealTree_tree_small_02_13','MASTER_slantern':'RealBK_slantern_A','MASTER_bk_taihu1':'RealBK_taihu1_A','MASTER_bk_taihu2':'RealBK_taihu2_B','MASTER_boulder_01':'RealRock_01','MASTER_rock_moss_set_01':'RealRock_02','MASTER_rock_moss_set_02':'RealRock_00','MASTER_water_lily_pad':'WmWaterLily_Pad_000','MASTER_shrub_02':'RealShrub_00','MASTER_fern_02':'RealFern_00','MASTER_grass_medium_01':'RealGrass_04','MASTER_grass_medium_02':'RealGrass_01'}
 with bpy.data.libraries.load(SRC,link=False) as (df,dt):
     dt.objects=list(src_map.values())
 loaded_objs=[o for o in dt.objects if o is not None]
@@ -320,9 +320,11 @@ trees=[
  ('MASTER_island_tree_02',-19.0,-22.0,5.6,1.4,-0.62),
  ('MASTER_island_tree_02',19.5,-22.5,5.4,3.6,-0.62),
 ]
+# 来源库四类树各自只有一张母网格（其他编号只是同网格的旋转缩放实例），这里用旋转、轻微非等比缩放变化轮廓
 for i,(mn,x,y,s,rz,sink) in enumerate(trees):
     if mn not in MD: continue
-    inst(MD[mn],f'Tree_{i:02d}',C_TREE,(x,y,terrain_z(x,y)-sink),(s,s,s),rz)
+    sy=s*(0.93+0.14*((i*7)%5)/4.0); sz=s*(0.98+0.06*((i*3)%4)/3.0)
+    inst(MD[mn],f'Tree_{i:02d}',C_TREE,(x,y,terrain_z(x,y)-sink),(s,sy,sz),rz)
 
 # taihu peak clusters flanking stairs/podium and wing terraces
 rocks=[
@@ -465,6 +467,13 @@ for _ in range(8):
     sx=-1 if fli%2==0 else 1; x=sx*rng_fl.uniform(4.8,8.2); y=rng_fl.uniform(-7.9,-6.0); fls=rng_fl.uniform(0.65,1.2)
     ob=bpy.data.objects.new(f'FallenLeaf_{fli:02d}',flm); ob.location=(x,y,1.912); ob.rotation_euler[2]=rng_fl.uniform(0,6.28); ob.scale=(fls,fls,fls); C_PLANT.objects.link(ob); fli+=1
 print('FALLEN_LEAVES',fli)
+
+# 高模扫描石灯笼替换脚本石灯（来源库 RealBK_slantern_A/B，实测高度约 1.37m，放大 1.72 倍约 2.36m）
+for sx,lkey,rot in ((-1,'MASTER_slantern',0.35),(1,'MASTER_slantern',-0.45)):
+    if lkey in MD:
+        mine=min(v.co.z for v in MD[lkey].vertices); ls=1.72
+        lz=max(terrain_z(sx*7.4,-12.6),0.18)-mine*ls
+        inst(MD[lkey],f'ScannedStoneLantern_{"L" if sx<0 else "R"}',C_DETAIL,(sx*7.4,-12.6,lz),(ls,ls,ls),rot)
 
 # ---------- v17: tiered rockery piles, pebble shoals, terrace-edge shrubs, planter bonsai ----------
 tier_rocks=[

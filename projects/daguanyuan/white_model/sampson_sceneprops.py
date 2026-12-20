@@ -198,9 +198,47 @@ def build_balustrade_finials(col, clay):
     _finish(bm, 'Balustrade_LotusFinials', col, clay, True)
     print('BALUSTRADE_FINIALS', n)
 
+def build_column_bases(col, clay):
+    """给楼阁首层与两配殿所有落地柱加石柱础：方须弥座 + 鼓形础身 + 上压环。
+    为什么：九野 Columns 只是从台面直接起圆柱，柱脚与台面硬插；石柱础是木构柱脚最需要的收头。
+    位置取自斗拱同源实测柱位；楼阁台面顶 z=3.0，配殿柱脚落于 z≈1.85 平台内。"""
+    from sampson_dougong import TOWER, HALL4, HALL6
+    specs=[('Arch_Tower','ColumnBases_Tower',TOWER,3.00),('Arch_LeftHall','ColumnBases_HallL',HALL4,1.82),('Arch_RightHall','ColumnBases_HallR',HALL6,1.82)]
+    for colname, name, bases, z0 in specs:
+        c = bpy.data.collections.get(colname)
+        if c is None: continue
+        bm = bmesh.new()
+        for x, y in bases:
+            _box(bm, (x,y,z0+0.06), (0.64,0.64,0.12), 0.0, 0.025)
+            _cyl(bm, (x,y,z0+0.12), (x,y,z0+0.21), 0.33, 0.28, 16)
+            _cyl(bm, (x,y,z0+0.21), (x,y,z0+0.30), 0.29, 0.25, 16)
+            _cyl(bm, (x,y,z0+0.30), (x,y,z0+0.325), 0.27, 0.24, 16)
+        _finish(bm, name, c, clay, False)
+        print('COLUMN_BASES', name, len(bases), 'z0', z0)
+
+def build_water_ripples(col, clay, terrain_z):
+    """水面局部细涟漪：在几处开阔水面做 2-3 圈同心细水纹，补静水表面变化。"""
+    centers=[(-13.8,-15.2),(13.9,-14.8),(-18.5,-16.0),(18.2,-15.6),(-10.2,-18.8),(10.4,-19.2)]
+    bm = bmesh.new(); nring=0
+    for cx, cy in centers:
+        if terrain_z(cx, cy) > -0.05: continue
+        for rr in (0.46, 0.82, 1.22):
+            seg=30; z=0.032; tube=0.014
+            for k in range(seg):
+                a0=math.tau*k/seg; a1=math.tau*(k+1)/seg
+                p0=(cx+rr*math.cos(a0), cy+rr*math.sin(a0), z)
+                p1=(cx+rr*math.cos(a1), cy+rr*math.sin(a1), z)
+                _cyl(bm, p0, p1, tube, tube, 5)
+            nring+=1
+    if nring:
+        _finish(bm, 'Water_RippleRings', col, clay, True)
+    print('WATER_RIPPLES', nring)
+
 def build_scene_props(col, clay, terrain_z):
-    build_stone_lanterns(col, clay, terrain_z)
+    # 石灯笼改由重建脚本直接实例化来源库扫描高模 RealBK_slantern_A/B，不再用脚本石灯
+    build_column_bases(col, clay)
     build_planters(col, clay)
     build_drum_stools(col, clay)
     build_hanging_lanterns(col, clay)
     build_balustrade_finials(col, clay)
+    build_water_ripples(col, clay, terrain_z)
