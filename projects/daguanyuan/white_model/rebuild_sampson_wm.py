@@ -354,6 +354,27 @@ moss_slabs=[('MASTER_rock_moss_set_01',-13.0,-12.8,0.42,0.4),('MASTER_rock_moss_
 for i,(mn,x,y,s,rz) in enumerate(moss_slabs):
     if mn in MD:
         inst(MD[mn],f'MossSlab_{i:02d}',C_ROCK,(x,y,max(terrain_z(x,y),-0.2)-0.20),(s,s,s),rz)
+# extra bank rockery against podium/low-terrace fronts (align to competition rockery mass)
+extra_rocks=[
+ ('MASTER_boulder_01',-6.6,-9.35,1.35,0.4,0.35),('MASTER_boulder_01',-7.9,-9.15,1.65,1.9,0.40),
+ ('MASTER_rock_moss_set_01',-9.4,-9.55,0.42,0.8,0.16),('MASTER_boulder_01',-10.7,-9.0,1.75,2.7,0.45),
+ ('MASTER_rock_moss_set_02',-12.2,-9.45,0.42,1.4,0.16),('MASTER_bk_taihu2',-12.8,-10.1,3.1,0.7,0.45),
+ ('MASTER_boulder_01',6.6,-9.35,1.45,2.2,0.35),('MASTER_boulder_01',7.9,-9.15,1.70,0.3,0.40),
+ ('MASTER_rock_moss_set_02',9.4,-9.55,0.42,2.6,0.16),('MASTER_boulder_01',10.7,-9.0,1.75,1.1,0.45),
+ ('MASTER_rock_moss_set_01',12.2,-9.45,0.42,3.3,0.16),('MASTER_bk_taihu2',12.8,-10.1,3.1,4.1,0.45),
+ ('MASTER_boulder_01',-14.2,-8.4,1.2,0.2,0.26),('MASTER_boulder_01',-16.4,-8.2,1.45,1.2,0.32),
+ ('MASTER_rock_moss_set_01',-18.8,-8.45,0.40,2.4,0.15),('MASTER_boulder_01',-21.0,-8.15,1.6,0.8,0.38),
+ ('MASTER_rock_moss_set_02',-23.6,-8.4,0.44,1.9,0.16),('MASTER_boulder_01',-26.0,-8.2,1.55,3.1,0.36),
+ ('MASTER_rock_moss_set_01',-28.4,-8.45,0.42,0.5,0.15),
+ ('MASTER_boulder_01',14.2,-8.4,1.25,2.9,0.26),('MASTER_boulder_01',16.4,-8.2,1.50,1.5,0.32),
+ ('MASTER_rock_moss_set_02',18.8,-8.45,0.40,0.4,0.15),('MASTER_boulder_01',21.0,-8.15,1.60,2.3,0.38),
+ ('MASTER_rock_moss_set_01',23.6,-8.4,0.44,3.8,0.16),('MASTER_boulder_01',26.0,-8.2,1.55,0.9,0.36),
+ ('MASTER_rock_moss_set_02',28.4,-8.45,0.42,2.1,0.15),
+ ('MASTER_bk_taihu2',-10.1,-8.7,2.6,2.1,0.35),('MASTER_bk_taihu2',10.2,-8.7,2.6,0.8,0.35),
+]
+for i,(mn,x,y,s,rz,sink) in enumerate(extra_rocks):
+    if mn in MD:
+        inst(MD[mn],f'BankRockery_{i:02d}',C_ROCK,(x,y,max(terrain_z(x,y),-0.1)-sink),(s,s,s),rz)
 # foreground rock islets carrying the two overhanging frame trees
 for cx,cy in [(-19.0,-22.0),(19.5,-22.5)]:
     for j,(dx,dy,s,rz) in enumerate([(-1.8,0.6,2.5,0.4),(1.5,1.2,2.2,2.1),(0.2,-1.6,2.0,4.0),(2.4,-0.9,1.6,1.2),(-1.2,-1.8,1.7,3.1)]):
@@ -410,6 +431,14 @@ for i,(mn,x,y,s,rz,sink) in enumerate(rocks):
             if mn2 in MD and terrain_z(px,py)>0.05:
                 ss=plant_scale(mn2)*0.9
                 inst(MD[mn2],f'RockPlant_{i}_{dxy[0]:.1f}',C_PLANT,(px,py,terrain_z(px,py)-0.03),(ss,ss,ss),random.uniform(0,6.28))
+# ferns/grass tucked around the new bank rockery base
+for i,(mn,x,y,s,rz,sink) in enumerate(extra_rocks):
+    if i%2==0:
+        for dx,dy in [(-0.9,0.55),(0.9,0.45)]:
+            px=x+dx; py=y+dy; mn2=plant_meshes[(i+1)%len(plant_meshes)]
+            if mn2 in MD and terrain_z(px,py)>0.05:
+                ss=plant_scale(mn2)*0.88
+                inst(MD[mn2],f'BankPlant_{i}_{dx:.1f}',C_PLANT,(px,py,terrain_z(px,py)-0.03),(ss,ss,ss),random.uniform(0,6.28))
 for sx in (-1,1):
     for xx in [14.2,16.8,19.4,22.2,25.0,27.6]:
         x=sx*xx; y=-7.95+random.uniform(-0.25,0.25)
@@ -450,6 +479,7 @@ from sampson_ornaments import build_ridge_ornaments
 from sampson_eaves import build_eave_drips
 from sampson_lotus import build_lotus
 from sampson_stonedetails import build_stone_details
+from sampson_vines import build_vines
 build_gable_details(C_DETAIL,clay)
 build_bough_canopy(C_TREE,C_DETAIL,clay)
 build_window_screens(C_DETAIL,clay)
@@ -459,6 +489,7 @@ build_ridge_ornaments(C_DETAIL,clay)
 build_eave_drips(C_DETAIL,clay)
 build_lotus(C_PLANT,clay,shore_y,terrain_z)
 build_stone_details(C_STAIR,clay)
+build_vines(C_DETAIL,clay)
 
 # ---------- camera & lights ----------
 camd=bpy.data.cameras.new('Cam_Hero'); cam=bpy.data.objects.new('Cam_Hero',camd); sc.collection.objects.link(cam)

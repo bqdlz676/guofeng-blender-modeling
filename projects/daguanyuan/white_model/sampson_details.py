@@ -155,6 +155,17 @@ def build_bough_canopy(col_tree,col_detail,clay):
       (Vector((20.0,-22.5,13.5)),Vector((0.8,-16.2,15.4)),1.6,36,16),
       (Vector((-18.5,-21.0,12.8)),Vector((-4.0,-16.0,15.0)),1.5,32,17),
       (Vector((18.5,-21.0,12.8)),Vector((4.0,-16.0,15.0)),1.5,32,18),
+      # 向参考图靠拢：近机位顶部树冠压顶，10 根大叶主枝从两侧横跨画面上缘
+      (Vector((-19.0,-22.0,12.4)),Vector((-1.0,-13.8,15.8)),1.8,62,19),
+      (Vector((19.5,-22.5,12.4)),Vector((1.0,-13.8,15.8)),1.8,62,20),
+      (Vector((-18.5,-21.0,11.0)),Vector((-3.6,-13.5,14.4)),1.6,58,21),
+      (Vector((19.0,-21.0,11.0)),Vector((3.6,-13.5,14.4)),1.6,58,22),
+      (Vector((-18.0,-20.5,14.0)),Vector((-5.0,-14.2,16.4)),1.4,56,23),
+      (Vector((18.5,-20.5,14.0)),Vector((5.0,-14.2,16.4)),1.4,56,24),
+      (Vector((-18.8,-22.0,10.2)),Vector((-6.8,-11.8,13.2)),1.2,52,25),
+      (Vector((19.3,-22.5,10.2)),Vector((6.8,-11.8,13.2)),1.2,52,26),
+      (Vector((-17.0,-19.0,13.2)),Vector((-0.5,-12.6,14.6)),1.2,58,27),
+      (Vector((17.5,-19.0,13.2)),Vector((0.5,-12.6,14.6)),1.2,58,28),
     ]
     total_leaves=0
     for bi,(p0,p2,bend,nleaf,seed) in enumerate(boughs):
@@ -210,7 +221,7 @@ def build_bough_canopy(col_tree,col_detail,clay):
         _mesh_obj(bm,f'BoughWood_{bi:02d}',col_tree,clay,True)
         for li,(pos,d) in enumerate(placements):
             lm=leaf_meshes[rng.randrange(0,3)]
-            sc=rng.uniform(0.62,1.02)
+            sc=rng.uniform(0.72,1.12)
             q=d.to_track_quat('Y','Z')
             q=q@Quaternion((0,1,0),rng.uniform(-1.15,1.15))
             ob=bpy.data.objects.new(f'BoughLeaf_{bi:02d}_{li:02d}',lm)
