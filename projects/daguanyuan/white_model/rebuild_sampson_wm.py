@@ -286,6 +286,24 @@ for o in loaded_objs:
 for o in loaded_objs: bpy.data.objects.remove(o,do_unlink=True)
 print('LOADED meshes',len(MD),'MISSING',[k for k in src_map if k not in MD])
 
+# 四类扫描树各做两份低频弯曲变形变体（仅改轮廓，不改材质与面数），减少同母树克隆感
+tree_warp={}
+for base_key in ('MASTER_island_tree_01','MASTER_island_tree_02','MASTER_island_tree_03','MASTER_tree_small_02'):
+    base=MD.get(base_key)
+    if base is None or len(base.vertices)==0: continue
+    zs=[v.co.z for v in base.vertices]; zmin=min(zs); zmax=max(zs); H=max(zmax-zmin,1e-4)
+    for wi,(amp,ph) in enumerate(((0.11,0.7),(0.15,2.6)), start=1):
+        me=base.copy(); me.name=f'{base_key}_w{wi}'
+        for v in me.vertices:
+            t=(v.co.z-zmin)/H
+            f=math.sin(math.pi*t)**1.15
+            v.co.x += amp*f*math.sin(ph + 2.1*t)
+            v.co.y += amp*0.55*f*math.cos(ph + 1.6*t)
+            v.co.x += amp*0.22*f*math.sin(ph*1.7 + 5.0*t)
+        me.materials.clear(); me.materials.append(clay); me.use_fake_user=True
+        MD[me.name]=me; tree_warp.setdefault(base_key,[]).append(me.name)
+print('TREE_WARP_VARIANTS',len(MD))
+
 # trees: scales computed from local mesh height (tree_01 h5.0, tree_02 h3.4, tree_03 h2.6, small_02 h4.5)
 trees=[
  ('MASTER_island_tree_03',-31.0,-9.0,8.2,0.5,0.25),
@@ -320,11 +338,14 @@ trees=[
  ('MASTER_island_tree_02',-19.0,-22.0,5.6,1.4,-0.62),
  ('MASTER_island_tree_02',19.5,-22.5,5.4,3.6,-0.62),
 ]
-# 来源库四类树各自只有一张母网格（其他编号只是同网格的旋转缩放实例），这里用旋转、轻微非等比缩放变化轮廓
+# 每种树在原母树与两份弯曲变体之间轮换，并叠加轻微非等比缩放与朝向差异
+tcount={}
 for i,(mn,x,y,s,rz,sink) in enumerate(trees):
     if mn not in MD: continue
+    vs=[mn]+tree_warp.get(mn,[]); k=tcount.get(mn,0); tcount[mn]=k+1; mn2=vs[k%len(vs)]
     sy=s*(0.93+0.14*((i*7)%5)/4.0); sz=s*(0.98+0.06*((i*3)%4)/3.0)
-    inst(MD[mn],f'Tree_{i:02d}',C_TREE,(x,y,terrain_z(x,y)-sink),(s,sy,sz),rz)
+    inst(MD[mn2],f'Tree_{i:02d}',C_TREE,(x,y,terrain_z(x,y)-sink),(s,sy,sz),rz)
+print('TREE_VARIANT_USE',tcount)
 
 # taihu peak clusters flanking stairs/podium and wing terraces
 rocks=[
@@ -521,6 +542,22 @@ for k,(sx,xx) in enumerate([(-1,6.6),(-1,7.8),(-1,9.2),(-1,10.6),(1,6.6),(1,7.8)
         y=-11.15+random.uniform(-0.25,0.25); z=max(terrain_z(sx*xx,y),0.02)-0.04
         s=plant_scale(mn)*0.85
         inst(MD[mn],f'RockfootPlant_{k:02d}',C_PLANT,(sx*xx,y,z),(s,s,s),random.uniform(0,6.28))
+# 台基墙脚与台阶侧缝小蕨草/苔草，软化硬墙脚与台阶边线
+rng_cv=random.Random(71)
+cv_pts=[]
+for sx in (-1,1):
+    for xx in [13.1,14.4,15.9,17.5,19.1,20.9,22.6,24.4,26.1,27.6]:
+        cv_pts.append((sx*xx,-7.82))
+    for xx in [5.65,5.95,6.25]:
+        for yy in [-8.8,-9.7,-10.6,-11.5]:
+            cv_pts.append((sx*xx,yy))
+for ci,(cx,cy) in enumerate(cv_pts):
+    mn=plant_meshes[(ci+1)%len(plant_meshes)]
+    if mn in MD:
+        s=plant_scale(mn)*rng_cv.uniform(0.30,0.46)
+        z=max(terrain_z(cx,cy),0.03)-0.03
+        inst(MD[mn],f'WallCreviceGrass_{ci:02d}',C_PLANT,(cx,cy,z),(s,s,s),rng_cv.uniform(0,6.28))
+
 # 高台石花盆里的造型灌木
 if 'MASTER_shrub_02' in MD:
     for sx in (-1,1):
@@ -558,9 +595,10 @@ from sampson_ornaments import build_ridge_ornaments
 from sampson_eaves import build_eave_drips
 from sampson_lotus import build_lotus
 from sampson_stonedetails import build_stone_details
-from sampson_vines import build_vines
+from sampson_vines import build_vines, build_hanging_vines
 from sampson_hall_screens import build_hall_screens
 from sampson_sceneprops import build_scene_props
+from sampson_wooddetails import build_wood_details
 build_gable_details(C_DETAIL,clay)
 build_bough_canopy(C_TREE,C_DETAIL,clay)
 build_window_screens(C_DETAIL,clay)
@@ -573,6 +611,8 @@ build_stone_details(C_STAIR,clay)
 build_vines(C_DETAIL,clay)
 build_hall_screens(C_DETAIL,clay)
 build_scene_props(C_DETAIL,clay,terrain_z)
+build_wood_details(C_DETAIL,clay)
+build_hanging_vines(C_DETAIL,clay)
 
 # ---------- camera & lights ----------
 camd=bpy.data.cameras.new('Cam_Hero'); cam=bpy.data.objects.new('Cam_Hero',camd); sc.collection.objects.link(cam)

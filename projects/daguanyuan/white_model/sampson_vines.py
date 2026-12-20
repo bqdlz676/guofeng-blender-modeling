@@ -102,3 +102,54 @@ def build_vines(col, clay):
     me = bpy.data.meshes.new('Climbing_Vines'); bm.to_mesh(me); bm.free(); me.materials.append(clay)
     col.objects.link(bpy.data.objects.new('Climbing_Vines', me))
     print('VINES verts', len(me.vertices), 'polys', len(me.polygons))
+
+def _hang_vine(bm, x, y, z0, z1, rng, face=(0, -1), sway=0.16):
+    """从檐口垂下的藤帘：细藤垂直下落带轻微摆荡，每节长叶并抽少量侧枝。"""
+    H = z0 - z1
+    if H <= 0.2: return
+    n = max(7, int(H / 0.26))
+    ph = rng.uniform(0, 6.28); ph2 = rng.uniform(0, 6.28)
+    prev = None
+    for i in range(n + 1):
+        t = i / n
+        dx = sway * math.sin(ph + t * 4.4) * (0.25 + 0.75 * t)
+        dy = sway * 0.55 * math.sin(ph2 + t * 3.2) * t
+        p = Vector((x + dx, y + dy, z0 - H * t + rng.uniform(-0.02, 0.02)))
+        if prev is not None:
+            r = 0.018 * (1 - 0.55 * t) + 0.005
+            _tube(bm, prev, p, r, r * 0.96, 5)
+        prev = p
+        if i > 0 and rng.random() < 0.9:
+            for k in range(2):
+                ang = rng.uniform(0, 6.28)
+                nn = (Vector((math.cos(ang), math.sin(ang), rng.uniform(-0.45, 0.15)))).normalized()
+                _leaf_quad(bm, p + nn * 0.025, nn, Vector((0, 0, 1)), rng.uniform(0.14, 0.23), rng.uniform(0.10, 0.17), rng.uniform(-0.8, 0.8))
+        if i in (2, n // 2, n - 2) and t < 0.85:
+            side = -1 if rng.random() < 0.5 else 1
+            L = rng.uniform(0.28, 0.55)
+            d = Vector((side * rng.uniform(0.6, 0.9), rng.uniform(-0.2, 0.2), rng.uniform(-0.6, -0.2))).normalized()
+            b1 = p + d * L * 0.55; b2 = p + d * L
+            _tube(bm, p, b1, 0.010, 0.007, 4); _tube(bm, b1, b2, 0.007, 0.004, 4)
+            for q in (p.lerp(b1, 0.8), b1.lerp(b2, 0.6), b2):
+                nn = (d + Vector((rng.uniform(-0.4, 0.4), rng.uniform(-0.4, 0.4), -0.2))).normalized()
+                _leaf_quad(bm, q + nn * 0.02, nn, Vector((0, 0, 1)), rng.uniform(0.14, 0.21), rng.uniform(0.10, 0.16), rng.uniform(-0.7, 0.7))
+
+
+def build_hanging_vines(col, clay):
+    rng = random.Random(919)
+    bm = bmesh.new()
+    # 楼阁三层前檐四角垂藤帘：中/下檐各一对、上檐一对；配殿前檐外角各两挂
+    specs = [
+        (-9.05, -1.52, 15.42, 12.6), ( 9.05, -1.52, 15.42, 12.9),
+        (-9.10, -1.48, 10.22, 8.0),  ( 9.10, -1.48, 10.22, 7.8),
+        (-9.25, -1.35, 6.22, 4.25),  ( 9.25, -1.35, 6.22, 4.45),
+        (-25.55, -1.10, 5.82, 4.35), (-15.42, -1.10, 5.82, 4.55),
+        ( 15.20, -1.48, 5.78, 4.50), ( 26.15, -1.48, 5.78, 4.25),
+        (-8.72, 4.2, 10.15, 8.2), (8.72, 6.2, 10.15, 8.3),
+    ]
+    for x, y, z0, z1 in specs:
+        _hang_vine(bm, x, y, z0, z1, rng)
+    bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+    me = bpy.data.meshes.new('HangingVineCurtains'); bm.to_mesh(me); bm.free(); me.materials.append(clay)
+    col.objects.link(bpy.data.objects.new('HangingVineCurtains', me))
+    print('HANGING_VINES', len(specs), 'verts', len(me.vertices), 'polys', len(me.polygons))
