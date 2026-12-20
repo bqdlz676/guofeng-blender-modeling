@@ -600,6 +600,7 @@ from sampson_hall_screens import build_hall_screens
 from sampson_sceneprops import build_scene_props
 from sampson_wooddetails import build_wood_details
 from sampson_rooftiles import build_roof_tiles
+from sampson_stonetrims import build_stone_trims
 build_gable_details(C_DETAIL,clay)
 build_bough_canopy(C_TREE,C_DETAIL,clay)
 build_window_screens(C_DETAIL,clay)
@@ -615,6 +616,7 @@ build_scene_props(C_DETAIL,clay,terrain_z)
 build_wood_details(C_DETAIL,clay)
 build_hanging_vines(C_DETAIL,clay)
 build_roof_tiles(clay)
+build_stone_trims(C_TER,clay)
 
 # ---------- camera & lights ----------
 camd=bpy.data.cameras.new('Cam_Hero'); cam=bpy.data.objects.new('Cam_Hero',camd); sc.collection.objects.link(cam)

@@ -117,3 +117,94 @@ def build_hall_door_skirts(col, clay):
 def build_wood_details(col, clay):
     build_qiaoti(col, clay)
     build_hall_door_skirts(col, clay)
+    build_beam_reliefs(col, clay)
+
+
+# ---------- v21: 额枋彩画带几何化（白模浅浮雕） ----------
+def _bar_face(bm, orient, plane, u0, u1, z0, z1, th=0.050):
+    cu=(u0+u1)*0.5; cz=(z0+z1)*0.5; du=abs(u1-u0); dz=abs(z1-z0)
+    if du<1e-4 or dz<1e-4: return
+    if orient=='x': _box(bm,(cu,plane,cz),(du,th,dz))
+    else: _box(bm,(plane,cu,cz),(th,du,dz))
+
+def _face_tube(bm, orient, plane, pts_uz, r=0.014, segs=6):
+    P=[Vector((u,plane,z)) if orient=='x' else Vector((plane,u,z)) for u,z in pts_uz]
+    for a,b in zip(P[:-1],P[1:]):
+        _cyl(bm,a,b,r,r,segs)
+
+def _face_boss(bm, orient, plane, u, z, ru, rz, depth):
+    if orient=='x': _sphere(bm,(u,plane,z),(ru,depth,rz),7,4)
+    else: _sphere(bm,(plane,u,z),(depth,ru,rz),7,4)
+
+def _cell_motif(bm, orient, plane, u0, u1, zc, h, kind, sdir):
+    L=u1-u0; uc=(u0+u1)*0.5; half=L*0.5
+    # 内套框：四边细线脚，增强分格；线脚与花心随额枋高度缩放，矮额枋不溢出格心
+    ks=min(1.0, h/0.42)
+    m=min(0.035,h*0.11); inset=min(0.045,h*0.14)
+    za=zc-h*0.5+inset; zb=zc+h*0.5-inset
+    _bar_face(bm,orient,plane,u0+inset,u1-inset,zb-m,zb,0.034)
+    _bar_face(bm,orient,plane,u0+inset,u1-inset,za,za+m,0.034)
+    _bar_face(bm,orient,plane,u0+inset,u0+inset+m,za,zb,0.034)
+    _bar_face(bm,orient,plane,u1-inset-m,u1-inset,za,zb,0.034)
+    if kind==0:
+        # 如意云头：左右两个相背卷云螺旋 + 中珠
+        amp=min(h*0.20,0.075)
+        for sgn in (-1,1):
+            base=uc+sgn*half*0.24
+            pts=[]
+            for k in range(13):
+                t=k/12.0; ang=-1.0+sgn*t*4.4
+                rr=0.105*ks*(1.0-0.72*t)
+                pts.append((base+sgn*(rr*math.cos(ang)+0.04*ks), zc+amp*0.56*math.sin(ang)*0.7 + (0.02*ks if sgn>0 else -0.02*ks)))
+            _face_tube(bm,orient,plane,pts,0.0145*max(0.72,ks),5)
+        _face_boss(bm,orient,plane,uc,zc,0.050*ks,0.050*ks,0.032*ks)
+        for su in (-1,1):
+            _face_boss(bm,orient,plane,uc+su*half*0.62,zc,0.024*ks,0.024*ks,0.022*ks)
+    else:
+        # 方胜回纹：双层小方框 + 中心菱花
+        w=min(half*0.30,0.15*ks); hh=min(h*0.22,0.075*ks)
+        for s in (1.0,0.58):
+            ww=w*s; zz=hh*s
+            _face_tube(bm,orient,plane,[(uc-ww,zc-zz),(uc+ww,zc-zz),(uc+ww,zc+zz),(uc-ww,zc+zz),(uc-ww,zc-zz)],0.015*max(0.72,ks),5)
+        _face_boss(bm,orient,plane,uc,zc,0.036*ks,0.036*ks,0.026*ks)
+        for su in (-1,1):
+            _face_tube(bm,orient,plane,[(uc+su*half*0.52,zc),(uc+su*half*0.62,zc+h*0.12),(uc+su*half*0.72,zc),(uc+su*half*0.62,zc-h*0.12),(uc+su*half*0.52,zc)],0.013*max(0.72,ks),5)
+
+def _beam_band(bm, orient, plane, u0, u1, zc, h, sdir=0):
+    # 通长上下两线脚
+    for zz in (zc-h*0.5, zc+h*0.5-0.032):
+        _bar_face(bm,orient,plane,u0,u1,zz,zz+0.032,0.060)
+    # 分格竖隔与每格花心
+    n=max(1,int((u1-u0)/0.92))
+    step=(u1-u0)/n
+    for i in range(n):
+        ca=u0+i*step; cb=ca+step
+        if i>0:
+            _bar_face(bm,orient,plane,ca-0.022,ca+0.022,zc-h*0.5,zc+h*0.5,0.050)
+        _cell_motif(bm,orient,plane,ca+0.055,cb-0.055,zc,h, (i+sdir)%2, 1)
+
+def build_beam_reliefs(col, clay):
+    specs=[('Arch_Tower','楼阁_jiangnan_3',[(-8.67,8.67,0.43,9.57,[(6.84,7.35),(10.92,11.43),(14.99,15.51)])],(0.0,0)),
+           ('Arch_LeftHall','厅堂_jiangnan_4',[(-25.67,-15.33,-1.06,10.03,[(5.41,5.61)])],(0.0,1)),
+           ('Arch_RightHall','厅堂_jiangnan_6',[(14.63,26.37,-1.47,10.34,[(5.37,5.57)])],(0.0,1))]
+    for cname,prefix,dims,_ in specs:
+        c=bpy.data.collections.get(cname)
+        if c is None: continue
+        bm=bmesh.new(); cells=0
+        for x0,x1,y0,y1,bands in dims:
+            for z0,z1 in bands:
+                zc=(z0+z1)*0.5; h=z1-z0
+                # 前后檐额枋
+                _beam_band(bm,'x',y0-0.050,x0+0.45,x1-0.45,zc,h,0)
+                _beam_band(bm,'x',y1+0.050,x0+0.45,x1-0.45,zc,h,1)
+                # 左右山面额枋
+                _beam_band(bm,'y',x0-0.050,y0+0.45,y1-0.45,zc,h,0)
+                _beam_band(bm,'y',x1+0.050,y0+0.45,y1-0.45,zc,h,1)
+                cells += 4*max(1,int(((x1-x0)-0.9)/0.92))
+        if len(bm.verts)>0:
+            bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+            name=prefix+'_BeamReliefs'
+            me=bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); me.materials.append(clay)
+            c.objects.link(bpy.data.objects.new(name,me))
+            print('BEAM_RELIEFS',name,'cells~',cells,'verts',len(me.vertices),'faces',len(me.polygons))
+        else: bm.free()
