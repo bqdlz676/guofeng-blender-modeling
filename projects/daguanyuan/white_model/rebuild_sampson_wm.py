@@ -633,3 +633,8 @@ for ob in bpy.data.objects:
 bpy.ops.wm.save_as_mainfile(filepath=OUT)
 nv=sum(len(o.data.vertices) for o in bpy.data.objects if o.type=='MESH')
 print('SAMPSON_BUILD_DONE objects',len([o for o in bpy.data.objects if o.type=='MESH']),'verts',nv,'t=%.1fs'%(time.time()-T0))
+# ---------- 全园补齐（主景之后追加分园与盛期植被，输出 daguanyuan_full_white.blend） ----------
+import runpy
+HERE=os.path.dirname(os.path.abspath(__file__))
+runpy.run_path(os.path.join(HERE,'extend_full_garden.py'),run_name='__main__')
+runpy.run_path(os.path.join(HERE,'extend_full_garden_bloom.py'),run_name='__main__')
