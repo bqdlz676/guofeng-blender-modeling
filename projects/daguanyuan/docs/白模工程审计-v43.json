@@ -1,0 +1,70 @@
+{
+ "mesh_datablocks_checked": 1370,
+ "validate_changed": 0,
+ "pv_objects_shaded": 123,
+ "path_nodes": 130,
+ "path_components": 2,
+ "components": [
+  129,
+  1
+ ],
+ "largest_component_sample": [
+  "AJ_Path_Gate",
+  "AJ_Path_In",
+  "Bridge_Cuiyan",
+  "Bridge_Fengyao",
+  "EastBank_Path_N",
+  "EastBank_Path_S",
+  "EastBank_Path_YHLink",
+  "EastGate_Path",
+  "EastRing_Path_S",
+  "FL_Path_Main",
+  "Gate_Daoxiang_S_Steps",
+  "Gate_Hengwu_E_Steps"
+ ],
+ "walls": [
+  {
+   "name": "Boundary_CornerPiers",
+   "verts": 1000,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "bbox": [
+    -71.0,
+    71.0,
+    -48.3,
+    53.3,
+    -0.04,
+    11.37
+   ]
+  },
+  {
+   "name": "Boundary_Wall_FlowerLattice",
+   "verts": 31378,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "bbox": [
+    -70.7,
+    70.7,
+    -11.6,
+    53.0,
+    2.37,
+    9.05
+   ]
+  },
+  {
+   "name": "Boundary_Wall_Solid",
+   "verts": 88852,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "bbox": [
+    -70.7,
+    70.7,
+    -48.0,
+    53.0,
+    -0.39,
+    10.48
+   ]
+  }
+ ],
+ "seconds": 1.6
+}

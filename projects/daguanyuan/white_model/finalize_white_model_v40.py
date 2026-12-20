@@ -6,7 +6,7 @@
 - 最后输出对象/顶点/UV/顶点组统计。"""
 import bpy,time
 T0=time.time()
-mods=('Meta_ChishouV36','Meta_BaseTrimV37','Meta_BaseLotusV38','Meta_ColumnPlinthV39','Meta_RoadV35','Meta_BaseBeadV41','Meta_SecondaryTrimV42')
+mods=('Meta_ChishouV36','Meta_BaseTrimV37','Meta_BaseLotusV38','Meta_ColumnPlinthV39','Meta_RoadV35','Meta_BaseBeadV41','Meta_SecondaryTrimV42','Meta_PathGapV44')
 newobj=set()
 for n in mods:
     c=bpy.data.collections.get(n)
