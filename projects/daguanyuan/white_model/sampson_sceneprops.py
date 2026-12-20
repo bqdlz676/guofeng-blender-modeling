@@ -242,3 +242,26 @@ def build_scene_props(col, clay, terrain_z):
     build_hanging_lanterns(col, clay)
     build_balustrade_finials(col, clay)
     build_water_ripples(col, clay, terrain_z)
+    build_ripple_field(col, clay, terrain_z)
+
+
+def build_ripple_field(col, clay, terrain_z):
+    """近景开阔水面补大圈同心涟漪：原六组中心多落在岸上未成，这里按 y<-17 的实际水域重布。"""
+    centers=[(-12.2,-21.0,1.0),(-5.4,-18.2,0.86),(0.2,-17.6,0.9),(6.2,-19.4,0.94),(11.8,-21.4,0.92),(8.2,-23.6,0.80)]
+    bm=bmesh.new(); nring=0
+    def wz(x,y):
+        return 0.018*math.sin(0.62*x+0.48*y)+0.010*math.sin(1.45*x-0.92*y+1.3)+0.005*math.sin(2.6*x+1.9*y+0.4)+0.020
+    for cx,cy,sc in centers:
+        if terrain_z(cx,cy) > -0.05: continue
+        for rr in (0.78*sc,1.55*sc,2.45*sc):
+            seg=44; tube=0.017
+            prev=None
+            for k in range(seg+1):
+                a=math.tau*k/seg; x=cx+rr*math.cos(a); y=cy+rr*math.sin(a)
+                p=(x,y,wz(x,y))
+                if prev is not None: _cyl(bm,prev,p,tube,tube,5)
+                prev=p
+            nring+=1
+    if nring:
+        _finish(bm,'Water_RippleField',col,clay,True)
+    print('WATER_RIPPLE_FIELD',nring)

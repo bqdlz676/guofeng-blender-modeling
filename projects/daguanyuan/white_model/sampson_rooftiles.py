@@ -153,3 +153,67 @@ def build_roof_tiles(clay):
         else:
             bm.free()
     print('ROOF_TILE_ROLLS_TOTAL', total)
+
+
+def _course_strip(bm, bvh, zlo, zhi, y, xmin, xmax, spacing=0.42, r=0.030):
+    """在固定进深 y 上沿 X 投射，生成横跨屋面的板瓦叠压横棱（断在垂脊/缺面处）。"""
+    xs = []; x = xmin
+    while x <= xmax + 1e-6:
+        h = bvh.ray_cast(Vector((x, y, zhi + 1.2)), Vector((0, 0, -1)), zhi - zlo + 2.5)
+        if h[0] is not None and zlo <= h[0].z <= zhi:
+            z = h[0].z
+            if not xs or (abs(z - xs[-1][1]) < 0.55):
+                xs.append([x, z])
+            else:
+                if len(xs) >= 3: yield xs
+                xs = [[x, z]]
+        else:
+            if len(xs) >= 3: yield xs
+            xs = []
+        x += spacing
+    if len(xs) >= 3: yield xs
+
+
+def build_roof_tile_courses(clay):
+    specs = [
+        ('Arch_Tower', [(6.25, 8.05, 0.055), (10.25, 12.15, 0.052), (15.25, 20.78, 0.056)]),
+        ('Arch_LeftHall', [(5.80, 10.50, 0.050)]),
+        ('Arch_RightHall', [(5.76, 10.65, 0.050)]),
+    ]
+    total = 0
+    for cname, tiers in specs:
+        col = bpy.data.collections.get(cname)
+        if not col: continue
+        roofs = [o for o in col.objects if o.type == 'MESH' and o.name.endswith('_Roof')]
+        if not roofs: continue
+        roof = roofs[0]; bvh = _roof_bvh(roof)
+        xs_all = [(roof.matrix_world @ v.co).x for v in roof.data.vertices]
+        xmin, xmax = min(xs_all) + 0.12, max(xs_all) - 0.12
+        bm = bmesh.new(); n_strips = 0
+        for zlo, zhi, r in tiers:
+            # 避开正脊区，前后坡分别按坡长排叠压横棱
+            ys = []
+            y = -1.25
+            while y <= 11.35:
+                if not (4.12 < y < 5.88): ys.append(y)
+                y += 0.36
+            for y in ys:
+                for seg in _course_strip(bm, bvh, zlo, zhi, y, xmin, xmax, 0.42, r):
+                    if seg[-1][0] - seg[0][0] < 0.85: continue
+                    pts = [Vector((sx, y, sz + r * 0.30)) for sx, sz in seg]
+                    radii = []
+                    for i in range(len(pts)):
+                        t = i / max(1, len(pts) - 1)
+                        radii.append(r * (0.86 + 0.22 * math.sin(math.pi * t)))
+                    _ring_tube(bm, pts, radii)
+                    n_strips += 1
+        if n_strips:
+            bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+            name = cname.replace('Arch_', 'Bld_') + '_RoofTileCourses'
+            me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); me.materials.append(clay)
+            col.objects.link(bpy.data.objects.new(name, me))
+            print('ROOF_TILE_COURSES', cname, n_strips, 'strips verts', len(me.vertices), 'faces', len(me.polygons))
+            total += n_strips
+        else:
+            bm.free()
+    print('ROOF_TILE_COURSES_TOTAL', total)
