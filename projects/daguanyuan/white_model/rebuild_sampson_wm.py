@@ -660,3 +660,4 @@ runpy.run_path(os.path.join(HERE,'extend_full_garden_v41.py'),run_name='__main__
 runpy.run_path(os.path.join(HERE,'extend_full_garden_v42.py'),run_name='__main__')
 runpy.run_path(os.path.join(HERE,'extend_full_garden_v44.py'),run_name='__main__')
 runpy.run_path(os.path.join(HERE,'finalize_white_model_v40.py'),run_name='__main__')
+runpy.run_path(os.path.join(HERE,'uv_project_v45.py'),run_name='__main__')
