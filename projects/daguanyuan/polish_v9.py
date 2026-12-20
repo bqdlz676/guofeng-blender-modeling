@@ -69,7 +69,8 @@ for i in range(2):
     ob=bpy.data.objects.get('HuafangV9_Lamp%d'%i)
     if ob:
         for sl in ob.material_slots: sl.material=ml
-ob=bpy.data.objects.get('HuafangV9_Silk')
-if ob: bpy.data.objects.remove(ob, do_unlink=True)
+for nm in ('HuafangV9_Silk','HuafangV9_Oar'):
+    ob=bpy.data.objects.get(nm)
+    if ob: bpy.data.objects.remove(ob, do_unlink=True)
 bpy.ops.wm.save_as_mainfile(filepath=ROOT+'/daguanyuan.blend', compress=True)
 print('POLISH_V9_DONE')
