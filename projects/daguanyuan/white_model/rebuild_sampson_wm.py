@@ -11,7 +11,7 @@ sc=bpy.context.scene; sc.unit_settings.system='METRIC'
 def newcol(name):
     c=bpy.data.collections.new(name); sc.collection.children.link(c); return c
 C_ARCH=newcol('Arch_New'); C_TER=newcol('Terrace'); C_STAIR=newcol('Stairs_Balustrade')
-C_TERR=newcol('Terrain'); C_WATER=newcol('Water'); C_ROCK=newcol('Rockery'); C_TREE=newcol('Trees'); C_PLANT=newcol('ShorePlants'); C_PAD=newcol('Pads')
+C_TERR=newcol('Terrain'); C_WATER=newcol('Water'); C_ROCK=newcol('Rockery'); C_TREE=newcol('Trees'); C_PLANT=newcol('ShorePlants'); C_PAD=newcol('Pads'); C_DETAIL=newcol('Details')
 clay=bpy.data.materials.new('ClayGrey'); clay.diffuse_color=(0.62,0.60,0.56,1); clay.use_nodes=True
 bs=clay.node_tree.nodes.get('Principled BSDF')
 if bs: bs.inputs['Base Color'].default_value=(0.62,0.60,0.56,1); bs.inputs['Roughness'].default_value=0.78
@@ -254,8 +254,22 @@ for j in range(ny):
 me=bpy.data.meshes.new('Terrain_Mesh'); me.from_pydata(verts,[],faces); me.update(); me.materials.append(clay)
 for p in me.polygons: p.use_smooth=True
 C_TERR.objects.link(bpy.data.objects.new('Terrain_Main',me))
-wm=bpy.data.meshes.new('Water_Mesh'); wm.from_pydata([(-95,-85,0.0),(95,-85,0.0),(95,-4,0.0),(-95,-4,0.0)],[],[(0,1,2,3)]); wm.update(); wm.materials.append(clay)
+# gently rippled lake surface so grazing reflections break up like real water
+wx0,wx1,wy0,wy1=-62.0,62.0,-82.0,-4.0; wnx,wny=248,156
+wv=[]; wf=[]
+for j in range(wny+1):
+    y=wy0+(wy1-wy0)*j/wny
+    for i in range(wnx+1):
+        x=wx0+(wx1-wx0)*i/wnx
+        z=0.018*math.sin(0.62*x+0.48*y)+0.010*math.sin(1.45*x-0.92*y+1.3)+0.005*math.sin(2.6*x+1.9*y+0.4)
+        wv.append((x,y,z))
+for j in range(wny):
+    for i in range(wnx):
+        a=j*(wnx+1)+i; wf.append((a,a+1,a+wnx+2,a+wnx+1))
+wm=bpy.data.meshes.new('Water_Mesh'); wm.from_pydata(wv,[],wf); wm.update(); wm.materials.append(clay)
+for poly in wm.polygons: poly.use_smooth=True
 C_WATER.objects.link(bpy.data.objects.new('Water_Lake',wm))
+print('WATER_GRID',len(wv),len(wf))
 
 # ---------- append high-poly assets from previous library ----------
 src_map={'MASTER_island_tree_01':'RealTree_island_tree_01_01','MASTER_island_tree_02':'RealTree_island_tree_02_00','MASTER_island_tree_03':'RealTree_island_tree_03_06','MASTER_tree_small_02':'RealTree_tree_small_02_13','MASTER_bk_taihu1':'RealBK_taihu1_A','MASTER_bk_taihu2':'RealBK_taihu2_B','MASTER_boulder_01':'RealRock_01','MASTER_rock_moss_set_01':'RealRock_02','MASTER_rock_moss_set_02':'RealRock_00','MASTER_water_lily_pad':'WmWaterLily_Pad_000','MASTER_shrub_02':'RealShrub_00','MASTER_fern_02':'RealFern_00','MASTER_grass_medium_01':'RealGrass_04','MASTER_grass_medium_02':'RealGrass_01'}
@@ -414,17 +428,23 @@ if 'MASTER_water_lily_pad' in MD:
             x=cx+rng.gauss(0,spread)
             if abs(x)<8.2: continue
             y=shore_y(x)-abs(rng.gauss(0,1.3))-0.15
-            s=rng.uniform(0.30,0.48)
-            z=0.022+0.093*s
+            s=rng.uniform(0.38,0.58)
+            z=0.024+0.093*s
             inst(MD['MASTER_water_lily_pad'],f'Pad_{pid:03d}',C_PAD,(x,y,z),(s,s,s),rng.uniform(0,6.28)); pid+=1
     # sparse foreground pads in shallow water near both lower corners
-    for cx,cy,cnt in [(-8.6,-20.0,6),(-11.0,-24.0,6),(9.2,-20.5,6),(11.4,-24.5,6)]:
+    for cx,cy,cnt in [(-8.0,-20.5,8),(-8.6,-24.2,8),(8.2,-20.8,8),(8.8,-24.5,8)]:
         for _ in range(cnt):
-            x=cx+rng.gauss(0,0.85); y=cy+rng.gauss(0,1.05)
-            if abs(x)<7.2 or terrain_z(x,y)>-0.04: continue
-            s=rng.uniform(0.36,0.52); z=0.024+0.093*s
+            x=cx+rng.gauss(0,0.72); y=cy+rng.gauss(0,1.05)
+            if abs(x)<6.0 or terrain_z(x,y)>-0.04: continue
+            s=rng.uniform(0.46,0.66); z=0.026+0.093*s
             inst(MD['MASTER_water_lily_pad'],f'PadFg_{pid:03d}',C_PAD,(x,y,z),(s,s,s),rng.uniform(0,6.28)); pid+=1
 print('PADS',pid)
+
+# ---------- extra hand-built details: gable bargeboards/medallions + broadleaf bough canopy ----------
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from sampson_details import build_gable_details, build_bough_canopy
+build_gable_details(C_DETAIL,clay)
+build_bough_canopy(C_TREE,C_DETAIL,clay)
 
 # ---------- camera & lights ----------
 camd=bpy.data.cameras.new('Cam_Hero'); cam=bpy.data.objects.new('Cam_Hero',camd); sc.collection.objects.link(cam)

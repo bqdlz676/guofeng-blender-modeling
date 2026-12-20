@@ -10,8 +10,8 @@ spp=int(sys.argv[1]) if len(sys.argv)>1 else 24
 out=(sys.argv[2] if len(sys.argv)>2 else ROOT+'/qa/wm/_wm_sampson_preview.jpg')
 fov=math.degrees(2*math.atan(0.5*cam['sensor_width']/cam['lens']))
 clay={'type':'twosided','bsdf':{'type':'diffuse','reflectance':{'type':'rgb','value':[0.70,0.685,0.655]}}}
-water_bsdf={'type':'twosided','bsdf':{'type':'roughplastic','distribution':'ggx','alpha':0.022,'int_ior':1.333,
-    'diffuse_reflectance':{'type':'rgb','value':[0.085,0.105,0.125]},'specular_reflectance':{'type':'rgb','value':[0.88,0.90,0.92]}}}
+water_bsdf={'type':'twosided','bsdf':{'type':'roughplastic','distribution':'ggx','alpha':0.012,'int_ior':1.333,
+    'diffuse_reflectance':{'type':'rgb','value':[0.075,0.095,0.115]},'specular_reflectance':{'type':'rgb','value':[0.88,0.90,0.92]}}}
 scene=mi.load_dict({
  'type':'scene',
  'integrator':{'type':'path','max_depth':3,'hide_emitters':False},
@@ -19,7 +19,7 @@ scene=mi.load_dict({
    'to_world':mi.ScalarTransform4f.look_at(origin=cam['loc'],target=cam['target'],up=[0.0,0.0,1.0]),
    'sampler':{'type':'independent','sample_count':spp},'film':{'type':'hdrfilm','width':W,'height':H,'rfilter':{'type':'box'},'pixel_format':'rgb'}},
  'clay':{'type':'ply','filename':D+'/clay.ply','bsdf':clay,'face_normals':True},
- 'water':{'type':'ply','filename':D+'/water.ply','bsdf':water_bsdf,'face_normals':True},
+ 'water':{'type':'ply','filename':D+'/water.ply','bsdf':water_bsdf,'face_normals':False},
  'env':{'type':'envmap','filename':ROOT+'/assets_real/hdris/kloppenheim_06_puresky_2k.hdr','scale':0.52},
  'sun_key':{'type':'directional','direction':[0.56,0.30,-0.77],'irradiance':{'type':'rgb','value':[3.15,2.92,2.55]}},
  'sun_fill':{'type':'directional','direction':[-0.52,0.32,-0.79],'irradiance':{'type':'rgb','value':[0.52,0.60,0.72]}},
