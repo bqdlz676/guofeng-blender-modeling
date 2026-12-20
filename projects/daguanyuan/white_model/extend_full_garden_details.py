@@ -1666,7 +1666,9 @@ def build_icecrack_patch(col,name,site,clx,cly,w,h,n=17,seed=1,stone_h=0.085,top
         mx=sum(p[0] for p in poly)/len(poly); my=sum(p[1] for p in poly)/len(poly)
         pts=[]
         for u,v in poly:
-            uu=mx+(u-mx)*0.955; vv=my+(v-my)*0.955; pts.append((clx+uu,cly+vv))
+            uu=mx+(u-mx)*0.955; vv=my+(v-my)*0.955
+            # 硬夹回矩形边界，防半平面裁剪偶发越界片飞出院落
+            uu=max(-w/2,min(w/2,uu)); vv=max(-h/2,min(h/2,vv)); pts.append((uu,vv))
         wx,wy=P(site,clx+mx,cly+my); zt=gz(wx,wy)+top_off; zb=zt-stone_h
         vb=[bm.verts.new((clx+u,cly+v,zb)) for u,v in pts]
         vt=[bm.verts.new((clx+u,cly+v,zt)) for u,v in pts]
