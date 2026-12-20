@@ -447,12 +447,16 @@ from sampson_windows import build_window_screens
 from sampson_dougong import build_dougong
 from sampson_guahuo import build_guahuo
 from sampson_ornaments import build_ridge_ornaments
+from sampson_eaves import build_eave_drips
+from sampson_lotus import build_lotus
 build_gable_details(C_DETAIL,clay)
 build_bough_canopy(C_TREE,C_DETAIL,clay)
 build_window_screens(C_DETAIL,clay)
 build_dougong(C_DETAIL,clay)
 build_guahuo(C_DETAIL,clay)
 build_ridge_ornaments(C_DETAIL,clay)
+build_eave_drips(C_DETAIL,clay)
+build_lotus(C_PLANT,clay,shore_y,terrain_z)
 
 # ---------- camera & lights ----------
 camd=bpy.data.cameras.new('Cam_Hero'); cam=bpy.data.objects.new('Cam_Hero',camd); sc.collection.objects.link(cam)

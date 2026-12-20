@@ -162,13 +162,25 @@ def build_bough_canopy(col_tree,col_detail,clay):
         for i in range(1,NS+1):
             t=i/NS; p=_bez(p0,p1,p2,t); r=0.085*(1-t)**1.1+0.018
             _add_cone_between(bm,prev,p,radii[-1] if radii else 0.095,r,segs=7); radii.append(r); prev=p
+        # 树皮：沿主枝随机缠绕纵向树皮棱与节疤，打散光滑圆锥的塑料感
+        for bi_k in range(22):
+            t0=rng.uniform(0.06,0.88); t1=min(0.97,t0+rng.uniform(0.045,0.09))
+            a=rng.uniform(0,6.283); qa=_bez(p0,p1,p2,t0); qb=_bez(p0,p1,p2,t1)
+            ra=0.085*(1-t0)**1.1+0.018; rb=0.085*(1-t1)**1.1+0.018
+            na=Vector((math.cos(a),math.sin(a),0.25*math.sin(a*2.1))).normalized()
+            _add_cone_between(bm,qa+na*ra*0.96,qb+na*rb*0.96,rng.uniform(0.026,0.040),rng.uniform(0.014,0.024),segs=5)
+        for bi_k in range(3):
+            tk=rng.uniform(0.25,0.8); qk=_bez(p0,p1,p2,tk); rk=0.085*(1-tk)**1.1+0.018
+            ak=rng.uniform(0,6.283); nk=Vector((math.cos(ak),math.sin(ak),0.25))
+            _add_cone_between(bm,qk+nk*rk*0.8,qk+nk*(rk+0.085),0.060,0.012,segs=6)
+        nleaf=int(round(nleaf*1.34))
         # twigs & leaf placements
         placements=[]
-        for tw in range(4):
-            t0=[0.38,0.54,0.70,0.84][tw]
+        for tw in range(5):
+            t0=[0.34,0.48,0.62,0.76,0.88][tw]
             base=_bez(p0,p1,p2,t0); tan=_bezt(p0,p1,p2,t0).normalized()
             sidev=Vector((rng.uniform(-1,1),rng.uniform(-1,1),rng.uniform(-0.6,1.1))).normalized()
-            tw_len=rng.uniform(1.5,2.3)
+            tw_len=rng.uniform(1.3,2.05)
             end=base+(sidev*0.78+tan*0.6).normalized()*tw_len
             mid=(base+end)*0.5+Vector((rng.uniform(-.3,.3),rng.uniform(-.2,.2),rng.uniform(-.45,.25)))
             # twig geometry
@@ -176,14 +188,20 @@ def build_bough_canopy(col_tree,col_detail,clay):
             for k in range(1,nseg+1):
                 tk=k/nseg; pk=_bez(base,mid,end,tk)
                 _add_cone_between(bm,pr,pk,0.030*(1-tk)+0.007,0.028*(1-tk)+0.005,segs=5); pr=pk
-            for k in range(nleaf//4+1):
-                tk=0.25+0.78*(k/max(1,(nleaf//4)))
+            for k in range(nleaf//5+1):
+                tk=0.22+0.80*(k/max(1,(nleaf//5)))
                 pos=_bez(base,mid,end,tk)
                 placements.append((pos,(_bezt(base,mid,end,tk).normalized()+Vector((rng.uniform(-.9,.9),rng.uniform(-.9,.9),rng.uniform(-.8,.8)))).normalized()))
         # leaves along main stem
-        for k in range(max(4,nleaf-len(placements))):
-            tk=0.30+0.70*rng.random(); pos=_bez(p0,p1,p2,tk)
+        for k in range(max(6,nleaf-len(placements))):
+            tk=0.28+0.72*rng.random(); pos=_bez(p0,p1,p2,tk)
             d=(_bezt(p0,p1,p2,tk).normalized()+Vector((rng.uniform(-1,1),rng.uniform(-1,1),rng.uniform(-.9,.9)))).normalized()
+            placements.append((pos,d))
+        # 枝梢顶芽叶簇：把主枝末端的秃尖盖住
+        for k in range(6):
+            ang=rng.uniform(0,6.283); rr=rng.uniform(0.15,0.55)
+            pos=p2+Vector((math.cos(ang)*rr,math.sin(ang)*rr,rng.uniform(-0.35,0.45)))
+            d=(Vector((math.cos(ang),math.sin(ang),rng.uniform(-0.3,0.5)))).normalized()
             placements.append((pos,d))
         _mesh_obj(bm,f'BoughWood_{bi:02d}',col_tree,clay,True)
         for li,(pos,d) in enumerate(placements):
