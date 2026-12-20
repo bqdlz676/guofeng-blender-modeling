@@ -1,0 +1,92 @@
+{
+ "blend_mesh_objects": 6150,
+ "vertices": 55021413,
+ "triangles": 44652452,
+ "empty_mesh_objects": 0,
+ "nan_objects": 0,
+ "material_count": 1,
+ "materials": [
+  "ClayGrey"
+ ],
+ "objects_without_material": 0,
+ "unique_meshes": 1271,
+ "shared_mesh_datablocks": 60,
+ "top15": [
+  [
+   "DC_WillowTree",
+   437896,
+   216561
+  ],
+  [
+   "DX_Tree_2",
+   437896,
+   216561
+  ],
+  [
+   "HZ_PeachTree_1",
+   437896,
+   216561
+  ],
+  [
+   "NX_FlowerTree_0",
+   437896,
+   216561
+  ],
+  [
+   "Tree_08",
+   437896,
+   216561
+  ],
+  [
+   "Tree_17",
+   437896,
+   216561
+  ],
+  [
+   "Tree_18",
+   437896,
+   216561
+  ],
+  [
+   "Tree_20",
+   437896,
+   216561
+  ],
+  [
+   "Tree_22",
+   437896,
+   216561
+  ],
+  [
+   "V27_Tree_Apricot_01",
+   437896,
+   216561
+  ],
+  [
+   "V27_Tree_Apricot_13",
+   437896,
+   216561
+  ],
+  [
+   "DX_Tree_1",
+   386755,
+   218958
+  ],
+  [
+   "HW_Tree_1",
+   386755,
+   218958
+  ],
+  [
+   "HZ_PeachTree_0",
+   386755,
+   218958
+  ],
+  [
+   "HZ_PeachTree_2",
+   386755,
+   218958
+  ]
+ ],
+ "audit_seconds": 15.6
+}
