@@ -1,0 +1,41 @@
+# 第六轮最终成片调色：更通透的暖逆光 + HDRI 云层保留 42% + 冷影暖亮 + 薄雾/光束增强；OIDN 混合降噪。
+# 用法: python3 grade_final6.py [cam ...]  （默认两机位；读 renders/final6/*_linear.npy 与 *_depth.npy）
+import json, os, sys, numpy as np, mi_post
+from PIL import Image
+COMMON = dict(fog_density=0.0015, fog_max=0.45, mist_strength=0.10, vignette=0.38,
+              saturation=1.36, contrast=0.88, grain=0.0035, shaft_strength=0.72, white=0.90,
+              bloom_tight=0.34, bloom_wide=0.16, denoise=True, denoise_mix=0.76, sharpen=30,
+              sky_hdri='assets_real/hdris/kloppenheim_06_puresky_2k.hdr', sky_gain=0.50,
+              hdri_warm=0.55, hdri_cloud=1.40, shadow_tint=(0.90, 1.03, 0.97), high_tint=(1.06, 1.00, 0.92))
+EXPOSURE = 1.10
+SKY_K = 0.58
+
+def sky_grade(out, dep, k=SKY_K):
+    im = out.astype(np.float32) / 255.0; H, W = im.shape[:2]
+    if dep.shape != (H, W):
+        dep = np.asarray(Image.fromarray(dep.astype(np.float32)).resize((W, H), Image.BILINEAR))
+    sky = (dep <= 1e-4).astype(np.float32)
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    ty = np.clip(yy / (H * 0.30), 0, 1)
+    top = np.array([0.58, 0.72, 0.82], np.float32); bot = np.array([0.99, 0.87, 0.69], np.float32)
+    grad = top[None, None, :] * (1 - ty[..., None]) + bot[None, None, :] * ty[..., None]
+    l = (im @ np.array([0.2126, 0.7152, 0.0722], np.float32))[..., None]
+    tint = l * grad * 1.25
+    sx, sy = 0.33 * W, -0.08 * H
+    r2 = ((xx - sx) / W / 0.5) ** 2 + ((yy - sy) / H / 0.6) ** 2
+    tint = np.clip(tint + np.exp(-r2 * 2.0)[..., None] * np.array([0.20, 0.13, 0.05], np.float32), 0, 1)
+    o = im * (1 - sky[..., None] * k) + tint * sky[..., None] * k
+    return (np.clip(o, 0, 1) * 255).astype(np.uint8)
+
+if __name__ == '__main__':
+    meta = json.load(open('mi_export/scene.json'))
+    cams = sys.argv[1:] or ['Cam_Lake', 'Cam_LakeLow']
+    os.makedirs('renders/final6', exist_ok=True)
+    for cam in cams:
+        lin = np.load('renders/final6/%s_linear.npy' % cam)
+        dep = np.load('renders/final6/%s_depth.npy' % cam)
+        out = mi_post.finalize_cinema(lin, dep, meta['cameras'][cam], exposure=EXPOSURE, **COMMON)
+        out = sky_grade(out, dep)
+        fn = 'renders/final6/%s_final6.jpg' % cam
+        Image.fromarray(out).save(fn, quality=95)
+        print('GRADED', fn, out.shape)

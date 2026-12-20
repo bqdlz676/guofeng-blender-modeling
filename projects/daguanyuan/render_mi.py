@@ -83,7 +83,7 @@ PALETTE = {
     'soil': ('diffuse', (0.15, 0.125, 0.085)),
     'moss': ('diffuse', (0.10, 0.19, 0.065)),
     'field': ('diffuse', (0.13, 0.20, 0.07)),
-    'mountain_far': ('diffuse', (0.085, 0.145, 0.170)),
+    'mountain_far': ('diffuse', (0.022, 0.036, 0.034)),
     'trunk_bark': ('tex', 'bark_trunk.png', None),
     'willow_bark': ('tex', 'willow_bark_trunk.png', None),
     'pine_needle': ('diffuse', (0.040, 0.105, 0.060)),
@@ -116,6 +116,16 @@ PALETTE = {
     'leaf_pink_l': ('diffuse', (0.660, 0.300, 0.360)),
     'leaf_white_l': ('diffuse', (0.700, 0.650, 0.560)),
 }
+# 第六轮：BlenderKit 高模资产（亭/殿/船/太湖石/石灯）提取的底色贴图自动并入材质表
+import glob as _glob
+for _jf in sorted(_glob.glob(os.path.join(ROOT, 'assets_proc', 'bk_*.json'))):
+    try:
+        _m = json.load(open(_jf))
+        for _nm, _rel in (_m.get('mats') or {}).items():
+            if os.path.exists(os.path.join(TEX, _rel)):
+                PALETTE[_nm] = ('tex', _rel, None)
+    except Exception as _e:
+        print('BK_MAT_WARN', _jf, _e)
 
 
 def rgb(v):
