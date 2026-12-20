@@ -655,3 +655,4 @@ runpy.run_path(os.path.join(HERE,'extend_full_garden_v35.py'),run_name='__main__
 runpy.run_path(os.path.join(HERE,'extend_full_garden_v36.py'),run_name='__main__')
 runpy.run_path(os.path.join(HERE,'extend_full_garden_v37.py'),run_name='__main__')
 runpy.run_path(os.path.join(HERE,'extend_full_garden_v38.py'),run_name='__main__')
+runpy.run_path(os.path.join(HERE,'extend_full_garden_v39.py'),run_name='__main__')
