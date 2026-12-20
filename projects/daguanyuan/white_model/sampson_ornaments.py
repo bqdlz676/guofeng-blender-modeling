@@ -154,12 +154,66 @@ def _ridge_pearl(bm, cx=0.0, cy=5.0, z0=20.68):
     _tube(bm, (cx, cy, z0 + 0.61), (cx, cy, z0 + 0.72), 0.045, 0.004, 7)
 
 
+def _hip_row(bm, raw, lead, scale=1.0):
+    for sx in (1, -1):
+        for sy in (1, -1):
+            pts = [(sx * x, 5.0 + sy * (y - 5.0), z) for x, y, z in raw]
+            leadp = (sx * lead[0], 5.0 + sy * (lead[1] - 5.0), lead[2])
+            for i, p in enumerate(pts):
+                nxt = pts[i + 1] if i + 1 < len(pts) else leadp
+                yaw = math.atan2(nxt[1] - p[1], nxt[0] - p[0])
+                _beast(bm, p[0], p[1], p[2] - 0.015 * scale, yaw, scale, leader=False)
+            yaw = math.atan2(leadp[1] - pts[-1][1], leadp[0] - pts[-1][0])
+            _beast(bm, leadp[0], leadp[1], leadp[2] - 0.015 * scale, yaw, scale, leader=True)
+
+
+def _scroll_finial(bm, xend, side, y, zbase, s=1.0):
+    # 卷草纹头：从脊端起卷的螺旋卷云，立体管作 + 叶片背板
+    p0 = (xend, y, zbase + 0.015)
+    p1 = (xend + side * 0.06 * s, y, zbase + 0.20 * s)
+    _tube(bm, p0, p1, 0.065 * s, 0.055 * s, 6)
+    prev = p1
+    for k in range(1, 15):
+        t = k / 14.0
+        ang = -1.75 + t * math.pi * 2.25
+        r = 0.155 * s * (1.0 - 0.52 * t)
+        cx = xend + side * 0.09 * s
+        u = cx + side * r * math.cos(ang)
+        v = zbase + 0.31 * s + r * math.sin(ang)
+        p = (u, y, v)
+        _tube(bm, prev, p, (0.055 - 0.038 * t) * s, (0.050 - 0.036 * t) * s, 5)
+        prev = p
+    _sphere(bm, prev, (0.022 * s, 0.022 * s, 0.022 * s), 6, 4)
+    # 卷尾叶片背板：加固轮廓、遮住螺旋与屋脊接缝
+    prof = [(0.0, 0.0), (0.30 * side, 0.00), (0.27 * side, 0.10), (0.16 * side, 0.19), (0.0, 0.17)]
+    pts = [(xend + u, zbase + v) for u, v in prof]
+    _prism_xz(bm, pts, y - 0.085 * s, y + 0.085 * s)
+
+
+def _hall_scrolls(colname, clay):
+    col = bpy.data.collections.get(colname)
+    if col is None: return
+    roofs = [o for o in col.objects if o.type == 'MESH' and o.name.endswith('_Roof')]
+    if not roofs: return
+    rp = [roofs[0].matrix_world @ v.co for v in roofs[0].data.vertices]
+    zmx = max(p.z for p in rp); top = [p for p in rp if p.z > zmx - 0.22]
+    if not top: return
+    xmin = min(p.x for p in top); xmax = max(p.x for p in top); yc = sum(p.y for p in top) / len(top)
+    bm = bmesh.new()
+    _scroll_finial(bm, xmin, -1, yc, zmx - 0.02, 0.88)
+    _scroll_finial(bm, xmax, +1, yc, zmx - 0.02, 0.88)
+    me = bpy.data.meshes.new(colname.replace('Arch_', 'Bld_') + '_RidgeScrolls'); bm.to_mesh(me); bm.free()
+    me.materials.append(clay)
+    col.objects.link(bpy.data.objects.new(me.name, me))
+    print('HALL_SCROLLS', colname, 'x', round(xmin, 2), round(xmax, 2), 'z', round(zmx, 2), 'verts', len(me.vertices))
+
+
 def build_ridge_ornaments(col, clay):
     col = bpy.data.collections.get('Arch_Tower')
     if col is None: return
     if not any(o.name.endswith('_Roof') for o in col.objects): return
     bm = bmesh.new()
-    # 正脊两端鸱吻（实测正脊端 x=±6.30，脊顶 z=20.66）
+    # 顶层正脊两端鸱吻（实测正脊端 x=±6.30，脊顶 z=20.66）
     _chiwen(bm, 6.28, +1, 5.0, 20.64)
     _chiwen(bm, -6.28, -1, 5.0, 20.64)
     _ridge_pearl(bm, 0.0, 5.0, 20.68)
@@ -167,18 +221,17 @@ def build_ridge_ornaments(col, clay):
     raw = [(8.25, 0.83, 17.30), (8.72, 0.40, 17.31), (9.19, -0.07, 17.34),
            (9.53, -0.40, 17.38), (9.85, -0.74, 17.43)]
     lead = (10.18, -1.08, 17.49)
-    for sx in (1, -1):
-        for sy in (1, -1):
-            pts = [(sx * x, 5.0 + sy * (y - 5.0), z) for x, y, z in raw]
-            leadp = (sx * lead[0], 5.0 + sy * (lead[1] - 5.0), lead[2])
-            for i, p in enumerate(pts):
-                # 下坡方向（朝角部）
-                nxt = pts[i + 1] if i + 1 < len(pts) else leadp
-                yaw = math.atan2(nxt[1] - p[1], nxt[0] - p[0])
-                _beast(bm, p[0], p[1], p[2] - 0.02, yaw, 1.0, leader=False)
-            yaw = math.atan2(leadp[1] - pts[-1][1], leadp[0] - pts[-1][0])
-            _beast(bm, leadp[0], leadp[1], leadp[2] - 0.02, yaw, 1.0, leader=True)
+    _hip_row(bm, raw, lead, 1.0)
+    # 中层与底层檐口戗脊（实测角部 x≈10.38，z≈11.77 / 7.69）：较小比例的走兽 + 仙人
+    raw_mid = [(8.78, 0.32, 11.83), (9.20, -0.08, 11.81), (9.68, -0.57, 11.79), (10.08, -0.96, 11.78)]
+    lead_mid = (10.36, -1.24, 11.77)
+    _hip_row(bm, raw_mid, lead_mid, 0.72)
+    raw_gnd = [(8.78, 0.32, 7.75), (9.20, -0.08, 7.73), (9.68, -0.57, 7.71), (10.08, -0.96, 7.70)]
+    lead_gnd = (10.36, -1.24, 7.69)
+    _hip_row(bm, raw_gnd, lead_gnd, 0.72)
     me = bpy.data.meshes.new('楼阁_jiangnan_3_RidgeOrnaments'); bm.to_mesh(me); bm.free()
     me.materials.append(clay)
     ob = bpy.data.objects.new('楼阁_jiangnan_3_RidgeOrnaments', me); col.objects.link(ob)
     print('RIDGE_ORNAMENTS verts', len(me.vertices), 'polys', len(me.polygons))
+    _hall_scrolls('Arch_LeftHall', clay)
+    _hall_scrolls('Arch_RightHall', clay)
