@@ -336,7 +336,9 @@ def replace_object(old_name, build_fn, tag):
         pass
     print('V59_OK %-26s tag=%-8s L=%.2f D=%.2f H=%.2f mirror=%s verts=%d faces=%d' % (oldnm, tag, L, D, lmax.z - lmin.z, mirror, len(newme.vertices), len(newme.polygons)))
 
-replace_object('OXv2_Interior_Couch', build_luohan, 'luohan')
-replace_object('OXv2_Interior_Bookshelf', build_bogujia, 'bogujia')
-bpy.ops.wm.save_mainfile()
-print('V59_SAVED')
+if __name__ == '__main__':
+    # 直接执行本脚本时只处理藕香榭两件；v61 以模块方式 import 复用 build_luohan / build_bogujia / replace_object
+    replace_object('OXv2_Interior_Couch', build_luohan, 'luohan')
+    replace_object('OXv2_Interior_Bookshelf', build_bogujia, 'bogujia')
+    bpy.ops.wm.save_mainfile()
+    print('V59_SAVED')
