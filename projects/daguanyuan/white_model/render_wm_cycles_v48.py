@@ -38,7 +38,19 @@ d = Vector((lx, ly, lz)) - cam.location
 cam.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
 bpy.context.scene.camera = cam
 sc = bpy.context.scene
-sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'
+sc.render.engine = 'CYCLES'
+# 本地部署渲染可用独显：WM_DEVICE=GPU + WM_GPU_BACKEND=OPTIX|CUDA|HIP|METAL|ONEAPI；默认 CPU（云端无 GPU 时沿用）
+DEV = os.environ.get('WM_DEVICE', 'CPU').upper()
+sc.cycles.device = 'GPU' if DEV == 'GPU' else 'CPU'
+if DEV == 'GPU':
+    try:
+        prefs = bpy.context.preferences.addons['cycles'].preferences
+        prefs.compute_device_type = os.environ.get('WM_GPU_BACKEND', 'OPTIX')
+        prefs.get_devices()
+        for dv in prefs.devices: dv.use = True
+        print('GPU_DEVICES', [(dv.name, dv.type, dv.use) for dv in prefs.devices])
+    except Exception as e:
+        print('GPU_SETUP_FAIL', e)
 sc.cycles.samples = spp
 sc.cycles.use_denoising = os.environ.get('WM_DENOISE', '1') == '1'
 try:
