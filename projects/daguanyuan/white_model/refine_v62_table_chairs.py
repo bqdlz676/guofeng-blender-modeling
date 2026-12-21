@@ -210,7 +210,7 @@ def altar_table(bm, cx, cy, zf, L=1.18, D=0.78, H=0.81):
         vs = [bm.verts.new(p) for p in pts[0] + pts[1]]
         for f in [(0,1,2,3),(7,6,5,4),(0,4,5,1),(1,5,6,2),(2,6,7,3),(3,7,4,0)]:
             bm.faces.new([vs[i] for i in f])
-    z0 = zt + 0.230
+    z0 = zf + zt + 0.230   # v71 修正：梅枝 z 忘加落地标高 zf，首跑掉到 z1.03..1.46（厅内地下/楼下）
     twig(vx, vy, z0, vx-0.06, vy+0.02, z0+0.20, 0.007)
     twig(vx-0.06, vy+0.02, z0+0.20, vx-0.15, vy-0.02, z0+0.34, 0.006)
     twig(vx-0.06, vy+0.02, z0+0.20, vx+0.02, vy+0.02, z0+0.36, 0.005)
