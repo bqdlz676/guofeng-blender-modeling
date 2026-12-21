@@ -594,98 +594,212 @@ def coil_dragon(cx, z0, z1, zc0, zc1, turns, scale=1.0):
     ellipsoid(skull + n * (0.09 * scale) + up * (0.13 * scale), 0.045 * scale, 0.045 * scale, 0.06 * scale, seg=8, rings=5)
 
 # ---------------- beams & reliefs ----------------
+def catmull_chain(pts, n_per=6):
+    out = []
+    ext = [pts[0]] + list(pts) + [pts[-1]]
+    for i in range(1, len(ext) - 2):
+        p0, p1, p2, p3 = ext[i - 1], ext[i], ext[i + 1], ext[i + 2]
+        for j in range(n_per):
+            t = j / n_per
+            t2 = t * t
+            t3 = t2 * t
+            out.append(tuple(0.5 * ((2 * p1[k]) + (-p0[k] + p2[k]) * t +
+                                    (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2 +
+                                    (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t3) for k in (0, 1)))
+    out.append(tuple(pts[-1]))
+    return out
+
+
 def dragon_lintel_relief(sx, yface, out, cz, half_span):
-    """双龙戏珠之一（半幅）：侧面浮雕坐于额枋面。sx=1 右龙朝内，sx=-1 左龙朝内。"""
-    s = sx
-    yb = yface + out * 0.016
-    y_out = yb + out * 0.02
-    # body path from head near center pearl outward to column
-    N = 26
-    pts, radii = [], []
-    x_head = 0.60
-    x_tail = min(half_span - 0.24, 2.12)
-    for i in range(N + 1):
+    """双龙戏珠高浮雕（半幅，v90 重做）：大龙首、粗躯干、整鳞脊、双粗腿三爪、鹿角长须。
+    v87c 版仍是细管盘绕+小头细腿，远看像蜥蜴/虫；此版把龙首放大到近 0.9m 长、躯干加粗一倍、
+    只保留前后两条粗腿避免蜈蚣感，竖向吃满额枋浮雕带。"""
+    sgn = sx
+
+    def P(px, dz, dy=0.0):
+        return Vector((sgn * px, yface + out * dy, cz + dz))
+
+    def L3(path, radii, sides=10):
+        tube([P(a[0], a[1], a[2] if len(a) > 2 else 0.05) for a in path], radii, sides=sides)
+
+    def ell(px, dz, sxv, syv, szv, dy=0.045, seg=12, rings=7):
+        ellipsoid(P(px, dz, dy), sxv, syv, szv, seg=seg, rings=rings)
+
+    def curl(cx, czv, r0, r1, a0, turns, tr, dy, direction=1, steps=16):
+        pts = spiral_pts(cx, czv, r0, r1, a0, turns, steps, y=0.0, direction=direction)
+        tube([P(q.x, q.z, dy) for q in pts], tr, sides=7)
+
+    # ---------------- 躯干：一条贯通的大 S / 弓背，粗管 -0.145 -> 0.075 ----------------
+    yb = 0.035
+    ctrl = [(0.98, 0.04), (1.12, 0.15), (1.32, 0.11), (1.52, -0.03),
+            (1.72, -0.14), (1.93, -0.10), (2.11, 0.03), (2.27, 0.15), (2.38, 0.10)]
+    spine = catmull_chain(ctrl, 6)
+    N = len(spine) - 1
+    body_pts, radii = [], []
+    for i, (px, dz) in enumerate(spine):
         t = i / N
-        x = x_head + (x_tail - x_head) * t
-        z = cz + 0.13 * sin(t * 2 * pi * 1.05) * (0.55 + 0.45 * (1 - t))
-        pts.append(V(s * x, yb, z))
-        radii.append(0.125 * (1 - t) ** 0.55 + 0.035)
-    tube(pts, radii, sides=9, caps=True)
-    # scales / dorsal ridge beads along top of body
-    for i in range(3, N - 1, 2):
-        p = pts[i]
-        t = i / N
-        tang = pts[i + 1] - pts[i - 1]
-        tang.normalize()
-        nrm = V(-tang.z, 0, tang.x).normalized()
-        if nrm.z < 0:
-            nrm = -nrm
+        r = 0.148 * (1.0 - 0.50 * t)
+        radii.append(r)
+        body_pts.append(P(px, dz, yb))
+    tube(body_pts, radii, sides=14, caps=True)
+
+    def frame_at(i):
+        i0 = max(0, min(N - 1, i))
+        dx = spine[i0 + 1][0] - spine[i0][0]
+        dz = spine[i0 + 1][1] - spine[i0][1]
+        ln = sqrt(dx * dx + dz * dz) or 1.0
+        tx, tz = dx / ln, dz / ln
+        nx, nz = -tz, tx
+        if nz < 0:
+            nx, nz = -nx, -nz
+        return tx, tz, nx, nz
+
+    # 粗鳞棱：沿躯干叠瓦状弧带（向观者面鼓起，不再只是细线）
+    for i in range(3, N - 2, 2):
+        px, dz = spine[i]
         r = radii[i]
-        ellipsoid(p + nrm * (r * 0.82) + V(0, out * 0.03, 0), 0.040, 0.040, 0.040, seg=7, rings=4)
-        if i % 4 == 1:
-            tip = p + nrm * (r + 0.085) + tang * 0.035 + V(0, 0, 0)
-            tube([p + nrm * (r * 0.7), tip], [0.036, 0.010], sides=6)
-    # limbs (4): alternating up/down
-    for li, ts in enumerate([0.22, 0.42, 0.62, 0.80]):
-        idx = int(ts * N)
-        p = pts[idx]
-        tang = pts[idx + 1] - pts[idx - 1]
-        tang.normalize()
-        dz = 1 if li % 2 == 0 else -1
-        # bend perpendicular; length clipped to beam half-height
-        p1 = p + V(s * 0.08, 0, dz * 0.11)
-        p2 = p + V(s * 0.15, 0, dz * 0.20)
-        p3 = p + V(s * 0.11, 0, dz * 0.26)
-        tube([p, p1, p2, p3], [0.050, 0.044, 0.034, 0.024], sides=7)
-        ellipsoid(p3, 0.05, 0.045, 0.045, seg=8, rings=4)
-        for ck in (-1, 0, 1):
-            c0 = p3 + V(s * 0.02 * ck, 0, dz * 0.025)
-            c1 = c0 + V(s * (0.05 + 0.03 * ck), 0, dz * 0.055)
-            c2 = c1 + V(s * (0.01 + 0.02 * ck), 0, dz * 0.02)
-            tube([c0, c1, c2], [0.024, 0.020, 0.007], sides=5)
-    # head at pts[0], facing toward pearl = -s direction
-    hx = s * x_head
-    skull = V(hx - s * 0.10, y_out, cz + 0.01)
-    ellipsoid(skull, 0.155, 0.085, 0.125, seg=12, rings=7)
-    snout = V(hx - s * 0.27, y_out, cz + 0.00)
-    ellipsoid(snout, 0.135, 0.070, 0.075, seg=10, rings=6)
-    jaw = V(hx - s * 0.25, y_out - out * 0.02, cz - 0.085)
-    ellipsoid(jaw, 0.12, 0.06, 0.045, seg=10, rings=5)
-    # nostril, eye, brow
-    ellipsoid((hx - s * 0.39, y_out + out * 0.035, cz + 0.028), 0.042, 0.035, 0.036, seg=8, rings=4)
-    ellipsoid((hx - s * 0.155, y_out + out * 0.065, cz + 0.060), 0.036, 0.030, 0.036, seg=8, rings=4)
-    orb = [V(hx - s * 0.18, y_out + out * 0.05, cz + 0.10), V(hx - s * 0.10, y_out + out * 0.055, cz + 0.115), V(hx - s * 0.04, y_out + out * 0.045, cz + 0.09)]
-    tube(orb, [0.030, 0.034, 0.024], sides=6)
-    # horns sweeping back (+s) and up
-    for hsign in (-1, 1):
-        yh = y_out + hsign * 0.035
-        h0 = V(hx - s * 0.02, yh, cz + 0.11)
-        pts_h = [h0, V(hx + s * 0.10, yh, cz + 0.21), V(hx + s * 0.21, yh, cz + 0.255), V(hx + s * 0.30, yh, cz + 0.205)]
-        tube(pts_h, [0.035, 0.030, 0.021, 0.009], sides=6)
-    # whiskers from snout sweeping back and up/down
-    for wsign in (-1, 1):
-        yw = y_out + wsign * 0.04
-        w0 = V(hx - s * 0.39, yw, cz + 0.05)
-        pts_w = [w0, V(hx - s * 0.50, yw, cz + 0.14), V(hx - s * 0.43, yw, cz + 0.24), V(hx - s * 0.30, yw, cz + 0.27), V(hx - s * 0.20, yw, cz + 0.22)]
-        tube(pts_w, [0.022, 0.020, 0.016, 0.011, 0.005], sides=5)
-    # mane flame curls behind head
-    for mk in (-1, 0, 1):
-        ym = y_out + mk * 0.05
-        base = V(hx + s * 0.04, ym, cz + 0.02 + mk * 0.015)
-        pts_m = [base, V(hx + s * 0.16, ym, cz + 0.10 - mk * 0.02), V(hx + s * 0.25, ym, cz + 0.04 - mk * 0.03), V(hx + s * 0.22, ym, cz - 0.04 - mk * 0.02)]
-        tube(pts_m, [0.042, 0.034, 0.024, 0.008], sides=5)
-    # tail flame cloud curls
-    tbase = pts[-1]
-    for ck, dirz in ((0, 1), (1, -1), (-1, 1)):
-        cx0 = s * x_tail + s * 0.10 * ck
-        cloud_curl(cx0, cz + 0.02 * dirz, yb, 0.14, 0.02, pi * (0.5 if dirz > 0 else 1.5), 1.2, 0.028, direction=s if ck >= 0 else -s, steps=16)
-    # pearl (火焰宝珠)
-    pc = V(0, y_out, cz + 0.01)
-    ellipsoid(pc, 0.135, 0.075, 0.155, seg=14, rings=7)
-    ellipsoid(pc + V(0, 0, 0.18), 0.085, 0.055, 0.095, seg=10, rings=5)
-    for fk in (-1, 0, 1):
-        pts_f = [pc + V(fk * 0.08, 0, 0.14), pc + V(fk * 0.20, 0, 0.24), pc + V(fk * 0.14, 0, 0.33), pc + V(fk * 0.04, 0, 0.30)]
-        tube(pts_f, [0.034, 0.028, 0.018, 0.006], sides=5)
+        tx, tz, nx, nz = frame_at(i)
+        rib = []
+        for u in (-0.84, -0.58, -0.30, 0.0, 0.30, 0.58, 0.84):
+            c = sqrt(max(0.0, 1.0 - u * u))
+            dy = yb + r * c * 0.92 + 0.012
+            wx = px + nx * (u * r) + tx * (0.030 * c)
+            wz = dz + nz * (u * r) + tz * (0.030 * c)
+            rib.append(P(wx, wz, dy))
+        tube(rib, 0.024, sides=6, caps=True)
+    # 腹甲横带（躯干下缘）
+    for i in range(4, N - 2, 3):
+        px, dz = spine[i]
+        r = radii[i]
+        tx, tz, nx, nz = frame_at(i)
+        a = (px - nx * r * 0.92 + tx * 0.022, dz - nz * r * 0.92 + tz * 0.022, yb + r * 0.42)
+        b = (px - nx * r * 1.06 - tx * 0.006, dz - nz * r * 1.06 - tz * 0.006, yb + r * 0.55)
+        c = (px - nx * r * 0.92 - tx * 0.030, dz - nz * r * 0.92 - tz * 0.030, yb + r * 0.42)
+        tube([P(*a), P(*b), P(*c)], [0.018, 0.022, 0.014], sides=5)
+
+    # 背鳍：8 枚大焰齿
+    for ts in (0.16, 0.26, 0.36, 0.46, 0.56, 0.66, 0.76, 0.86):
+        i = int(round(ts * N))
+        px, dz = spine[i]
+        r = radii[i]
+        tx, tz, nx, nz = frame_at(i)
+        b1 = (px + nx * r * 0.86 - tx * 0.065, dz + nz * r * 0.86 - tz * 0.065, yb + 0.012)
+        b2 = (px + nx * r * 0.86 + tx * 0.065, dz + nz * r * 0.86 + tz * 0.065, yb + 0.012)
+        tip = (px + nx * (r + 0.115) + tx * 0.045, dz + nz * (r + 0.115) + tz * 0.045, 0.055)
+        tube([P(*b1), P(*tip), P(*b2)], [0.034, 0.010, 0.034], sides=6)
+
+    # ---------------- 粗壮前后双足三爪（不做四对小细腿） ----------------
+    def leg(s_attach, elbow, wrist, paw, claws, r0=0.088, r1=0.074, r2=0.062):
+        i = int(round(s_attach * N))
+        px, dz = spine[i]
+        tube([P(px, dz, 0.040), P(elbow[0], elbow[1], 0.050), P(wrist[0], wrist[1], 0.060), P(paw[0], paw[1], 0.068)],
+             [r0, r1, r2, r2 * 0.92], sides=10)
+        ell(paw[0], paw[1], 0.095, 0.065, 0.062, dy=0.070, seg=12, rings=6)
+        for (ux, uz, curlk, ln) in claws:
+            nl = math.hypot(ux, uz) or 1.0
+            ux, uz = ux / nl, uz / nl
+            p0 = (paw[0] + ux * 0.045, paw[1] + uz * 0.045, 0.078)
+            p1 = (paw[0] + ux * (0.045 + ln * 0.48), paw[1] + uz * (0.045 + ln * 0.48), 0.084)
+            p2 = (paw[0] + ux * (0.045 + ln * 0.86) - uz * 0.035 * curlk,
+                  paw[1] + uz * (0.045 + ln * 0.86) + ux * 0.035 * curlk, 0.082)
+            p3 = (paw[0] + ux * (0.045 + ln * 0.80) - uz * 0.090 * curlk,
+                  paw[1] + uz * (0.045 + ln * 0.80) + ux * 0.090 * curlk, 0.074)
+            tube([P(*p0), P(*p1), P(*p2), P(*p3)], [0.040, 0.034, 0.024, 0.007], sides=7)
+
+    leg(0.10, (0.96, -0.050), (0.90, -0.115), (0.86, -0.150),
+        [(-0.85, -0.52, 1, 0.120), (-0.45, -0.80, 1, 0.100), (0.30, -0.72, 1, 0.115)])
+    leg(0.68, (1.88, -0.140), (1.85, -0.170), (1.82, -0.155),
+        [(-0.90, -0.25, 1, 0.115), (0.05, -0.55, 1, 0.090), (0.90, -0.28, 1, 0.120)])
+
+    # ---------------- 龙首：近 0.9m 长，占满浮雕带高度 ----------------
+    # 颈接躯干
+    tube([P(1.03, 0.045, 0.042), P(0.90, 0.040, 0.045), P(0.78, 0.035, 0.048)], [0.140, 0.132, 0.112], sides=12)
+    # 颅骨 / 颊 / 眉弓
+    ell(0.68, 0.035, 0.205, 0.105, 0.175, dy=0.048, seg=14, rings=8)
+    ell(0.70, -0.035, 0.145, 0.085, 0.095, dy=0.056, seg=12, rings=6)
+    ell(0.62, 0.115, 0.140, 0.090, 0.090, dy=0.062, seg=12, rings=6)
+    # 眼：大凸珠眼 + 眉棱
+    ell(0.615, 0.112, 0.064, 0.058, 0.064, dy=0.108, seg=12, rings=6)
+    tube([P(0.50, 0.152, 0.082), P(0.60, 0.176, 0.092), P(0.71, 0.150, 0.086), P(0.78, 0.108, 0.072)],
+         [0.030, 0.036, 0.030, 0.018], sides=7)
+    # 上吻 / 鼻头 / 鼻卷
+    tube([P(0.56, 0.090, 0.046), P(0.44, 0.095, 0.052), P(0.33, 0.100, 0.058), P(0.265, 0.112, 0.060)],
+         [0.118, 0.110, 0.098, 0.088], sides=12)
+    ell(0.36, 0.103, 0.100, 0.060, 0.080, dy=0.086, seg=12, rings=6)
+    ell(0.255, 0.122, 0.102, 0.078, 0.080, dy=0.062, seg=12, rings=6)
+    curl(0.205, 0.158, 0.050, 0.013, 0.2, 1.15, 0.028, 0.086, direction=1, steps=14)
+    # 上唇
+    tube([P(0.50, 0.030, 0.070), P(0.36, 0.043, 0.078), P(0.235, 0.062, 0.078)], [0.044, 0.040, 0.032], sides=8)
+    # 下吻 / 下颌 / 下巴
+    tube([P(0.58, -0.035, 0.042), P(0.45, -0.085, 0.050), P(0.33, -0.118, 0.055), P(0.255, -0.125, 0.055)],
+         [0.090, 0.076, 0.060, 0.050], sides=11)
+    ell(0.255, -0.128, 0.078, 0.062, 0.048, dy=0.058, seg=12, rings=6)
+    tube([P(0.55, -0.065, 0.072), P(0.41, -0.112, 0.078), P(0.27, -0.142, 0.074)], [0.042, 0.036, 0.028], sides=8)
+    # 舌 / 牙
+    tube([P(0.53, -0.045, 0.080), P(0.41, -0.042, 0.086), P(0.30, -0.062, 0.086), P(0.245, -0.040, 0.080)],
+         [0.034, 0.030, 0.024, 0.010], sides=7)
+    for tx, tz0, tz1, rr in ((0.47, 0.032, -0.032, 0.028), (0.37, 0.036, -0.028, 0.025), (0.28, 0.048, -0.006, 0.022)):
+        tube([P(tx, tz0, 0.088), P(tx - 0.008, tz1, 0.090)], [rr, 0.006], sides=6)
+    for tx, tz0, tz1, rr in ((0.49, -0.070, -0.004, 0.026), (0.39, -0.095, -0.022, 0.024), (0.30, -0.112, -0.052, 0.020)):
+        tube([P(tx, tz0, 0.090), P(tx - 0.006, tz1, 0.092)], [rr, 0.006], sides=6)
+
+    # 双鹿角：粗主枝 + 分叉，贴 z<=0.28
+    L3([(0.78, 0.145, 0.052), (0.92, 0.215, 0.062), (1.06, 0.245, 0.062), (1.16, 0.195, 0.056)],
+       [0.054, 0.047, 0.036, 0.014], sides=9)
+    L3([(0.99, 0.235, 0.062), (1.02, 0.278, 0.062), (1.09, 0.262, 0.056)], [0.031, 0.022, 0.008], sides=7)
+    L3([(0.80, 0.105, 0.022), (0.95, 0.170, 0.022), (1.10, 0.192, 0.018), (1.20, 0.145, 0.014)],
+       [0.044, 0.037, 0.027, 0.010], sides=9)
+    # 耳
+    L3([(0.70, 0.092, 0.022), (0.84, 0.100, 0.022), (0.89, 0.060, 0.022)], [0.050, 0.041, 0.012], sides=8)
+    # 鬃焰（从头后扫向颈部，粗焰舌）
+    L3([(0.80, 0.105, 0.032), (0.94, 0.170, 0.042), (1.04, 0.158, 0.042), (1.10, 0.090, 0.038)],
+       [0.058, 0.050, 0.035, 0.010], sides=9)
+    L3([(0.80, 0.000, 0.030), (0.95, -0.020, 0.040), (1.06, 0.012, 0.036), (1.10, -0.040, 0.032)],
+       [0.056, 0.046, 0.031, 0.010], sides=9)
+    L3([(0.80, -0.080, 0.026), (0.93, -0.120, 0.032), (1.02, -0.100, 0.032), (1.06, -0.160, 0.026)],
+       [0.050, 0.041, 0.028, 0.008], sides=9)
+    L3([(0.72, -0.110, 0.050), (0.82, -0.160, 0.056), (0.90, -0.142, 0.054)], [0.042, 0.032, 0.010], sides=8)
+    # 长须：上下各一条，粗而有回卷，避开中央宝珠
+    L3([(0.31, 0.132, 0.078), (0.275, 0.205, 0.084), (0.215, 0.255, 0.084), (0.160, 0.228, 0.080), (0.172, 0.190, 0.076)],
+       [0.034, 0.030, 0.023, 0.015, 0.006], sides=7)
+    L3([(0.30, 0.025, 0.074), (0.315, -0.075, 0.080), (0.275, -0.160, 0.082), (0.195, -0.215, 0.080), (0.140, -0.190, 0.074)],
+       [0.032, 0.028, 0.022, 0.014, 0.006], sides=7)
+    # 颌须
+    L3([(0.42, -0.128, 0.060), (0.405, -0.205, 0.066), (0.345, -0.258, 0.062)], [0.034, 0.024, 0.007], sides=6)
+    L3([(0.36, -0.140, 0.056), (0.312, -0.215, 0.062), (0.238, -0.250, 0.056)], [0.030, 0.021, 0.006], sides=6)
+
+    # ---------------- 尾焰卷云 ----------------
+    L3([(2.34, 0.09, 0.040), (2.44, 0.14, 0.048), (2.47, 0.21, 0.048), (2.40, 0.245, 0.042), (2.35, 0.215, 0.036)],
+       [0.068, 0.060, 0.044, 0.025, 0.007], sides=8)
+    L3([(2.30, -0.03, 0.036), (2.40, -0.07, 0.042), (2.44, -0.13, 0.040), (2.37, -0.165, 0.034), (2.31, -0.135, 0.030)],
+       [0.054, 0.046, 0.032, 0.018, 0.006], sides=8)
+    L3([(2.18, 0.01, 0.030), (2.24, 0.08, 0.034), (2.22, 0.145, 0.032), (2.17, 0.135, 0.028)],
+       [0.040, 0.032, 0.018, 0.006], sides=7)
+    # 配景粗卷云（填角但避开龙首）
+    curl(1.56, -0.200, 0.075, 0.018, pi * 0.25, 1.2, 0.030, 0.024, direction=1, steps=16)
+    curl(1.44, 0.215, 0.070, 0.016, pi * 0.55, 1.15, 0.028, 0.024, direction=-1, steps=14)
+    curl(2.02, -0.205, 0.058, 0.014, pi * 0.45, 1.15, 0.026, 0.022, direction=1, steps=14)
+
+    # ---------------- 中央火焰宝珠（仅 sx>0 生成一次，避免重叠噪点） ----------------
+    if sx > 0:
+        pc = P(0.0, 0.020, 0.078)
+        ellipsoid(pc, 0.155, 0.090, 0.165, seg=18, rings=10)
+        ring = [P(0.172 * cos(a), 0.020 + 0.172 * sin(a), 0.084) for a in [2 * pi * k / 28 for k in range(29)]]
+        tube(ring, 0.028, sides=8)
+        ellipsoid(P(0.0, 0.020, 0.155), 0.070, 0.044, 0.068, seg=12, rings=6)
+        for fs in (-1, 1):
+            tube([P(*q) for q in [(fs * 0.045, 0.160, 0.070), (fs * 0.085, 0.220, 0.076),
+                                  (fs * 0.145, 0.255, 0.076), (fs * 0.175, 0.215, 0.072)]],
+                 [0.040, 0.034, 0.024, 0.007], sides=7)
+            tube([P(*q) for q in [(fs * 0.145, 0.085, 0.068), (fs * 0.215, 0.112, 0.074),
+                                  (fs * 0.245, 0.172, 0.074), (fs * 0.215, 0.212, 0.070)]],
+                 [0.034, 0.029, 0.020, 0.006], sides=7)
+            tube([P(*q) for q in [(fs * 0.108, -0.085, 0.066), (fs * 0.175, -0.130, 0.072),
+                                  (fs * 0.198, -0.190, 0.072), (fs * 0.150, -0.215, 0.066)]],
+                 [0.032, 0.027, 0.018, 0.006], sides=7)
+        tube([P(*q) for q in [(0.0, -0.168, 0.066), (0.020, -0.225, 0.072), (0.0, -0.255, 0.068)]],
+             [0.032, 0.022, 0.006], sides=7)
+
 
 def cloud_band_relief(xc, cz, width, yface, out, n=3, s=0.62, tube_r=0.036):
     yb = yface + out * 0.012
@@ -973,8 +1087,8 @@ prism_x(0, 0, 5.80, 6.06, 0.78, 0.70, ch=0.06)
 for ys, out in ((-1, -1), (1, 1)):
     dragon_lintel_relief(1, ys * 0.39, out, 5.80, 2.62)
     dragon_lintel_relief(-1, ys * 0.39, out, 5.80, 2.62)
-    bead_line(-2.32, 2.32, ys * 0.395, 6.095, r=0.032, spacing=0.19)
-    bead_line(-2.32, 2.32, ys * 0.395, 5.505, r=0.032, spacing=0.19)
+    bead_line(-2.32, 2.32, ys * 0.395, 6.122, r=0.024, spacing=0.19)
+    bead_line(-2.32, 2.32, ys * 0.395, 5.478, r=0.024, spacing=0.19)
 # 花板透雕 openwork band 6.15–6.90
 scroll_tracery(-2.32, 2.32, 6.15, 6.90, 0.0, n_waves=2.5, tube_r=0.052)
 # 小额枋 6.90–7.45
