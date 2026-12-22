@@ -1,0 +1,267 @@
+BUILDING_COVERAGE header: base | Brackets EaveDrips Queti Guahuo Openings RidgeScrolls Chiwen Roof Columns Platform Windows
+BLD 楼阁_jiangnan_3 | 1 0 0 1 1 0 0 2 1 1 0
+BLD 厅堂_jiangnan_4 | 4 3 3 4 4 0 4 12 4 4 0
+BLD 厅堂_jiangnan_6 | 6 5 5 5 6 0 6 18 6 6 0
+BLD 厅堂_jiangnan_41 | 1 1 1 1 1 0 1 3 1 1 0
+BLD 厅堂_jiangnan_42 | 1 1 1 1 1 0 1 3 1 1 0
+BLD 厅堂_jiangnan_45 | 1 1 1 1 1 0 1 3 1 1 0
+BLD 厅堂_jiangnan_621 | 1 1 1 1 1 0 1 3 1 1 0
+BLD 厅堂_jiangnan_641 | 1 1 1 1 1 0 1 3 1 1 0
+BLD 厅堂_jiangnan_651 | 1 1 1 1 1 0 1 3 1 1 0
+BLD 厅堂_jiangnan_671 | 1 1 1 1 1 0 1 3 1 1 0
+BLD 厅堂_jiangnan_681 | 1 1 1 0 1 0 1 3 1 1 0
+BLD 水榭_jiangnan_50 | 1 1 1 1 1 0 0 2 1 1 0
+BLD 亭·四角_jiangnan_43 | 1 1 1 1 0 0 0 2 1 1 0
+BLD 亭·四角_jiangnan_44 | 1 1 1 1 0 0 0 2 1 1 0
+BLD 亭·四角_jiangnan_49 | 1 1 1 1 0 0 0 2 1 1 0
+BLD 亭·四角_jiangnan_631 | 1 1 1 0 0 0 0 2 1 1 0
+BLD 民居·厢房_jiangnan_622 | 0 1 1 0 1 0 1 3 1 1 0
+BLD 民居·厢房_jiangnan_652 | 0 1 1 0 1 0 1 3 1 1 0
+BLD 民居·厢房_jiangnan_661 | 0 1 1 0 1 0 1 3 1 1 0
+BLD 民居·厢房_jiangnan_681 | 0 0 0 0 1 0 1 3 1 1 0
+BLD 民居·厢房_jiangnan_682 | 0 0 0 0 1 0 1 3 1 1 0
+BLD 民居·厢房_jiangnan_691 | 0 1 1 0 1 0 1 3 1 1 0
+BLD 民居·厢房_jiangnan_81 | 0 1 0 0 1 0 0 2 1 1 0
+BLD 茅屋_north_folk_46 | 0 0 0 0 1 0 0 2 1 1 0
+BLD 茅屋_north_folk_47 | 0 0 0 0 1 0 0 2 1 1 0
+BLD 茅屋_north_folk_48 | 0 0 0 0 1 0 0 2 1 1 0
+BLD 茅屋_north_folk_701 | 0 0 0 0 1 0 0 2 1 1 0
+BLD 门屋_大门_ming_71 | 0 0 0 0 0 0 0 0 0 0 0
+WINDOWS total 109 groups 37 [('Window_Back_Extra_0', 5), ('Window_Back_Extra_1', 5), ('Window_Back_Old_L1', 5), ('Window_Back_Old_L2', 5), ('Window_Back_Old_L3', 5), ('Window_Back_Top', 5), ('Window_Front_Extra_0', 5), ('Window_Front_Extra_1', 5), ('Window_Front_Old_L1', 5), ('Window_Front_Old_L2', 5), ('Window_Front_Old_L3', 5), ('Window_Front_Top', 5), ('Window_HallL_Back_0', 2), ('Window_HallL_Back_1', 2), ('Window_HallL_Back_2', 2), ('Window_HallL_Front_0', 2), ('Window_HallL_Front_1', 2), ('Window_HallL_Front_2', 2), ('Window_HallR_Back_0', 2), ('Window_HallR_Back_1', 2), ('Window_HallR_Back_2', 2), ('Window_HallR_Front_0', 2), ('Window_HallR_Front_1', 2), ('Window_HallR_Front_2', 2), ('Window_SideL_Extra_0', 2), ('Window_SideL_Extra_1', 2), ('Window_SideL_Old_L1', 2), ('Window_SideL_Old_L2', 2), ('Window_SideL_Old_L3', 2), ('Window_SideL_Top', 2), ('Window_SideR_Extra_0', 2), ('Window_SideR_Extra_1', 2), ('Window_SideR_Old_L1', 2), ('Window_SideR_Old_L2', 2), ('Window_SideR_Old_L3', 2), ('Window_SideR_Top', 2), ('XX_Interior_WindowGauze', 1)]
+GATE_KW Knocker 2 ['HallDoorSkirts_Knockers', 'Entry_DoorKnockers']
+GATE_KW Stud 11 ['Entry_DoorStuds', 'XX_StudyBase', 'XXv2_StudyInterior', 'XXv2_StudyBlinds', 'QS_StudyBase', 'QS_Path_Study', 'XX_Interior_StudyDesk', 'YH_Interior_WineTeaStudy', 'Pv42_SlimBase_QS_StudyBase', 'Pv42_SlimBase_XX_StudyBase', 'QS_Path_Study_Bed_v94']
+GATE_KW MenZan 1 ['Entry_MenZan']
+GATE_KW GateHardware 0 []
+GATE_KW Hitching 1 ['Entry_HitchingPosts']
+GATE_KW 上马 0 []
+GATE_KW 拴马 0 []
+GATE_KW BaoGuShi 1 ['BaoGuShi_StairFoot']
+GATE_KW Door 5 ['HallDoorSkirts_Knockers', 'Entry_DoorStuds', 'SV_DoorSteps', 'JYv27_BrickWeaveDoor', 'Entry_DoorKnockers']
+PATHS_COUNT 107
+PATH_TAGS {'-': 5, 'centerline_local_tangent_running_bond': 51, 'centerline_inset_ground_follow_bed': 51}
+PATH ('Path_Huazhong', 16, 12, 0.8, (-34.8, -17.6, 1.2), (-34.0, -16.8, 1.3), 'centerline_local_tangent_running_bond', 'Meta_NodesV27')
+PATH ('Path_PlazaEastLink', 16, 12, 1.1, (9.6, -14.1, 0.3), (10.7, -13.2, 0.4), 'centerline_local_tangent_running_bond', 'Meta_RoadV35')
+PATH ('QS_Path_Axis', 24, 18, 1.4, (55.8, -8.6, 2.9), (56.9, -7.2, 3.0), 'centerline_local_tangent_running_bond', 'Meta_Qiushuang')
+PATH ('JY_Path_Axis', 24, 18, 1.0, (41.8, -7.7, 2.9), (42.3, -6.7, 3.0), 'centerline_local_tangent_running_bond', 'Meta_NodesV27')
+PATH ('NX_Path_North', 32, 24, 1.4, (-20.2, 34.7, 5.3), (-19.9, 36.1, 5.6), 'centerline_local_tangent_running_bond', 'Meta_NuanXiangWu')
+PATH ('Path_XiaoxiangCourt', 48, 36, 1.5, (-51.8, 13.2, 3.0), (-51.1, 14.7, 3.1), 'centerline_local_tangent_running_bond', 'Spatial_Routes')
+PATH ('AJ_Path_In', 56, 42, 2.2, (-42.5, -22.8, 0.7), (-40.4, -21.7, 0.9), 'centerline_local_tangent_running_bond', 'Meta_AoJingXiGuan')
+PATH ('WestCorner_Path', 72, 54, 2.2, (-69.4, -44.3, 0.4), (-68.3, -42.1, 0.6), 'centerline_local_tangent_running_bond', 'Meta_Routes')
+PATH ('TB_Path_Axis', 80, 60, 1.6, (-6.8, 38.6, 5.8), (-5.2, 40.1, 6.0), 'centerline_local_tangent_running_bond', 'Meta_TuBiShanZhuang')
+PATH ('NX_Path_Axis', 80, 60, 1.6, (-20.2, 26.1, 3.5), (-18.7, 27.7, 3.8), 'centerline_local_tangent_running_bond', 'Meta_NuanXiangWu')
+PATH ('Path_DicuiLink', 80, 60, 1.9, (18.1, -16.7, 0.2), (20.1, -14.9, 0.4), 'centerline_local_tangent_running_bond', 'Meta_NodesV27')
+PATH ('Path_CuiyanLink', 104, 78, 1.8, (-12.8, -15.9, 0.2), (-11.5, -14.1, 0.4), 'centerline_local_tangent_running_bond', 'Meta_NodesV27')
+PATH ('Pv44_Path_NXN_Farm', 72, 78, 3.1, (-22.3, 36.5, 5.6), (-19.8, 39.6, 6.1), '-', 'Meta_PathGapV44')
+PATH ('LC_Path_Axis', 128, 96, 2.3, (9.8, 38.6, 5.9), (11.7, 40.9, 6.1), 'centerline_local_tangent_running_bond', 'Meta_LongCuiAn')
+PATH ('Hill_Path_NuanxiangLink', 128, 96, 2.4, (-12.3, 31.3, 4.7), (-9.9, 33.4, 5.0), 'centerline_local_tangent_running_bond', 'Meta_NodesV27')
+PATH ('Path_SteppingStones_West', 162, 99, 10.2, (-42.0, -34.5, -0.1), (-40.2, -24.4, 0.5), '-', 'Spatial_Routes')
+PATH ('LX_Path_In', 144, 108, 2.1, (-51.0, -38.6, 0.1), (-49.3, -36.4, 0.2), 'centerline_local_tangent_running_bond', 'Meta_LuXueGuang')
+PATH ('Pv44_Path_NXAxis_North', 120, 130, 6.0, (-20.5, 28.3, 3.9), (-18.9, 34.2, 5.2), '-', 'Meta_PathGapV44')
+PATH ('QS_Path_Study', 184, 138, 3.1, (58.8, -8.6, 2.8), (62.0, -6.2, 2.9), 'centerline_local_tangent_running_bond', 'Meta_Qiushuang')
+PATH ('Path_HengwuCourtyardMain', 192, 144, 2.4, (43.2, 33.6, 6.5), (45.5, 36.0, 6.9), 'centerline_local_tangent_running_bond', 'Spatial_Routes')
+PATH ('Path_YihongEastLink', 224, 168, 3.1, (67.3, 21.7, 4.3), (70.4, 24.0, 4.6), 'centerline_local_tangent_running_bond', 'Spatial_Routes')
+PATH ('Path_YihongCourtMain', 224, 168, 3.2, (47.6, 7.5, 2.8), (50.2, 10.6, 2.9), 'centerline_local_tangent_running_bond', 'Spatial_Routes')
+PATH ('Hill_Path_NW', 248, 186, 3.8, (-23.2, 36.2, 5.6), (-19.6, 40.0, 6.1), 'centerline_local_tangent_running_bond', 'Meta_Routes')
+PATH ('Path_XingyeLink', 264, 198, 3.4, (-24.0, -18.9, 0.1), (-21.6, -15.5, 0.6), 'centerline_local_tangent_running_bond', 'Meta_NodesV27')
+PATH ('LC_Path_Chan', 280, 210, 4.2, (12.3, 39.7, 6.1), (16.5, 42.2, 6.2), 'centerline_local_tangent_running_bond', 'Meta_LongCuiAn')
+PATH ('Path_DaoxiangCourtMain', 288, 216, 3.6, (-48.9, 40.2, 7.5), (-46.4, 43.8, 7.6), 'centerline_local_tangent_running_bond', 'Spatial_Routes')
+PATH ('AJ_Path_Gate', 336, 252, 4.5, (-47.4, -22.4, 0.8), (-42.9, -18.3, 1.5), 'centerline_local_tangent_running_bond', 'Meta_AoJingXiGuan')
+PATH ('CZv2_CavePath', 336, 364, 8.0, (-58.1, -12.9, 2.1), (-50.1, -6.8, 2.8), '-', 'FullGarden')
+PATH ('Path_WestMain', 488, 366, 20.6, (-50.3, 9.8, 1.4), (-29.8, 14.0, 3.2), 'centerline_local_tangent_running_bond', 'Spatial_Routes')
+PATH ('SouthEntry_Path', 552, 414, 7.5, (-61.6, -46.6, 0.1), (-58.2, -39.0, 0.4), 'centerline_local_tangent_running_bond', 'Meta_Routes')
+PATH ('FL_Path_Main', 704, 528, 10.7, (-23.9, 40.9, 6.1), (-22.1, 51.6, 6.3), 'centerline_local_tangent_running_bond', 'Meta_DaoxiangFields')
+PATH ('Path_DaoxiangCourtW', 712, 534, 11.5, (-60.5, 40.9, 7.5), (-49.0, 44.3, 7.7), 'centerline_local_tangent_running_bond', 'Spatial_Routes')
+PATH ('Path_YihongCourtW', 720, 540, 11.1, (36.9, 5.2, 2.8), (48.0, 7.7, 3.1), 'centerline_local_tangent_running_bond', 'Spatial_Routes')
+PATH ('Path_DaoxiangCourtE', 744, 558, 11.6, (-46.8, 42.7, 7.2), (-35.2, 45.3, 7.5), 'centerline_local_tangent_running_bond', 'Spatial_Routes')
+PATH ('Hill_Path_Spine', 768, 576, 11.4, (-19.2, 33.3, 5.1), (-7.8, 38.5, 5.9), 'centerline_local_tangent_running_bond', 'Meta_Routes')
+PATH ('SV_Path_Link', 800, 600, 12.7, (11.0, 34.8, 5.4), (23.7, 37.3, 5.8), 'centerline_local_tangent_running_bond', 'Meta_ServiceAlleyV27')
+PATH ('Path_YihongCourtE', 824, 618, 12.8, (50.2, 6.2, 2.7), (63.0, 10.7, 2.9), 'centerline_local_tangent_running_bond', 'Spatial_Routes')
+PATH ('EastBank_Path_S', 840, 630, 12.1, (47.5, -35.8, 0.1), (50.7, -23.6, 0.8), 'centerline_local_tangent_running_bond', 'Meta_Routes')
+PATH ('Hill_Path_East', 888, 666, 13.3, (-3.8, 33.3, 5.1), (9.5, 39.1, 6.0), 'centerline_local_tangent_running_bond', 'Meta_Routes')
+PATH ('Path_HengwuCourtyardEast', 904, 678, 13.2, (45.5, 33.1, 6.5), (58.6, 38.0, 7.3), 'centerline_local_tangent_running_bond', 'Spatial_Routes')
+PATH ('SV_Path_Lane', 904, 678, 14.7, (25.2, 35.5, 5.6), (27.8, 50.3, 6.1), 'centerline_local_tangent_running_bond', 'Meta_ServiceAlleyV27')
+PATH ('EastBank_Path_N', 1056, 792, 12.7, (48.4, -22.6, 0.9), (57.4, -9.9, 2.9), 'centerline_local_tangent_running_bond', 'Meta_Routes')
+PATH ('JY_Path_EastLink', 1096, 822, 13.1, (41.5, -11.4, 2.8), (49.0, 1.7, 3.1), 'centerline_local_tangent_running_bond', 'Meta_NodesV27')
+PATH ('Path_OuxiangAccess', 1384, 1038, 17.8, (28.7, -26.2, 0.1), (37.3, -8.4, 1.6), 'centerline_local_tangent_running_bond', 'Spatial_Routes')
+PATH ('WestBank_Path_LX_AJ', 1584, 1188, 21.2, (-60.0, -36.1, 0.4), (-47.8, -15.0, 2.0), 'centerline_local_tangent_running_bond', 'Meta_Routes')
+PATH ('OX_ArchSteppingBridge', 1152, 1248, 6.2, (35.3, -32.1, -0.3), (38.6, -25.9, 1.7), '-', 'Spatial_Bridges')
+PATH ('EastRing_Path_S', 1800, 1350, 28.3, (66.5, -42.1, 0.5), (70.9, -13.8, 2.4), 'centerline_local_tangent_running_bond', 'Meta_Routes')
+PATH ('Path_LakeWest', 2016, 1512, 25.5, (-39.8, -22.6, 0.5), (-14.4, -11.8, 1.2), 'centerline_local_tangent_running_bond', 'Spatial_Routes')
+PATH ('Path_EntryNorth', 2144, 1608, 24.3, (-59.8, -11.2, 2.7), (-47.0, 13.0, 3.2), 'centerline_local_tangent_running_bond', 'Spatial_Routes')
+PATH ('EastBank_Path_YHLink', 2608, 1956, 19.5, (49.1, -13.0, 2.5), (68.6, 6.2, 3.0), 'centerline_local_tangent_running_bond', 'Meta_Routes')
+PATH ('Path_EntrySouth', 2784, 2088, 28.1, (-60.2, -25.4, 0.2), (-32.1, -12.9, 2.5), 'centerline_local_tangent_running_bond', 'Spatial_Routes')
+PATH ('Path_YihongMain', 3624, 2718, 36.1, (13.3, -15.1, 0.3), (49.4, 5.5, 3.0), 'centerline_local_tangent_running_bond', 'Spatial_Routes')
+PATH ('Path_HengwuBeidao', 4128, 3096, 43.0, (1.4, 14.0, 1.5), (44.4, 32.4, 6.2), 'centerline_local_tangent_running_bond', 'Spatial_Routes')
+PATH ('Path_XiaoxiangDaoxiang', 4280, 3210, 31.0, (-52.3, 7.6, 1.9), (-30.5, 38.7, 7.5), 'centerline_local_tangent_running_bond', 'Spatial_Routes')
+PATH ('Path_EastLoop', 4400, 3300, 36.4, (49.0, 1.3, -0.4), (73.4, 37.7, 7.3), 'centerline_local_tangent_running_bond', 'Spatial_Routes')
+PATH ('WestRing_Path', 5568, 4176, 72.4, (-70.3, -46.7, 0.2), (-61.6, 25.7, 4.9), 'centerline_local_tangent_running_bond', 'Meta_Routes')
+ZERO_AREA_OBJECTS 63
+ZA ('Boundary_WaterGate', 5590, 88, 266.69)
+ZA ('ZL_ZhuiJinLouInterior', 13054, 40, 173.276)
+ZA ('TB_MainMoonInterior', 13770, 40, 62.847)
+ZA ('HW_Interior_PlainBed', 1619, 24, 73.961)
+ZA ('ZL_ZhuiJinIn_Bookshelf', 1322, 23, 31.776)
+ZA ('JY_MainIn_Bookshelf', 1322, 23, 31.776)
+ZA ('OXv2_Interior_Bookshelf', 1322, 22, 31.776)
+ZA ('HWv2_Interior_Bookshelf', 1322, 22, 31.776)
+ZA ('ArchRight_Interior_Bookshelf', 1322, 20, 31.776)
+ZA ('ArchLeft_Interior_Bookshelf', 1322, 19, 31.776)
+ZA ('DC_Lotus_5', 162, 18, 0.096)
+ZA ('XY_Lotus_2', 162, 18, 0.096)
+ZA ('XY_Lotus_5', 162, 18, 0.096)
+ZA ('XY_Lotus_9', 162, 18, 0.096)
+ZA ('Tower_F3_Bookshelf', 1322, 17, 31.776)
+ZA ('Tower_F1_Bookshelf', 1322, 16, 31.776)
+ZA ('YH_Interior_DeskChair', 668, 16, 14.493)
+ZA ('HW_Interior_TeaScreen', 1299, 16, 22.317)
+ZA ('Tower_F2_Bookshelf', 1322, 13, 31.776)
+ZA ('OXv2_Interior_Couch', 1771, 12, 30.446)
+ZA ('JY_MainIn_Couch', 1771, 12, 30.446)
+ZA ('OX_CrabBanquet', 18344, 12, 28.005)
+ZA ('HWv2_Interior_Couch', 1771, 10, 30.446)
+ZA ('ArchLeft_Interior_Couch', 1771, 9, 30.446)
+ZA ('ArchRight_Interior_Couch', 1771, 9, 30.446)
+ZA ('YHv2_Interior_DressingClothesTea', 836, 8, 14.213)
+ZA ('AJ_CourtyardBasin', 208, 8, 20.33)
+ZA ('XX_Interior_FlowerTools', 6833, 8, 3.667)
+ZA ('NX_MainAtelierInterior', 3643, 8, 32.23)
+ZA ('Tower_F2_Couch', 1771, 7, 30.446)
+ZA ('Tower_F3_Couch', 1771, 7, 30.446)
+ZA ('ZL_ZhuiJinIn_Couch', 1771, 7, 30.446)
+ZA ('楼阁_jiangnan_3_RidgeOrnaments', 34811, 6, 34.172)
+ZA ('XX_Interior_Bookshelf', 11952, 4, 109.258)
+ZA ('DXv2_ThreshingYard', 11534, 3, 16.122)
+ZA ('DXv2_Haystack_0', 806, 2, 14.88)
+ZA ('QFv2_WaterLily_1', 9850, 2, 5.768)
+ZA ('QFv2_WaterLily_2', 9850, 2, 5.768)
+ZA ('QFv2_WaterLily_3', 9850, 2, 5.768)
+ZA ('QFv2_WaterLily_4', 9850, 2, 5.768)
+ZA ('QFv2_WaterLily_5', 9850, 2, 5.768)
+ZA ('YHv2_PebbleMedallion', 5784, 2, 3.449)
+ZA ('Tower_F1_Couch', 1771, 2, 30.446)
+ZA ('民居·厢房_jiangnan_81_Roof', 8808, 2, 87.897)
+ZA ('ZL_WaterLily_1', 9850, 2, 5.768)
+ZA ('ZL_WaterLily_2', 9850, 2, 5.768)
+ZA ('ZL_WaterLily_3', 9850, 2, 5.768)
+ZA ('ZL_WaterLily_4', 9850, 2, 5.768)
+ZA ('ZL_WaterLily_5', 9850, 2, 5.768)
+ZA ('ZL_WaterLily_6', 9850, 2, 5.768)
+ZA ('ZL_WaterLily_7', 9850, 2, 5.768)
+ZA ('ZL_WaterLily_8', 9850, 2, 5.768)
+ZA ('ZL_WaterLily_9', 9850, 2, 5.768)
+ZA ('ZL_WaterLily_10', 9850, 2, 5.768)
+ZA ('ZL_WaterLily_11', 9850, 2, 5.768)
+ZA ('ZL_WaterLily_12', 9850, 2, 5.768)
+ZA ('ZL_WaterLily_13', 9850, 2, 5.768)
+ZA ('ZL_WaterLily_14', 9850, 2, 5.768)
+ZA ('ZL_WaterLily_15', 9850, 2, 5.768)
+ZA ('ZL_WaterLily_16', 9850, 2, 5.768)
+ZA ('ZL_WaterLily_17', 9850, 2, 5.768)
+ZA ('JYv27_PebbleMedallion', 5784, 2, 3.567)
+ZA ('HWv2_PebbleMedallion', 5784, 1, 3.39)
+QS_LOCAL around x 52..62 y -12..-6
+QSLOC QS_Wall_S0_Lattice_v88 v 288 bb (51.97, -9.9, 3.88) (53.28, -9.25, 5.12) col ['Scene Collection']
+QSLOC QS_Wall_S1_Lattice_v88 v 288 bb (60.9, -10.51, 3.77) (62.07, -9.87, 5.03) col ['Scene Collection']
+QSLOC Terrain_Main v 14280 bb (-72.0, -50.0, -1.05) (72.0, 54.0, 7.63) col ['Terrain']
+QSLOC Water_Lake v 20656 bb (-62.0, -46.5, -0.09) (62.0, -4.5, 0.1) col ['Water']
+QSLOC QS_MainBase v 48 bb (50.85, -8.12, 0.91) (60.34, 2.49, 3.06) col ['Meta_Qiushuang']
+QSLOC QS_StudyBase v 48 bb (59.1, -6.83, 0.92) (65.49, 0.86, 2.96) col ['Meta_Qiushuang']
+QSLOC QS_Wall_S0 v 276 bb (49.45, -10.09, 2.44) (55.81, -9.06, 5.82) col ['Meta_Qiushuang']
+QSLOC QS_Wall_S1 v 276 bb (58.3, -10.7, 2.33) (64.66, -9.68, 5.73) col ['Meta_Qiushuang']
+QSLOC QS_Gate_0_S v 3070 bb (55.07, -11.13, 2.38) (59.05, -8.55, 6.48) col ['Meta_Qiushuang']
+QSLOC QS_Path_Axis v 24 bb (55.8, -8.55, 2.9) (56.94, -7.19, 2.97) col ['Meta_Qiushuang']
+QSLOC QS_Path_Study v 184 bb (58.81, -8.63, 2.84) (61.95, -6.17, 2.95) col ['Meta_Qiushuang']
+QSLOC QS_Tree_0 v 326332 bb (48.64, -15.12, 2.6) (54.48, -9.85, 7.43) col ['Meta_Qiushuang']
+QSLOC QS_StoneLantern_0 v 812 bb (53.43, -9.15, 2.88) (54.64, -8.09, 5.52) col ['Meta_Qiushuang']
+QSLOC QS_StoneLantern_1 v 812 bb (59.21, -9.55, 2.8) (60.43, -8.5, 5.44) col ['Meta_Qiushuang']
+QSLOC QS_PeonyFence_W v 1458 bb (50.84, -8.93, 2.87) (53.94, -6.57, 3.89) col ['Meta_Qiushuang']
+QSLOC QS_Rock_0 v 50311 bb (51.21, -6.88, 2.9) (52.23, -5.48, 3.64) col ['Meta_Qiushuang']
+QSLOC QS_Rock_1 v 50311 bb (60.59, -8.27, 2.77) (62.11, -6.53, 3.56) col ['Meta_Qiushuang']
+QSLOC QS_BananaShrub_2 v 7031 bb (51.17, -7.29, 2.94) (52.37, -6.08, 3.34) col ['Meta_Qiushuang']
+QSLOC 厅堂_jiangnan_621_Platform v 670 bb (51.37, -7.43, 2.96) (59.73, 0.6, 3.82) col ['GB_QS_MainHall']
+QSLOC EastBank_Path_N v 1056 bb (48.38, -22.55, 0.95) (57.4, -9.86, 2.85) col ['Meta_Routes']
+QSLOC EastBank_Path_YHLink v 2608 bb (49.14, -12.98, 2.53) (68.62, 6.22, 2.98) col ['Meta_Routes']
+QSLOC V27_Tree_Maple_21 v 386755 bb (61.84, -18.35, 2.07) (68.36, -11.95, 6.27) col ['Meta_OutdoorV27']
+QSLOC QSv29_Pearl v 3307 bb (56.4, -9.2, 2.87) (57.92, -7.67, 2.99) col ['Meta_PavingV29']
+QSLOC Pv32_QS_ApronKerb v 2616 bb (53.82, -10.5, 2.69) (60.48, -6.78, 3.02) col ['Meta_PavingV32']
+QSLOC Pv36_Chishou_H621 v 3392 bb (51.6, -7.17, 3.35) (59.54, 0.4, 4.0) col ['Meta_ChishouV36']
+QSLOC Pv37_BaseTrim_QS_MainBase v 176 bb (50.54, -8.42, 1.14) (60.64, 2.79, 1.95) col ['Meta_BaseTrimV37']
+QSLOC Pv37_BaseTrim_H621 v 176 bb (51.85, -7.23, 3.16) (59.29, 0.15, 3.69) col ['Meta_BaseTrimV37']
+QSLOC Pv38_Lotus_QS_MainBase v 756 bb (50.69, -8.17, 1.49) (60.49, 2.54, 1.71) col ['Meta_BaseLotusV38']
+QSLOC Pv38_Lotus_H621 v 774 bb (52.0, -6.98, 3.35) (59.14, -0.1, 3.56) col ['Meta_BaseLotusV38']
+QSLOC Pv41_Beads_QS_MainBase v 1280 bb (50.7, -8.23, 1.34) (60.49, 2.6, 1.83) col ['Meta_BaseBeadV41']
+QSLOC Pv41_Beads_H621 v 1300 bb (52.01, -7.04, 3.28) (59.13, -0.04, 3.63) col ['Meta_BaseBeadV41']
+QSLOC Pv42_SlimBase_QS_StudyBase v 48 bb (59.13, -6.8, 1.04) (65.47, 0.83, 1.4) col ['Meta_SecondaryTrimV42']
+QSLOC EastBank_Path_YHLink_Bed_v94 v 23112 bb (49.29, -12.93, 2.2) (68.59, 6.07, 2.88) col ['园路_连续底床']
+QSLOC QS_Path_Axis_Bed_v94 v 136 bb (55.95, -8.4, 2.62) (56.85, -7.3, 2.89) col ['园路_连续底床']
+QSLOC QS_Path_Study_Bed_v94 v 1208 bb (58.96, -8.48, 2.58) (61.86, -6.28, 2.85) col ['园路_连续底床']
+QSLOC EastBank_Path_N_Bed_v94 v 8312 bb (48.53, -22.5, 0.64) (57.23, -10.0, 2.76) col ['园路_连续底床']
+QS_PEARL_COMPONENTS 99 verts 3307 polys 5784
+INTERIOR_COLL_OBJS 56 verts 133098
+FURNISH_OBJS 232 unique_mesh 222
+FURN ('Path_PlazaEastLink_Bed_v94', 40, 30, 0.8, 0.6, 0.36, 'Path_PlazaEastLink_Bed_v89f_v94')
+FURN ('Path_Huazhong_Bed_v94', 80, 60, 0.6, 0.5, 0.32, 'Path_Huazhong_Bed_v89f_v94')
+FURN ('QS_Path_Axis_Bed_v94', 136, 102, 0.9, 1.1, 0.28, 'QS_Path_Axis_Bed_v89f_v94')
+FURN ('Path_XiaoxiangCourt_Bed_v94', 160, 120, 0.5, 1.2, 0.31, 'Path_XiaoxiangCourt_Bed_v89f_v94')
+FURN ('NX_Path_North_Bed_v94', 176, 132, 0.2, 1.3, 0.45, 'NX_Path_North_Bed_v89f_v94')
+FURN ('JY_Path_Axis_Bed_v94', 176, 132, 0.4, 0.9, 0.26, 'JY_Path_Axis_Bed_v89f_v94')
+FURN ('CY_StoneTableSet', 184, 108, 1.96, 1.78, 0.67, 'CY_StoneTableSet.001')
+FURN ('ZL_StoneTableSet', 276, 160, 1.86, 1.86, 0.77, 'ZL_StoneTableSet')
+FURN ('WestCorner_Path_Bed_v94', 392, 294, 0.9, 2.0, 0.33, 'WestCorner_Path_Bed_v89f_v94')
+FURN ('AJ_Path_In_Bed_v94', 456, 342, 1.9, 1.0, 0.39, 'AJ_Path_In_Bed_v89f_v94')
+FURN ('NX_Path_Axis_Bed_v94', 464, 348, 1.3, 1.4, 0.54, 'NX_Path_Axis_Bed_v89f_v94')
+FURN ('Path_DicuiLink_Bed_v94', 472, 354, 1.6, 1.5, 0.43, 'Path_DicuiLink_Bed_v89f_v94')
+FURN ('YH_Interior_TableStools', 512, 284, 1.95, 1.96, 0.91, 'YH_Interior_TableStools')
+FURN ('Path_CuiyanLink_Bed_v94', 576, 432, 1.2, 1.6, 0.5, 'Path_CuiyanLink_Bed_v89f_v94')
+FURN ('YH_Interior_CurioShelf', 644, 626, 3.4, 0.42, 2.62, 'YH_Interior_CurioShelf')
+FURN ('YH_Interior_DeskChair', 688, 668, 1.95, 1.68, 1.55, 'YH_Interior_DeskChair')
+FURN ('LC_Path_Axis_Bed_v94', 888, 666, 1.7, 2.1, 0.42, 'LC_Path_Axis_Bed_v89f_v94')
+FURN ('LC_ChanDesk', 894, 899, 1.19, 1.45, 1.24, 'LC_ChanDesk.001')
+FURN ('TB_Path_Axis_Bed_v94', 904, 678, 1.5, 1.3, 0.35, 'TB_Path_Axis_Bed_v89f_v94')
+FURN ('Hill_Path_NuanxiangLink_Bed_v94', 904, 678, 2.3, 1.8, 0.61, 'Hill_Path_NuanxiangLink_Bed_v89f_v94')
+FURN ('LX_Path_In_Bed_v94', 1104, 828, 1.5, 2.0, 0.32, 'LX_Path_In_Bed_v89f_v94')
+FURN ('YH_Interior_Bed', 1177, 1180, 3.3, 2.55, 2.47, 'YH_Interior_Bed')
+FURN ('QS_Path_Study_Bed_v94', 1208, 906, 2.9, 2.2, 0.27, 'QS_Path_Study_Bed_v89f_v94')
+FURN ('HW_Interior_TeaScreen', 1308, 1299, 8.06, 7.13, 2.63, 'HW_Interior_TeaScreen.001')
+FURN ('ZL_DeckStoneTable', 1370, 1614, 2.41, 2.41, 1.11, 'ZL_DeckStoneTable')
+FURN ('Path_HengwuCourtyardMain_Bed_v94', 1424, 1068, 2.2, 2.3, 0.66, 'Path_HengwuCourtyardMain_Bed_v89f_v94')
+FURN ('LC_ChanBed', 1438, 2291, 3.11, 2.3, 1.03, 'LC_ChanBed.001')
+FURN ('XX_Interior_StudyDesk', 1480, 1664, 2.15, 1.61, 1.54, 'XX_Interior_StudyDesk.001')
+FURN ('HW_Interior_Desk', 1522, 1255, 1.32, 1.97, 1.25, 'HW_Interior_Desk.001')
+FURN ('YH_Interior_Screen', 1590, 1286, 1.91, 0.87, 2.2, 'YH_Interior_Screen')
+FURN ('Path_YihongCourtMain_Bed_v94', 1720, 1290, 2.4, 3.0, 0.31, 'Path_YihongCourtMain_Bed_v89f_v94')
+FURN ('Hill_Path_NW_Bed_v94', 1768, 1326, 3.2, 3.5, 0.68, 'Hill_Path_NW_Bed_v89f_v94')
+FURN ('V33_Tower_F1_TableSkirt', 1846, 3082, 1.5, 0.12, 0.65, 'V33_Tower_F1_TableSkirt.001')
+FURN ('V33_Tower_F2_TableSkirt', 1846, 3082, 1.5, 0.12, 0.65, 'V33_Tower_F2_TableSkirt.001')
+FURN ('V33_Tower_F3_TableSkirt', 1846, 3082, 1.49, 0.12, 0.65, 'V33_Tower_F3_TableSkirt.001')
+FURN ('Path_YihongEastLink_Bed_v94', 1848, 1386, 2.9, 2.1, 0.71, 'Path_YihongEastLink_Bed_v89f_v94')
+FURN ('HWv2_Interior_Screen', 1924, 1580, 3.0, 0.47, 2.16, 'HWv2_Interior_Screen_v63')
+FURN ('OXv2_Interior_Screen', 1924, 1580, 3.0, 0.47, 2.15, 'OXv2_Interior_Screen_v63')
+FURN ('ArchLeft_Interior_Screen', 1924, 1580, 3.0, 0.47, 2.15, 'ArchLeft_Interior_Screen_v63')
+FURN ('ArchRight_Interior_Screen', 1924, 1580, 3.0, 0.47, 2.16, 'ArchRight_Interior_Screen_v63')
+FURN ('Tower_F1_Screen', 1924, 1580, 3.0, 0.47, 2.16, 'Tower_F1_Screen_v63')
+FURN ('Tower_F2_Screen', 1924, 1580, 3.0, 0.47, 2.16, 'Tower_F2_Screen_v63')
+FURN ('Tower_F3_Screen', 1924, 1580, 3.0, 0.47, 2.16, 'Tower_F3_Screen_v63')
+FURN ('ZL_ZhuiJinIn_Screen', 1924, 1580, 3.0, 0.47, 2.15, 'ZL_ZhuiJinIn_Screen_v63')
+FURN ('JY_MainIn_Screen', 1924, 1580, 3.0, 0.47, 2.15, 'JY_MainIn_Screen.001_v63')
+FURN ('Path_XingyeLink_Bed_v94', 1936, 1452, 2.2, 3.2, 0.68, 'Path_XingyeLink_Bed_v89f_v94')
+FURN ('LC_Path_Chan_Bed_v94', 1976, 1482, 4.0, 2.3, 0.35, 'LC_Path_Chan_Bed_v89f_v94')
+FURN ('OXv2_Interior_Bookshelf', 1996, 1322, 1.33, 0.43, 2.59, 'OXv2_Interior_Bookshelf_v59')
+FURN ('ArchLeft_Interior_Bookshelf', 1996, 1322, 1.33, 0.43, 2.59, 'ArchLeft_Interior_Bookshelf_v59')
+FURN ('ArchRight_Interior_Bookshelf', 1996, 1322, 1.33, 0.43, 2.59, 'ArchRight_Interior_Bookshelf_v59')
+TREES total 79 unique_mesh 14 WILLOWS total 22 unique_mesh 4
+ROCKS total 283 unique_mesh 36 top [('WM75_Taihu_C_Cantilever', 38), ('WM75_Taihu_A_Slim', 30), ('WM75_Taihu_D_Crinkled', 26), ('WM75_Taihu_B_TwinHoles', 24), ('WM77_Boulder_B_Tall', 19), ('WM77_Boulder_A_Flat', 18), ('WM77_Boulder_E_Knot', 17), ('WM77_Boulder_D_Wide', 16), ('WM77_Boulder_C_Lean', 14), ('WM77_Moss01_C', 11), ('WM77_Moss01_A', 10), ('MASTER_grass_medium_01', 8), ('WM77_Moss02_C', 6), ('WM77_Moss02_A', 6), ('WM77_Moss02_B', 6)]
+BAMBOO [('CZv2_BambooBehind', 42543, 26537, 'WM81_Bamboo_02'), ('XXv2_Bamboo_NE', 37414, 23770, 'WM81_Bamboo_13'), ('OXv2_BambooBridge_E', 8790, 8963, 'OXv2_BambooBridge_E'), ('OXv2_BambooBlinds', 40878, 69279, 'OXv2_BambooBlinds'), ('XX_Bamboo_W', 50332, 32316, 'WM81_Bamboo_12'), ('XX_Bamboo_E', 36228, 22932, 'WM81_Bamboo_10'), ('XX_Bamboo_N', 52383, 33462, 'WM81_Bamboo_11'), ('DX_Bamboo', 62790, 40229, 'WM81_Bamboo_03'), ('CZ_BambooBehind', 54921, 34456, 'WM81_Bamboo_01'), ('QS_Bamboo_N', 45979, 29493, 'WM81_Bamboo_08'), ('QS_Bamboo_W', 55029, 35246, 'WM81_Bamboo_09'), ('LC_Bamboo_E', 38345, 24630, 'WM81_Bamboo_04'), ('LC_Bamboo_N', 37539, 23541, 'WM81_Bamboo_05'), ('NX_Bamboo_E', 38240, 24782, 'WM81_Bamboo_07'), ('AJ_Bamboo_W', 40152, 25505, 'WM81_Bamboo_00'), ('LX_Bamboo_S', 57870, 36943, 'WM81_Bamboo_06')]
+LOTUS 100 verts 742652 names [('Balustrade_LotusFinials', 9960), ('QFv2_WaterLily_1', 6218), ('QFv2_WaterLily_2', 6218), ('QFv2_WaterLily_3', 6218), ('QFv2_WaterLily_4', 6218)] rest 95
+LOTUS_HEIGHT_RANGE -1.3 8.21
+WATER_LAKE_BBOX (-62.0, -46.5, -0.1) (62.0, -4.5, 0.1)
+PATH_GROUP Path_WestMain ['Path_WestMain', 'Path_WestMain_Bed_v94']
+PATH_GROUP Path_EntryNorth ['Path_EntryNorth', 'Path_EntryNorth_Bed_v94']
+PATH_GROUP Path_EntrySouth ['Path_EntrySouth', 'Path_EntrySouth_Bed_v94']
+PATH_GROUP Path_LakeWest ['Path_LakeWest', 'Path_LakeWest_Bed_v94']
+PATH_GROUP Path_EastLoop ['Path_EastLoop', 'Path_EastLoop_Bed_v94']
+PATH_GROUP QS_Path_Axis ['QS_Path_Axis', 'QS_Path_Axis_Bed_v94']
+PATH_GROUP QS_Path_Study ['QS_Path_Study', 'QS_Path_Study_Bed_v94']
+DUP_COLLECTIONS ['GB_Service_h.001']
+CAMERAS [('Cam_Hero', (0.6, -37.5, 1.5))]
+COLL_TOP [('Terrace', 1032), ('FullGarden', 332), ('Rockery', 135), ('Details', 133), ('Stairs_Balustrade', 121), ('Meta_NodesV27', 120), ('ShorePlants', 80), ('Meta_Ziling', 52), ('Meta_OutdoorV27', 51), ('园路_连续底床', 51), ('Meta_AoJingXiGuan', 48), ('Meta_UniFurnV33', 43), ('Meta_AquaticV34', 43), ('Spatial_Willows', 42), ('水生植物', 31), ('Trees', 30), ('Spatial_Routes', 30), ('Meta_SiteLifeV27', 26), ('Scene Collection', 25), ('Meta_Qiushuang', 23), ('Meta_LongCuiAn', 23), ('Meta_NuanXiangWu', 23), ('Meta_ColumnPlinthV39', 23), ('Meta_SecondaryTrimV42', 23), ('Meta_PlantV28', 22), ('Meta_LuXueGuang', 20), ('Meta_BaseTrimV37', 20), ('Meta_BaseLotusV38', 20), ('Meta_BaseBeadV41', 20), ('Arch_Tower', 18)]

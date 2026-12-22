@@ -1,0 +1,60 @@
+Brackets 16 ['楼阁_jiangnan_3_Brackets', '厅堂_jiangnan_4_Brackets', '厅堂_jiangnan_6_Brackets', '厅堂_jiangnan_41_Brackets', '厅堂_jiangnan_42_Brackets', '亭·四角_jiangnan_43_Brackets', '亭·四角_jiangnan_44_Brackets', '厅堂_jiangnan_45_Brackets', '亭·四角_jiangnan_49_Brackets', '水榭_jiangnan_50_Brackets', '厅堂_jiangnan_621_Brackets', '厅堂_jiangnan_641_Brackets', '厅堂_jiangnan_651_Brackets', '厅堂_jiangnan_671_Brackets', '厅堂_jiangnan_681_Brackets', '亭·四角_jiangnan_631_Brackets']
+EaveDrips 22 ['Bld_Tower_EaveDrips', 'Bld_LeftHall_EaveDrips', 'Bld_RightHall_EaveDrips', '厅堂_jiangnan_41_EaveDrips', '厅堂_jiangnan_42_EaveDrips', '亭·四角_jiangnan_43_EaveDrips', '亭·四角_jiangnan_44_EaveDrips', '厅堂_jiangnan_45_EaveDrips', '亭·四角_jiangnan_49_EaveDrips', '水榭_jiangnan_50_EaveDrips', '门屋/大门_ming_71_EaveDrips', '民居·厢房_jiangnan_81_EaveDrips', '厅堂_jiangnan_621_EaveDrips', '民居·厢房_jiangnan_622_EaveDrips', '厅堂_jiangnan_641_EaveDrips', '厅堂_jiangnan_651_EaveDrips', '民居·厢房_jiangnan_652_EaveDrips', '厅堂_jiangnan_671_EaveDrips', '民居·厢房_jiangnan_661_EaveDrips', '民居·厢房_jiangnan_691_EaveDrips', '厅堂_jiangnan_681_EaveDrips', '亭·四角_jiangnan_631_EaveDrips']
+Queti 18 ['厅堂_jiangnan_41_Queti', '厅堂_jiangnan_42_Queti', '亭·四角_jiangnan_43_Queti', '亭·四角_jiangnan_44_Queti', '厅堂_jiangnan_45_Queti', '亭·四角_jiangnan_49_Queti', '水榭_jiangnan_50_Queti', '门屋/大门_ming_71_Queti', '厅堂_jiangnan_621_Queti', '民居·厢房_jiangnan_622_Queti', '厅堂_jiangnan_641_Queti', '厅堂_jiangnan_651_Queti', '民居·厢房_jiangnan_652_Queti', '厅堂_jiangnan_671_Queti', '民居·厢房_jiangnan_661_Queti', '民居·厢房_jiangnan_691_Queti', '厅堂_jiangnan_681_Queti', '亭·四角_jiangnan_631_Queti']
+Guahuo 14 ['楼阁_jiangnan_3_Guahuo', '厅堂_jiangnan_4_Guahuo', '厅堂_jiangnan_6_Guahuo', '厅堂_jiangnan_41_Guahuo', '厅堂_jiangnan_42_Guahuo', '亭·四角_jiangnan_43_Guahuo', '亭·四角_jiangnan_44_Guahuo', '厅堂_jiangnan_45_Guahuo', '亭·四角_jiangnan_49_Guahuo', '水榭_jiangnan_50_Guahuo', '厅堂_jiangnan_621_Guahuo', '厅堂_jiangnan_641_Guahuo', '厅堂_jiangnan_651_Guahuo', '厅堂_jiangnan_671_Guahuo']
+RidgeScrolls 3 ['Bld_Tower_RidgeScrolls', 'Bld_LeftHall_RidgeScrolls', 'Bld_RightHall_RidgeScrolls']
+Chiwen 16 ['厅堂_jiangnan_4_Roof_Chiwen_v88', '厅堂_jiangnan_6_Roof_Chiwen_v88', '厅堂_jiangnan_41_Roof_Chiwen_v88', '厅堂_jiangnan_42_Roof_Chiwen_v88', '厅堂_jiangnan_45_Roof_Chiwen_v88', '厅堂_jiangnan_621_Roof_Chiwen_v88', '民居·厢房_jiangnan_622_Roof_Chiwen_v88', '厅堂_jiangnan_641_Roof_Chiwen_v88', '厅堂_jiangnan_651_Roof_Chiwen_v88', '民居·厢房_jiangnan_652_Roof_Chiwen_v88', '厅堂_jiangnan_671_Roof_Chiwen_v88', '民居·厢房_jiangnan_661_Roof_Chiwen_v88', '民居·厢房_jiangnan_691_Roof_Chiwen_v88', '厅堂_jiangnan_681_RoofEast_Chiwen_v88', '民居·厢房_jiangnan_681_RoofEast_Chiwen_v88', '民居·厢房_jiangnan_682_RoofEast_Chiwen_v88']
+Openings 24 ['楼阁_jiangnan_3_Openings', '厅堂_jiangnan_4_Openings', '厅堂_jiangnan_6_Openings', '厅堂_jiangnan_41_Openings', '厅堂_jiangnan_42_Openings', '厅堂_jiangnan_45_Openings', '茅屋_north_folk_46_Openings', '茅屋_north_folk_47_Openings', '茅屋_north_folk_48_Openings', '水榭_jiangnan_50_Openings', '门屋/大门_ming_71_Openings', '民居·厢房_jiangnan_81_Openings', '厅堂_jiangnan_621_Openings', '民居·厢房_jiangnan_622_Openings', '厅堂_jiangnan_641_Openings', '厅堂_jiangnan_651_Openings', '民居·厢房_jiangnan_652_Openings', '厅堂_jiangnan_671_Openings', '民居·厢房_jiangnan_661_Openings', '民居·厢房_jiangnan_691_Openings', '茅屋_north_folk_701_Openings', '厅堂_jiangnan_681_Openings', '民居·厢房_jiangnan_681_Openings', '民居·厢房_jiangnan_682_Openings']
+RidgeOrnaments 1 ['楼阁_jiangnan_3_RidgeOrnaments']
+WINDOW_COLLS {'Details': 108, 'Meta_SiteLifeV27': 1}
+WGROUP Window_Front_Old_L1 n 5 centeravg (0.0, 0.5, 3.7)
+WGROUP Window_Front_Old_L2 n 5 centeravg (0.0, 0.5, 8.3)
+WGROUP Window_Front_Old_L3 n 5 centeravg (0.0, 0.5, 12.4)
+WGROUP Window_Front_Top n 5 centeravg (0.0, 0.6, 14.9)
+WGROUP Window_Front_Extra_0 n 5 centeravg (0.0, 0.6, 9.7)
+WGROUP Window_Front_Extra_1 n 5 centeravg (0.0, 0.6, 13.8)
+WGROUP Window_Back_Old_L1 n 5 centeravg (0.0, 9.5, 3.7)
+WGROUP Window_Back_Old_L2 n 5 centeravg (0.0, 9.5, 8.3)
+WGROUP Window_Back_Old_L3 n 5 centeravg (0.0, 9.5, 12.4)
+WGROUP Window_Back_Top n 5 centeravg (0.0, 9.4, 14.9)
+WGROUP Window_Back_Extra_0 n 5 centeravg (0.0, 9.4, 9.7)
+WGROUP Window_Back_Extra_1 n 5 centeravg (0.0, 9.4, 13.8)
+WGROUP Window_SideL_Old_L1 n 2 centeravg (-8.6, 5.0, 3.7)
+WGROUP Window_SideL_Old_L2 n 2 centeravg (-8.6, 5.0, 8.3)
+WGROUP Window_SideL_Old_L3 n 2 centeravg (-8.6, 5.0, 12.4)
+WGROUP Window_SideL_Top n 2 centeravg (-8.5, 5.0, 14.9)
+WGROUP Window_SideL_Extra_0 n 2 centeravg (-8.5, 5.0, 9.7)
+WGROUP Window_SideL_Extra_1 n 2 centeravg (-8.5, 5.0, 13.8)
+WGROUP Window_SideR_Old_L1 n 2 centeravg (8.6, 5.0, 3.7)
+WGROUP Window_SideR_Old_L2 n 2 centeravg (8.6, 5.0, 8.3)
+WGROUP Window_SideR_Old_L3 n 2 centeravg (8.6, 5.0, 12.4)
+WGROUP Window_SideR_Top n 2 centeravg (8.5, 5.0, 14.9)
+WGROUP Window_SideR_Extra_0 n 2 centeravg (8.5, 5.0, 9.7)
+WGROUP Window_SideR_Extra_1 n 2 centeravg (8.5, 5.0, 13.8)
+WGROUP Window_HallL_Front_0 n 2 centeravg (-23.9, 0.4, 3.4)
+WGROUP Window_HallL_Front_1 n 2 centeravg (-20.5, 0.4, 3.4)
+WGROUP Window_HallL_Front_2 n 2 centeravg (-17.1, 0.4, 3.4)
+WGROUP Window_HallL_Back_0 n 2 centeravg (-23.9, 10.0, 3.4)
+WGROUP Window_HallL_Back_1 n 2 centeravg (-20.5, 10.0, 3.4)
+WGROUP Window_HallL_Back_2 n 2 centeravg (-17.1, 10.0, 3.4)
+WGROUP Window_HallR_Front_0 n 2 centeravg (16.5, 0.1, 3.4)
+WGROUP Window_HallR_Front_1 n 2 centeravg (20.5, 0.1, 3.4)
+WGROUP Window_HallR_Front_2 n 2 centeravg (24.5, 0.1, 3.4)
+WGROUP Window_HallR_Back_0 n 2 centeravg (16.5, 10.3, 3.4)
+WGROUP Window_HallR_Back_1 n 2 centeravg (20.5, 10.3, 3.4)
+WGROUP Window_HallR_Back_2 n 2 centeravg (24.5, 10.3, 3.4)
+WGROUP XX_Interior_WindowGauze n 1 centeravg (-42.0, 27.4, 9.5)
+GATES ['HWv2_BrickWeave_EastGate', 'YHv2_BrickWeave_EastGate', 'Entry_GatePodium', 'Gate_Yihong_S', 'Gate_Yihong_S_Steps', 'Gate_Yihong_E', 'Gate_Yihong_E_Steps', 'Gate_Hengwu_S', 'Gate_Hengwu_S_Steps', 'Gate_Hengwu_E', 'Gate_Hengwu_E_Steps', 'Gate_Daoxiang_S', 'Gate_Daoxiang_S_Steps', 'QS_Gate_0_S', 'ZL_EastDeckGate', 'LC_Gate_0_S', 'TB_Gate_0_S', 'NX_Gate_0_S', 'NX_Gate_1_N', 'NX_Gate_2_E', 'AJ_Gate_0_E', 'AJ_Path_Gate', 'LX_Gate_0_N', 'FL_GateFrames', 'Boundary_WaterGate', 'Boundary_Gate_North', 'Boundary_Gate_East', 'Boundary_Gate_SouthWest', 'Boundary_Gate_West', 'Boundary_CornerGate_SE', 'Boundary_CornerGate_SW', 'JY_Gate_0_S', 'QinfangSluice_Gates', 'Entry_GateRoom_S', 'Gate_Yihong_S_Hardware', 'Gate_Yihong_E_Hardware', 'Gate_Hengwu_S_Hardware', 'Gate_Hengwu_E_Hardware', 'Gate_Daoxiang_S_Hardware', 'AJ_Path_Gate_Bed_v94']
+DOORITEMS ['HallDoorSkirts_Knockers', 'Entry_DoorStuds', '门屋/大门_ming_71_Platform', '门屋/大门_ming_71_Columns', '门屋/大门_ming_71_Beams', '门屋/大门_ming_71_Walls', '门屋/大门_ming_71_Openings', '门屋/大门_ming_71_Roof', '门屋/大门_ming_71_Roof_timber', '门屋/大门_ming_71_EaveDrips', '门屋/大门_ming_71_Queti', 'SV_DoorSteps', 'JYv27_BrickWeaveDoor', 'Entry_DoorKnockers', 'Pv39_ColumnBase_门屋_大门_ming_71', 'Pv42_SlimBase_门屋_大门_ming_71']
+BLD_PREFIX ['Bld_Tower_EaveDrips', 'Bld_Tower_RoofTileRolls', 'Bld_Tower_RoofTileCourses', 'Bld_Tower_RidgeScrolls', 'Bld_LeftHall_RidgeScrolls', 'Bld_LeftHall_EaveDrips', 'Bld_LeftHall_RoofTileRolls', 'Bld_LeftHall_RoofTileCourses', 'Bld_RightHall_RidgeScrolls', 'Bld_RightHall_EaveDrips', 'Bld_RightHall_RoofTileRolls', 'Bld_RightHall_RoofTileCourses', 'Tower_Stairs', 'Tower_ColumnsBeamsCeiling', 'Tower_Caisson_F1', 'Tower_Caisson_F2', 'Tower_Caisson_F3', 'Tower_LatticePartitions_F1', 'Tower_LatticePartitions_F2', 'Tower_LatticePartitions_F3', 'Tower_F1_Rug', 'Tower_F1_Lantern_0', 'Tower_F1_Lantern_1', 'Tower_F1_Lantern_2', 'Tower_F1_Lantern_3', 'Tower_F2_Rug', 'Tower_F2_Lantern_0', 'Tower_F2_Lantern_1', 'Tower_F2_Lantern_2', 'Tower_F2_Lantern_3', 'Tower_F3_Rug', 'Tower_F3_Lantern_0', 'Tower_F3_Lantern_1', 'Tower_F3_Lantern_2', 'Tower_F3_Lantern_3', 'Tower_ExtraFurnish_F1', 'Tower_ExtraFurnish_F2', 'Tower_ExtraFurnish_F3', 'Tower_F1_Couch', 'Tower_F2_Couch', 'Tower_F3_Couch', 'Tower_F1_Bookshelf', 'Tower_F2_Bookshelf', 'Tower_F3_Bookshelf', 'Tower_F1_TableChairs', 'Tower_F2_TableChairs', 'Tower_F3_TableChairs', 'Tower_F1_IncenseStand', 'Tower_F1_FloorVase', 'Tower_F2_IncenseStand', 'Tower_F2_FloorVase', 'Tower_F3_IncenseStand', 'Tower_F3_FloorVase', 'Tower_F1_Screen', 'Tower_F2_Screen', 'Tower_F3_Screen']
+LOTUS_CAT total 100 sample ['Balustrade_LotusFinials', 'QFv2_WaterLily_1', 'QFv2_WaterLily_2', 'QFv2_WaterLily_3', 'QFv2_WaterLily_4', 'QFv2_WaterLily_5', 'ZL_WaterLily_1', 'ZL_WaterLily_2', 'ZL_WaterLily_3', 'ZL_WaterLily_4', 'ZL_WaterLily_5', 'ZL_WaterLily_6', 'ZL_WaterLily_7', 'ZL_WaterLily_8', 'ZL_WaterLily_9', 'ZL_WaterLily_10', 'ZL_WaterLily_11', 'ZL_WaterLily_12', 'ZL_WaterLily_13', 'ZL_WaterLily_14', 'ZL_WaterLily_15', 'ZL_WaterLily_16', 'ZL_WaterLily_17', 'AJ_Lotus_0', 'AJ_Lotus_1', 'AJ_Lotus_2', 'AJ_Lotus_3', 'AJ_Lotus_4', 'AJ_Lotus_5', 'AJ_Lotus_6', 'AJ_Lotus_7', 'AJ_Lotus_8', 'AJ_Lotus_9', 'AJ_Lotus_10', 'AJ_Lotus_11', 'AJ_Lotus_12', 'AJ_Lotus_13', 'DC_Lotus_0', 'DC_Lotus_1', 'DC_Lotus_2', 'DC_Lotus_3', 'DC_Lotus_4', 'DC_Lotus_5', 'DC_Lotus_6', 'DC_Lotus_7', 'DC_Lotus_8', 'XY_Lotus_0', 'XY_Lotus_1', 'XY_Lotus_2', 'XY_Lotus_3', 'XY_Lotus_4', 'XY_Lotus_5', 'XY_Lotus_6', 'XY_Lotus_7', 'XY_Lotus_8', 'XY_Lotus_9', 'XY_Lotus_10', 'OX_LotusLampBases', 'Pv38_Lotus_AJ_MainBase', 'Pv38_Lotus_DX_MainBase', 'Pv38_Lotus_JY_MainBase', 'Pv38_Lotus_LC_MainBase', 'Pv38_Lotus_LX_MainBase', 'Pv38_Lotus_NX_MainBase', 'Pv38_Lotus_QS_MainBase', 'Pv38_Lotus_TB_MainBase', 'Pv38_Lotus_YH_MainBase', 'Pv38_Lotus_H41', 'Pv38_Lotus_H42', 'Pv38_Lotus_H45', 'Pv38_Lotus_H4', 'Pv38_Lotus_H621', 'Pv38_Lotus_H641', 'Pv38_Lotus_H651', 'Pv38_Lotus_H671', 'Pv38_Lotus_H6', 'Pv38_Lotus_T3', 'Pv38_Lotus_X50', 'V95_LotusPatch_00', 'V95_LotusPatch_01', 'V95_LotusPatch_02', 'V95_LotusPatch_03', 'V95_LotusPatch_04', 'V95_LotusPatch_05', 'V95_LotusPatch_06', 'V95_LotusPatch_07', 'V95_LotusPatch_08', 'V95_LotusPatch_09', 'V95_LotusPatch_10', 'V95_LotusPatch_11', 'V95_LotusPatch_12', 'V95_LotusPatch_13', 'V95_LotusPatch_14', 'V95_LotusPatch_15', 'V96_ZLLotusPatch_00', 'V96_ZLLotusPatch_01', 'V96_ZLLotusPatch_02', 'V96_ZLLotusPatch_03', 'V96_ZLLotusPatch_04', 'V96_ZLLotusPatch_05']
+LOTUS_GROUP V95_LotusPatch_ 16 verts 348261 polys 304369
+LOTUS_GROUP V96_ZLLotusPatch_ 6 verts 20723 polys 18536
+LOTUS_GROUP QFv2_WaterLily_ 5 verts 31090 polys 49250
+LOTUS_GROUP ZL_WaterLily_ 17 verts 105706 polys 167450
+LOTUS_GROUP AJ_Lotus_ 14 verts 91772 polys 108832
+LOTUS_GROUP XY_Lotus_ 11 verts 55822 polys 68390
+LOTUS_GROUP DC_Lotus_ 9 verts 55530 polys 68066
+PREFIX_TOP [('LoWall', 358), ('HiWall', 348), ('V', 136), ('Pv', 132), ('厅堂', 119), ('Window', 108), ('PaveHiF', 88), ('民居·厢房', 64), ('PaveDaisR', 60), ('ZL', 54), ('AJ', 51), ('DXv', 50), ('Shore', 49), ('Path', 49), ('Bal', 48), ('HWv', 46), ('PaveDaisL', 45), ('Tower', 44), ('Aq', 43), ('XX', 38), ('YH', 36), ('亭·四角', 35), ('YHv', 32), ('LC', 32), ('QS', 31), ('CZv', 31), ('XXv', 31), ('CopingLoF', 30), ('Stair', 30), ('Tree', 30), ('XY', 30), ('PaveLoF', 29), ('ShoreBankShrubB', 29), ('ShorePlant', 28), ('DX', 28), ('茅屋', 28), ('JY', 28), ('BankPlant', 27), ('NX', 26), ('HW', 25)]
+HIDDEN_OBJS 0 []
+OBJ_PROPS [('wm_lod', 2704), ('wm_material_slot', 2704), ('lyz_component', 190), ('wm_v77', 153), ('wm_v85', 149), ('wm_v75', 118), ('wm_v86', 113), ('wm_v93', 102), ('wm_v94', 102), ('wm_v89c', 51), ('wm_v91', 41), ('wm_v65', 39), ('wm_v79', 29), ('wm_v89', 27), ('wm_v63', 27), ('wm_v56', 19), ('wm_v56_cnt', 19), ('wm_v59', 18), ('wm_v59_lwh', 18), ('wm_v57', 18), ('wm_v57_n', 18), ('wm_v95', 16), ('wm_v85g', 15), ('wm_v81', 14), ('wm_v55', 13), ('wm_v55_sets', 13), ('wm_v55_k', 13), ('wm_v62', 9), ('wm_v71', 9), ('wm_v86_trimmed_by', 8)]

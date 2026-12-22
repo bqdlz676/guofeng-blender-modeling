@@ -1,0 +1,10 @@
+NO_TAG_PATHS []
+PATHS_NO_V94 [('CZv2_CavePath', False, 364), ('Path_SteppingStones_West', False, 99), ('Pv44_Path_NXAxis_North', False, 130), ('Pv44_Path_NXN_Farm', False, 78)]
+WM88 WM88_Causeway_Body v 256 p 192 dims (7.2, 21.13, 0.56) props {}
+WM88 WM88_Causeway_Paving v 744 p 558 dims (7.34, 21.48, 0.1) props {}
+WM88 WM88_Causeway_ImperialWay v 7116 p 6102 dims (2.3, 21.44, 0.13) props {}
+WM88 WM88_Causeway_Balustrade v 7488 p 5988 dims (6.9, 21.38, 1.66) props {}
+ROUNDELS ['WM88_Causeway_ImperialWay', 'Gable_L_GableMedallion', 'Gable_R_GableMedallion', 'Gable_L_Outer_GableMedallion', 'Gable_R_Outer_GableMedallion', 'StoneDrumStools_4', 'Entry_DrumStones', 'Tower_Caisson_F1', 'Tower_Caisson_F2', 'Tower_Caisson_F3', 'YHv2_PebbleMedallion', 'HWv2_PebbleMedallion', 'WM84_ImperialRoadRelief', 'JYv27_PebbleMedallion']
+WM88_CONN WM88_Causeway_Paving verts 744 polys 558
+WM88_CONN WM88_Causeway_ImperialWay verts 7116 polys 6102
+CAUSEWAY_NEAR []
