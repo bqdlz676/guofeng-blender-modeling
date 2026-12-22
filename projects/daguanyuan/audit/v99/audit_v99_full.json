@@ -1,10 +1,10 @@
 {
  "counts": {
-  "objects": 3182,
-  "meshes": 3137,
-  "mesh_data": 1678,
-  "vertices": 54766113,
-  "polygons": 39641414,
+  "objects": 3185,
+  "meshes": 3140,
+  "mesh_data": 1682,
+  "vertices": 53656897,
+  "polygons": 38541588,
   "collections": 90,
   "cameras": 16
  },
@@ -124,10 +124,10 @@
   ]
  },
  "meta_counts": {
-  "wm_v99": 46,
+  "wm_v99": 49,
   "wm_v94": 100,
-  "wm_material_slot": 3137,
-  "wm_lod": 3137
+  "wm_material_slot": 3140,
+  "wm_lod": 3140
  },
  "ridge_scrolls": [
   "Bld_LeftHall_RidgeScrolls",
@@ -244,8 +244,8 @@
  },
  "lotus": {
   "patches": 24,
-  "verts": 781071,
-  "polys": 686787,
+  "verts": 617146,
+  "polys": 542353,
   "collections": [
    "水生植物"
   ],
