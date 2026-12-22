@@ -3,8 +3,8 @@
   "objects": 3172,
   "meshes": 3127,
   "mesh_data": 1678,
-  "vertices": 53575103,
-  "polygons": 38442932,
+  "vertices": 53575163,
+  "polygons": 38443298,
   "collections": 90,
   "cameras": 16
  },
@@ -239,9 +239,10 @@
    "OX_ArchSteppingBridge": "stepping_bridge",
    "EastBank_Path_S": "curved_2col_bluestone_flagstones_with_low_curbs",
    "EastBank_Path_N": "curved_3col_bluestone_flagstones_sloped_low_curbs",
-   "EastBank_Path_YHLink": "u_ring_relay",
+   "EastBank_Path_YHLink": "curved_2col_bluestone_flagstones_u_link_sloped_low_curbs",
    "Pv44_Path_NXAxis_North": "legacy_path",
    "Pv44_Path_NXN_Farm": "legacy_path",
+   "EastBank_Path_YHLink_Bed_v94": "continuous_bed_under_flagstones",
    "EastBank_Path_S_Bed_v94": "continuous_bed_under_flagstones",
    "EastBank_Path_N_Bed_v94": "continuous_bed_under_flagstones"
   }
@@ -526,17 +527,17 @@
   },
   "EastBank_Path_YHLink": {
    "bbox_min": [
-    48.375,
-    -12.94,
-    2.492
+    48.808,
+    -13.161,
+    2.532
    ],
    "bbox_max": [
-    68.449,
-    6.101,
-    2.969
+    67.894,
+    5.098,
+    2.976
    ],
-   "verts": 2328,
-   "polys": 1746
+   "verts": 2880,
+   "polys": 2400
   },
   "民居·厢房_jiangnan_681_EaveDrips": {
    "bbox_min": [
