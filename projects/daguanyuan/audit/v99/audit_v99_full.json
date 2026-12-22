@@ -3,8 +3,8 @@
   "objects": 3172,
   "meshes": 3127,
   "mesh_data": 1678,
-  "vertices": 53523887,
-  "polygons": 38405416,
+  "vertices": 53496455,
+  "polygons": 38385150,
   "collections": 90,
   "cameras": 16
  },
@@ -124,7 +124,7 @@
   ]
  },
  "meta_counts": {
-  "wm_v99": 55,
+  "wm_v99": 57,
   "wm_v94": 100,
   "wm_material_slot": 3127,
   "wm_lod": 3127
@@ -235,7 +235,9 @@
   "wm_v94": 100,
   "route_type": {
    "CZv2_CavePath": "special_cave_path",
+   "Path_LakeWest": "curved_2col_bluestone_flagstones_oux_lake_sloped_low_curbs",
    "Path_YihongMain": "curved_2col_bluestone_flagstones_s_path_sloped_low_curbs",
+   "Path_OuxiangAccess": "curved_2col_bluestone_flagstones_oux_lake_sloped_low_curbs",
    "Path_YihongCourtW": "curved_2col_bluestone_flagstones_courtyard_sloped_low_curbs",
    "Path_YihongCourtE": "curved_2col_bluestone_flagstones_courtyard_sloped_low_curbs",
    "Path_SteppingStones_West": "stepping_stones",
@@ -246,7 +248,9 @@
    "JY_Path_EastLink": "curved_2col_bluestone_flagstones_link_sloped_low_curbs",
    "Pv44_Path_NXAxis_North": "legacy_path",
    "Pv44_Path_NXN_Farm": "legacy_path",
+   "Path_LakeWest_Bed_v94": "continuous_bed_under_flagstones",
    "Path_YihongMain_Bed_v94": "continuous_bed_under_flagstones",
+   "Path_OuxiangAccess_Bed_v94": "continuous_bed_under_flagstones",
    "EastBank_Path_YHLink_Bed_v94": "continuous_bed_under_flagstones",
    "JY_Path_EastLink_Bed_v94": "continuous_bed_under_flagstones",
    "Path_YihongCourtW_Bed_v94": "continuous_bed_under_flagstones",
