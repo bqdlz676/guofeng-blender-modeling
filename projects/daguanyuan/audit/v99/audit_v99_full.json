@@ -1,10 +1,10 @@
 {
  "counts": {
-  "objects": 3183,
-  "meshes": 3138,
-  "mesh_data": 1679,
-  "vertices": 54766305,
-  "polygons": 39641622,
+  "objects": 3182,
+  "meshes": 3137,
+  "mesh_data": 1678,
+  "vertices": 54766113,
+  "polygons": 39641414,
   "collections": 90,
   "cameras": 16
  },
@@ -124,10 +124,10 @@
   ]
  },
  "meta_counts": {
-  "wm_v99": 45,
+  "wm_v99": 46,
   "wm_v94": 100,
-  "wm_material_slot": 3138,
-  "wm_lod": 3138
+  "wm_material_slot": 3137,
+  "wm_lod": 3137
  },
  "ridge_scrolls": [
   "Bld_LeftHall_RidgeScrolls",
