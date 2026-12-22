@@ -34,7 +34,7 @@ def add_slab(s0,s1,lat_c,w,top_off,thick,chamf=0.024,top_jitter=0.0):
     x,y,z,tx,ty=interp(sm); tl=math.hypot(tx,ty) or 1.0; tx/=tl; ty/=tl; nx,ny=-ty,tx
     x0,y0,z0,_,_=interp(s0); x1,y1,z1,_,_=interp(s1); slope=(z1-z0)/max(L,1e-6)
     zmid=0.5*(z0+z1)+top_off+top_jitter; hs=L/2; hw=w/2
-    def wp(lx,ly,dz): return (x+tx*lx+nx*ly, y+ty*lx+ny*ly, zmid+slope*lx+dz)
+    def wp(lx,ly,dz): return (x+tx*lx+nx*(lat_c+ly), y+ty*lx+ny*(lat_c+ly), zmid+slope*lx+dz)
     ins_t=hs-chamf; ins_n=hw-chamf
     top=[wp(-ins_t,-ins_n,0),wp(ins_t,-ins_n,0),wp(ins_t,ins_n,0),wp(-ins_t,ins_n,0)]
     mid=[wp(-hs,-hw,-chamf),wp(hs,-hw,-chamf),wp(hs,hw,-chamf),wp(-hs,hw,-chamf)]
