@@ -3,8 +3,8 @@
   "objects": 3172,
   "meshes": 3127,
   "mesh_data": 1678,
-  "vertices": 53583471,
-  "polygons": 38449108,
+  "vertices": 53575103,
+  "polygons": 38442932,
   "collections": 90,
   "cameras": 16
  },
@@ -124,7 +124,7 @@
   ]
  },
  "meta_counts": {
-  "wm_v99": 50,
+  "wm_v99": 51,
   "wm_v94": 100,
   "wm_material_slot": 3127,
   "wm_lod": 3127
@@ -238,10 +238,12 @@
    "Path_SteppingStones_West": "stepping_stones",
    "OX_ArchSteppingBridge": "stepping_bridge",
    "EastBank_Path_S": "curved_2col_bluestone_flagstones_with_low_curbs",
+   "EastBank_Path_N": "curved_3col_bluestone_flagstones_sloped_low_curbs",
    "EastBank_Path_YHLink": "u_ring_relay",
    "Pv44_Path_NXAxis_North": "legacy_path",
    "Pv44_Path_NXN_Farm": "legacy_path",
-   "EastBank_Path_S_Bed_v94": "continuous_bed_under_flagstones"
+   "EastBank_Path_S_Bed_v94": "continuous_bed_under_flagstones",
+   "EastBank_Path_N_Bed_v94": "continuous_bed_under_flagstones"
   }
  },
  "lotus": {
