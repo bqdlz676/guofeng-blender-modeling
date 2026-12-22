@@ -1,0 +1,636 @@
+{
+ "counts": {
+  "objects": 3183,
+  "meshes": 3138,
+  "mesh_data": 1679,
+  "vertices": 54766305,
+  "polygons": 39641622,
+  "collections": 90,
+  "cameras": 16
+ },
+ "materials": {
+  "mat_names": [
+   "ClayGrey"
+  ],
+  "multi_mat_objects": []
+ },
+ "hygiene": {
+  "no_uv": [],
+  "no_uv_count": 0,
+  "no_vg_count": 0,
+  "no_meta_count": 0
+ },
+ "tiny": {
+  "total": 0,
+  "objects": []
+ },
+ "collections": {
+  "total": 90,
+  "empty": [
+   "Garden_Meta"
+  ],
+  "version_like": [],
+  "names": [
+   "Arch_LeftHall",
+   "Arch_RightHall",
+   "Arch_Tower",
+   "Details",
+   "Entry_MainGate",
+   "FullGarden",
+   "GB_AJ_WatersideHall",
+   "GB_DaoxiangHutE",
+   "GB_DaoxiangHutW",
+   "GB_DaoxiangMain",
+   "GB_DicuiTing",
+   "GB_JY_JiayinTang",
+   "GB_LC_ChanRoom",
+   "GB_LC_MainHall",
+   "GB_LX_SnowCottage",
+   "GB_NX_WarmXuan",
+   "GB_OuxiangXie",
+   "GB_QS_MainHall",
+   "GB_QS_Study",
+   "GB_QinfangTing",
+   "GB_Service_h",
+   "GB_TB_Zhuang",
+   "GB_XXStudy",
+   "GB_YihongWingE",
+   "GB_YihongWingW",
+   "GB_ZL_ZhuiJinLou",
+   "GB_tingtang_41",
+   "GB_tingtang_42",
+   "GB_tingtang_45",
+   "GD_Daoxiang",
+   "GD_Hengwu",
+   "GD_Ouxiang",
+   "GD_Qinfang",
+   "GD_Xiaoxiang",
+   "GD_Yihong",
+   "Garden_Blooms",
+   "Garden_Meta",
+   "Meta_AoJingXiGuan",
+   "Meta_DaoxiangFields",
+   "Meta_Enclosure",
+   "Meta_LongCuiAn",
+   "Meta_LuXueGuang",
+   "Meta_NuanXiangWu",
+   "Meta_Qiushuang",
+   "Meta_Routes",
+   "Meta_TuBiShanZhuang",
+   "Meta_Ziling",
+   "Rockery",
+   "ShorePlants",
+   "Spatial_Bridges",
+   "Spatial_DaoxiangLife",
+   "Spatial_Entry",
+   "Spatial_Gates",
+   "Spatial_Routes",
+   "Spatial_Willows",
+   "Spatial_XiaoxiangMoonGate",
+   "Spatial_YihongInterior",
+   "Spatial_Yuetai",
+   "Stairs_Balustrade",
+   "Terrace",
+   "Terrain",
+   "Trees",
+   "Water",
+   "台基_线脚",
+   "台基_莲瓣",
+   "台基_螭首",
+   "台基_连珠",
+   "园路_接驳",
+   "园路_补段",
+   "园路_连续底床",
+   "室内_床榻",
+   "室外_陈设",
+   "家具_通用",
+   "服务巷",
+   "构筑_节点",
+   "柱础",
+   "植物_花木",
+   "水生_旧补种",
+   "水生植物",
+   "湖岸水体",
+   "生活陈设",
+   "稻香村_田畴",
+   "配殿_线脚",
+   "铺装_散水",
+   "铺装_院面",
+   "门仪_节点",
+   "门房值房",
+   "院门_门仪",
+   "验收_人尺度参照_临时",
+   "验收机位"
+  ]
+ },
+ "meta_counts": {
+  "wm_v99": 45,
+  "wm_v94": 100,
+  "wm_material_slot": 3138,
+  "wm_lod": 3138
+ },
+ "ridge_scrolls": [
+  "Bld_LeftHall_RidgeScrolls",
+  "Bld_RightHall_RidgeScrolls",
+  "Bld_Tower_RidgeScrolls",
+  "厅堂_jiangnan_41_RidgeScrolls",
+  "厅堂_jiangnan_42_RidgeScrolls",
+  "厅堂_jiangnan_45_RidgeScrolls",
+  "厅堂_jiangnan_621_RidgeScrolls",
+  "厅堂_jiangnan_641_RidgeScrolls",
+  "厅堂_jiangnan_651_RidgeScrolls",
+  "厅堂_jiangnan_671_RidgeScrolls",
+  "厅堂_jiangnan_681_RidgeScrolls"
+ ],
+ "ridge_scrolls_present": {
+  "Bld_LeftHall_RidgeScrolls": true,
+  "Bld_RightHall_RidgeScrolls": true,
+  "Bld_Tower_RidgeScrolls": true,
+  "厅堂_jiangnan_41_RidgeScrolls": true,
+  "厅堂_jiangnan_42_RidgeScrolls": true,
+  "厅堂_jiangnan_45_RidgeScrolls": true,
+  "厅堂_jiangnan_621_RidgeScrolls": true,
+  "厅堂_jiangnan_641_RidgeScrolls": true,
+  "厅堂_jiangnan_651_RidgeScrolls": true,
+  "厅堂_jiangnan_671_RidgeScrolls": true,
+  "厅堂_jiangnan_681_RidgeScrolls": true
+ },
+ "wing_coverage": {
+  "622": {
+   "EaveDrips": true,
+   "Queti": true,
+   "Chiwen": true,
+   "Pv39": true,
+   "Openings": true
+  },
+  "652": {
+   "EaveDrips": true,
+   "Queti": true,
+   "Chiwen": true,
+   "Pv39": true,
+   "Openings": true
+  },
+  "661": {
+   "EaveDrips": true,
+   "Queti": true,
+   "Chiwen": true,
+   "Pv39": true,
+   "Openings": true
+  },
+  "681": {
+   "EaveDrips": true,
+   "Queti": true,
+   "Chiwen": true,
+   "Pv39": true,
+   "Openings": true
+  },
+  "682": {
+   "EaveDrips": true,
+   "Queti": true,
+   "Chiwen": true,
+   "Pv39": true,
+   "Openings": true
+  },
+  "691": {
+   "EaveDrips": true,
+   "Queti": true,
+   "Chiwen": true,
+   "Pv39": true,
+   "Openings": true
+  },
+  "81": {
+   "EaveDrips": true,
+   "Queti": true,
+   "Chiwen": true,
+   "Pv39": true,
+   "Openings": true
+  }
+ },
+ "gate_hardware": {
+  "QS_Gate_0_S": false,
+  "LC_Gate_0_S": false,
+  "TB_Gate_0_S": false,
+  "NX_Gate_0_S": false,
+  "NX_Gate_1_N": false,
+  "NX_Gate_2_E": false,
+  "AJ_Gate_0_E": false,
+  "LX_Gate_0_N": false,
+  "JY_Gate_0_S": false,
+  "Boundary_Gate_North": false,
+  "Boundary_Gate_East": false,
+  "Boundary_Gate_SouthWest": false,
+  "Boundary_Gate_West": false,
+  "Boundary_CornerGate_SE": false,
+  "Boundary_CornerGate_SW": false,
+  "Boundary_WaterGate": false,
+  "ZL_EastDeckGate": false,
+  "Gate_Yihong_S": true,
+  "Gate_Yihong_E": true,
+  "Gate_Hengwu_S": true,
+  "Gate_Hengwu_E": true,
+  "Gate_Daoxiang_S": true
+ },
+ "paths": {
+  "count": 109,
+  "wm_v94": 100,
+  "route_type": {
+   "CZv2_CavePath": "special_cave_path",
+   "Path_SteppingStones_West": "stepping_stones",
+   "OX_ArchSteppingBridge": "stepping_bridge",
+   "EastBank_Path_YHLink": "u_ring_relay",
+   "Pv44_Path_NXAxis_North": "legacy_path",
+   "Pv44_Path_NXN_Farm": "legacy_path"
+  }
+ },
+ "lotus": {
+  "patches": 24,
+  "verts": 781071,
+  "polys": 686787,
+  "collections": [
+   "水生植物"
+  ],
+  "old_left": []
+ },
+ "cameras": {
+  "Cam_Hero": {
+   "loc": [
+    0.6,
+    -37.5,
+    1.5
+   ],
+   "lens": 26.5
+  },
+  "Cam_01_Paifang": {
+   "loc": [
+    0.0,
+    -42.0,
+    7.0
+   ],
+   "lens": 32.0
+  },
+  "Cam_02_DaguanTower": {
+   "loc": [
+    0.0,
+    -30.0,
+    15.0
+   ],
+   "lens": 35.0
+  },
+  "Cam_03_Yihong": {
+   "loc": [
+    42.0,
+    -10.0,
+    17.0
+   ],
+   "lens": 30.0
+  },
+  "Cam_04_Xiaoxiang": {
+   "loc": [
+    -44.0,
+    2.0,
+    16.0
+   ],
+   "lens": 30.0
+  },
+  "Cam_05_Hengwu": {
+   "loc": [
+    38.0,
+    22.0,
+    17.0
+   ],
+   "lens": 30.0
+  },
+  "Cam_06_Daoxiang": {
+   "loc": [
+    -48.0,
+    27.0,
+    15.0
+   ],
+   "lens": 30.0
+  },
+  "Cam_07_Ouxiang": {
+   "loc": [
+    30.0,
+    -60.0,
+    9.0
+   ],
+   "lens": 32.0
+  },
+  "Cam_08_Qiushuang": {
+   "loc": [
+    48.0,
+    -22.0,
+    11.0
+   ],
+   "lens": 30.0
+  },
+  "Cam_09_LongcuiAn": {
+   "loc": [
+    10.0,
+    25.0,
+    14.0
+   ],
+   "lens": 30.0
+  },
+  "Cam_10_TuBiShan": {
+   "loc": [
+    -2.0,
+    24.0,
+    17.0
+   ],
+   "lens": 30.0
+  },
+  "Cam_11_AoJingXiGuan": {
+   "loc": [
+    -33.0,
+    -40.0,
+    9.0
+   ],
+   "lens": 30.0
+  },
+  "Cam_12_LuXueGuang": {
+   "loc": [
+    -39.0,
+    -26.0,
+    8.0
+   ],
+   "lens": 30.0
+  },
+  "Cam_13_NuanXiangWu": {
+   "loc": [
+    -8.0,
+    18.0,
+    13.0
+   ],
+   "lens": 30.0
+  },
+  "Cam_14_QinfangTing": {
+   "loc": [
+    -31.0,
+    -48.0,
+    8.0
+   ],
+   "lens": 30.0
+  },
+  "Cam_15_ZilingZhou": {
+   "loc": [
+    21.0,
+    -45.0,
+    10.0
+   ],
+   "lens": 30.0
+  }
+ },
+ "camera_max_target_dist": [
+  [
+   "Cam_01_Paifang",
+   20.6
+  ],
+  [
+   "Cam_02_DaguanTower",
+   33.4
+  ],
+  [
+   "Cam_03_Yihong",
+   32.6
+  ],
+  [
+   "Cam_04_Xiaoxiang",
+   24.8
+  ],
+  [
+   "Cam_05_Hengwu",
+   24.7
+  ],
+  [
+   "Cam_06_Daoxiang",
+   20.5
+  ],
+  [
+   "Cam_07_Ouxiang",
+   24.9
+  ],
+  [
+   "Cam_08_Qiushuang",
+   20.8
+  ],
+  [
+   "Cam_09_LongcuiAn",
+   21.0
+  ],
+  [
+   "Cam_10_TuBiShan",
+   21.4
+  ],
+  [
+   "Cam_11_AoJingXiGuan",
+   22.4
+  ],
+  [
+   "Cam_12_LuXueGuang",
+   20.9
+  ],
+  [
+   "Cam_13_NuanXiangWu",
+   19.3
+  ],
+  [
+   "Cam_14_QinfangTing",
+   19.2
+  ],
+  [
+   "Cam_15_ZilingZhou",
+   29.0
+  ]
+ ],
+ "scale_ref": {
+  "collection_exists": true,
+  "hidden": true,
+  "height": 1.6500002145767212,
+  "ground_z": 0.47749948501586914
+ },
+ "key_objects": {
+  "Archway_Shengqin": {
+   "bbox_min": [
+    -8.422,
+    -24.172,
+    0.42
+   ],
+   "bbox_max": [
+    8.422,
+    -19.028,
+    14.0
+   ],
+   "verts": 508967,
+   "polys": 856880
+  },
+  "WM88_Causeway_ImperialWay": {
+   "bbox_min": [
+    -1.15,
+    -46.46,
+    0.418
+   ],
+   "bbox_max": [
+    1.15,
+    -25.02,
+    0.511
+   ],
+   "verts": 888,
+   "polys": 666
+  },
+  "Path_WestMain": {
+   "bbox_min": [
+    -50.489,
+    10.154,
+    1.441
+   ],
+   "bbox_max": [
+    -29.603,
+    13.378,
+    3.268
+   ],
+   "verts": 536,
+   "polys": 402
+  },
+  "QS_Path_Axis": {
+   "bbox_min": [
+    56.1,
+    -11.34,
+    2.681
+   ],
+   "bbox_max": [
+    58.02,
+    -6.96,
+    2.975
+   ],
+   "verts": 360,
+   "polys": 270
+  },
+  "QS_Path_Study": {
+   "bbox_min": [
+    58.05,
+    -8.48,
+    2.819
+   ],
+   "bbox_max": [
+    64.41,
+    -6.95,
+    2.949
+   ],
+   "verts": 528,
+   "polys": 396
+  },
+  "EastBank_Path_YHLink": {
+   "bbox_min": [
+    48.375,
+    -12.94,
+    2.492
+   ],
+   "bbox_max": [
+    68.449,
+    6.101,
+    2.969
+   ],
+   "verts": 2328,
+   "polys": 1746
+  },
+  "民居·厢房_jiangnan_681_EaveDrips": {
+   "bbox_min": [
+    23.556,
+    39.278,
+    9.03
+   ],
+   "bbox_max": [
+    25.144,
+    42.522,
+    9.163
+   ],
+   "verts": 1040,
+   "polys": 920
+  },
+  "民居·厢房_jiangnan_682_EaveDrips": {
+   "bbox_min": [
+    23.556,
+    45.278,
+    9.032
+   ],
+   "bbox_max": [
+    25.144,
+    48.522,
+    9.165
+   ],
+   "verts": 1040,
+   "polys": 920
+  },
+  "Pv39_ColumnBase_民居_厢房_jiangnan_681": {
+   "bbox_min": [
+    24.07,
+    39.2,
+    6.389
+   ],
+   "bbox_max": [
+    24.63,
+    42.6,
+    6.569
+   ],
+   "verts": 336,
+   "polys": 258
+  },
+  "Pv39_ColumnBase_民居_厢房_jiangnan_682": {
+   "bbox_min": [
+    24.07,
+    45.2,
+    6.312
+   ],
+   "bbox_max": [
+    24.63,
+    48.6,
+    6.492
+   ],
+   "verts": 336,
+   "polys": 258
+  },
+  "民居·厢房_jiangnan_681_Queti": {
+   "bbox_min": [
+    24.115,
+    39.406,
+    8.748
+   ],
+   "bbox_max": [
+    24.585,
+    42.394,
+    8.988
+   ],
+   "verts": 192,
+   "polys": 112
+  },
+  "民居·厢房_jiangnan_682_Queti": {
+   "bbox_min": [
+    24.115,
+    45.406,
+    8.75
+   ],
+   "bbox_max": [
+    24.585,
+    48.394,
+    8.99
+   ],
+   "verts": 192,
+   "polys": 112
+  },
+  "民居·厢房_jiangnan_81_Roof_Chiwen_v88": {
+   "bbox_min": [
+    -59.863,
+    29.142,
+    9.68
+   ],
+   "bbox_max": [
+    -56.163,
+    33.724,
+    10.235
+   ],
+   "verts": 1246,
+   "polys": 1018
+  }
+ }
+}
