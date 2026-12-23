@@ -1,0 +1,133 @@
+{
+ "file": "/home/user/Doubao/chats/38454122521460994/blender-daguanyuan/ningrongerfu.blend",
+ "size_mb": 7.9,
+ "mesh_objects": 19147,
+ "mesh_datablocks": 16222,
+ "verts": 5678432,
+ "faces": 2851019,
+ "materials_total": 35,
+ "materials_used": 34,
+ "used": [
+  "M_bamboo",
+  "M_blossom_pink",
+  "M_blossom_white",
+  "M_brick",
+  "M_ceramic",
+  "M_column_red",
+  "M_fabric_cream",
+  "M_fabric_red",
+  "M_fabric_teal",
+  "M_gold",
+  "M_lantern",
+  "M_lotus_leaf",
+  "M_paper",
+  "M_paper_lit",
+  "M_peony",
+  "M_plaster",
+  "M_reed",
+  "M_rock",
+  "M_rock_moss",
+  "M_roof_ridge",
+  "M_roof_tile",
+  "M_shrub",
+  "M_stone_base",
+  "M_stone_pave",
+  "M_stone_wall",
+  "M_terrain",
+  "M_tree_bark",
+  "M_tree_leaf",
+  "M_tree_leaf_l",
+  "M_water",
+  "M_willow_leaf",
+  "M_wood_dark",
+  "M_wood_red",
+  "M_wood_warm"
+ ],
+ "zero_face_objs": [],
+ "no_slot_objs": [],
+ "clay_refs": 0,
+ "lion_instances": [
+  "NGF_Lion-1_lion",
+  "NGF_Lion1_lion",
+  "RGF_Lion-1_lion",
+  "RGF_Lion1_lion"
+ ],
+ "cameras": [
+  "Cam_Gate_Ning",
+  "Cam_Gate_Rong",
+  "Cam_NingGarden",
+  "Cam_NingHall",
+  "Cam_Overview",
+  "Cam_RongHall",
+  "Cam_RongOblique",
+  "Cam_RongRear",
+  "Cam_Street"
+ ],
+ "lights": [
+  [
+   "NGF_MainGate_light-1",
+   "POINT",
+   26.0
+  ],
+  [
+   "NGF_MainGate_light1",
+   "POINT",
+   26.0
+  ],
+  [
+   "NGF_Yimen_light-1",
+   "POINT",
+   26.0
+  ],
+  [
+   "NGF_Yimen_light1",
+   "POINT",
+   26.0
+  ],
+  [
+   "NR_SkyFill",
+   "SUN",
+   0.35
+  ],
+  [
+   "NR_Sun",
+   "SUN",
+   3.7
+  ],
+  [
+   "RGF_MainGate_light-1",
+   "POINT",
+   26.0
+  ],
+  [
+   "RGF_MainGate_light1",
+   "POINT",
+   26.0
+  ],
+  [
+   "RGF_Yimen_light-1",
+   "POINT",
+   26.0
+  ],
+  [
+   "RGF_Yimen_light1",
+   "POINT",
+   26.0
+  ]
+ ],
+ "key_missing": [],
+ "collections": [
+  "NR_Cameras",
+  "NR_Gates",
+  "NR_Ground",
+  "NR_Lights",
+  "NR_Ning_Arch",
+  "NR_Ning_Garden",
+  "NR_Ning_Walls",
+  "NR_Plants",
+  "NR_Rong_Arch",
+  "NR_Rong_Garden",
+  "NR_Rong_Walls",
+  "NR_Street"
+ ]
+}
