@@ -104,6 +104,13 @@ def call_hall(name, cx, cy, w, d, z0, rot, coll, *, bays=5, col_h=3.6, roof='hip
         fx, fy = xf(0.0, -(d / 2 + 1.3), cx, cy, rot)
         n = max(3, int(round(platform_h / 0.22)))
         dg_arch.steps(name + '_frontsteps', fx, fy, zf, sw, n, platform_h / n, 0.42, M['stone'], coll, rot=rot)
+    # 悬山山墙补缝：dg_arch 的 gable 三角起于 z_roof_base，而墙顶只到 zf+col_h-0.36，
+    # 中间约 0.7m 会露出黑洞与内部构架；补一条同材质山墙带直抵屋面。
+    if roof == 'gable':
+        for sx in (-1, 1):
+            wx, wy = xf(sx * (w / 2), 0.0, cx, cy, rot)
+            box(f'{name}_gableBand{sx}', wx, wy, zf + col_h - 0.36, 0.30, d, 0.76,
+                wall_mat or M['plaster'], coll, rot=rot)
     return zf, ze
 
 def furnish_hall(name, cx, cy, zf, w, d, rot, coll, accent='teal'):
@@ -200,26 +207,46 @@ def screen_wall(name, cx, cy, width=22.0, mat=M['plaster'], coll=C_STREET):
         box(f'{name}_med{k}', cx + lx, cy + 0.72, 2.35, 0.82, 0.06, 0.82, M['stone_base'], coll)
         box(f'{name}_medin{k}', cx + lx, cy + 0.75, 2.50, 0.50, 0.04, 0.50, M['stone_wall'], coll)
 
-def make_pond(name, cx, cy, rx, ry, coll, mat=M['water'], z=0.095, seg=64, bridge_x=None):
+def make_pond(name, cx, cy, rx, ry, coll, mat=M['water'], z=0.095, seg=72, bridge_x=None):
+    def R(a):
+        return 1.0 + 0.06 * math.sin(3 * a + 0.7) + 0.035 * math.sin(5 * a)
     verts = [(cx, cy, z)]
     for k in range(seg):
         a = 2 * PI * k / seg
-        r = 1.0 + 0.06 * math.sin(3 * a + 0.7) + 0.035 * math.sin(5 * a)
+        r = R(a)
         verts.append((cx + math.cos(a) * rx * r, cy + math.sin(a) * ry * r, z))
     faces = [(0, 1 + k, 1 + (k + 1) % seg) for k in range(seg)]
     dg_core.mesh_obj(name, verts, faces, mat, coll)
-    # 石岸压边（一圈短石块）
-    n = 44
+    # 连续石驳岸：内口贴水面、外口压草地，形成完整池沿而非散落方块
+    bw = 0.78
+    bverts = []
+    for k in range(seg):
+        a = 2 * PI * k / seg
+        r = R(a)
+        ix = cx + math.cos(a) * rx * r
+        iy = cy + math.sin(a) * ry * r
+        ox = cx + math.cos(a) * (rx * r + bw)
+        oy = cy + math.sin(a) * (ry * r + bw * 0.82)
+        bverts += [(ix, iy, 0.215), (ox, oy, 0.245), (ix, iy, 0.03), (ox, oy, 0.02)]
+    bfaces = []
+    for k in range(seg):
+        k2 = (k + 1) % seg
+        a0 = k * 4; b0 = k2 * 4
+        bfaces += [(a0, b0, b0 + 1, a0 + 1), (a0 + 2, a0 + 3, b0 + 3, b0 + 2),
+                   (a0, a0 + 2, b0 + 2, b0), (a0 + 1, b0 + 1, b0 + 3, a0 + 3)]
+    dg_core.mesh_obj(name + '_Bank', bverts, bfaces, M['stone_wall'], coll)
+    # 池沿压顶石分缝（短浅条石，增加砌筑节奏）
     rr = random.Random(88)
-    for k in range(n):
-        a = 2 * PI * k / n
-        r = 1.0 + 0.06 * math.sin(3 * a + 0.7) + 0.035 * math.sin(5 * a)
-        px = cx + math.cos(a) * (rx * r + 0.35)
-        py = cy + math.sin(a) * ry * r
+    nb = 34
+    for k in range(nb):
+        a = 2 * PI * (k + 0.5) / nb
+        r = R(a)
+        px = cx + math.cos(a) * (rx * r + bw * 0.50)
+        py = cy + math.sin(a) * (ry * r + bw * 0.42)
         if bridge_x is not None and abs(px - bridge_x) < 2.0:
-            continue  # 桥头两侧留口
-        s = rr.uniform(0.55, 1.05)
-        box(f'{name}_bank{k}', px, py, -0.05, s, s * rr.uniform(0.6, 1.0), rr.uniform(0.22, 0.42), M['stone_wall'], coll, rot=rr.uniform(0, PI))
+            continue
+        ln = rr.uniform(1.2, 2.2)
+        box(f'{name}_Rim{k}', px, py, 0.23, ln, 0.52, 0.075, M['stone_base'], coll, rot=a + PI / 2 + rr.uniform(-0.08, 0.08))
 
 def boulder(name, x, y, sx, sy, sz, mat, coll, seed=0, rot=0.0):
     rr = random.Random(seed)
@@ -240,6 +267,210 @@ def potted_shrub(name, x, y, coll, z0=0.05, s=0.60, seed=0):
                   M['ceramic'], coll, seg=14, smooth=True, cap_top=True, cap_bottom=True)
     tpl = dg_plants.PLANT_TPL['canopy_shrub']
     dg_core.inst_obj(name + '_leaf', tpl, (x, y, z0 + 0.58 + s * 0.28), (s, s, s * 0.72), (0, 0, seed * 1.37), coll)
+
+def add_blank_plaque(name, cx, cy, z_roof_base, w, d, rot, coll, pw=4.6, ph=0.95):
+    """素面匾额：深漆匾心 + 金边，按此前约束不刻字。"""
+    px, py = xf(0.0, -(d / 2 + 0.42), cx, cy, rot)
+    dg_arch.plaque(name + '_pk', '', px, py, z_roof_base - 0.72, pw, ph, M['plaque'], M['gold'], coll, rot=rot)
+
+def bronze_ding(name, x, y, z0, coll, s=1.0, mat=None):
+    """三足铜鼎/香炉。"""
+    mat = mat or M['gold']
+    for i, (dx, dy) in enumerate([(-0.35, 0.0), (0.35, 0.0), (0.0, -0.35)]):
+        dg_core.cyl(f'{name}_leg{i}', x + dx * s, y + dy * s, z0, 0.10 * s, 0.52 * s, mat, coll, seg=8)
+    dg_core.lathe(name + '_body', x, y, [(0.26 * s, z0 + 0.50 * s), (0.45 * s, z0 + 0.67 * s), (0.50 * s, z0 + 0.94 * s),
+                                        (0.42 * s, z0 + 1.07 * s), (0.47 * s, z0 + 1.15 * s), (0.36 * s, z0 + 0.86 * s),
+                                        (0.26 * s, z0 + 0.58 * s)], mat, coll, seg=14, smooth=True)
+    # 双耳
+    for sx in (-1, 1):
+        box(f'{name}_ear{sx}', x + sx * 0.50 * s, y, z0 + 0.98 * s, 0.09 * s, 0.22 * s, 0.26 * s, mat, coll)
+    # 鼎中香灰/暗红
+    dg_core.cyl(name + '_ash', x, y, z0 + 1.03 * s, 0.37 * s, 0.05 * s, M['stone_wall'], coll, seg=14)
+
+def stone_table_set(name, cx, cy, coll):
+    """园中石桌石凳一组。"""
+    dg_core.cyl(name + '_base', cx, cy, 0.05, 0.34, 0.68, M['stone_base'], coll, seg=10)
+    dg_core.lathe(name + '_top', cx, cy, [(0.34, 0.72), (0.66, 0.76), (0.70, 0.86), (0.64, 0.90)],
+                  M['stone_base'], coll, seg=18, smooth=True, cap_top=True)
+    for i, (dx, dy) in enumerate([(1.32, 0.0), (-1.32, 0.0), (0.0, 1.32), (0.0, -1.32)]):
+        dg_core.lathe(f'{name}_stool{i}', cx + dx, cy + dy, [(0.22, 0.05), (0.30, 0.24), (0.29, 0.46), (0.23, 0.50)],
+                      M['stone_base'], coll, seg=12, smooth=True, cap_top=True)
+
+def chuihuamen(name, cx, cy, rot, coll, width=7.0, depth=3.25, h=3.35):
+    """内宅垂花门：两主柱、垂莲柱、额枋、双扇朱门半开、青瓦悬山门罩与石台明。"""
+    def B(nm, lx, ly, z, sx, sy, sz, mat):
+        wx, wy = xf(lx, ly, cx, cy, rot)
+        box(f'{name}_{nm}', wx, wy, z, sx, sy, sz, mat, coll, rot=rot)
+    def C(nm, lx, ly, z, r, hh, mat, seg=10, r_top=None):
+        wx, wy = xf(lx, ly, cx, cy, rot)
+        dg_core.cyl(f'{name}_{nm}', wx, wy, z, r, hh, mat, coll, seg=seg, r_top=r_top)
+    # 台明与南北踏步
+    B('base', 0, 0, 0.02, width + 0.55, depth + 0.45, 0.20, M['stone_base'])
+    B('top', 0, 0, 0.215, width + 0.76, depth + 0.66, 0.055, M['stone_pave'])
+    B('stepS', 0, -(depth / 2 + 0.68), 0.02, width * 0.62, 0.62, 0.17, M['stone_base'])
+    B('stepN', 0, (depth / 2 + 0.68), 0.02, width * 0.62, 0.62, 0.17, M['stone_base'])
+    # 四根主柱 + 柱础
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            lx = sx * (width / 2 - 0.55); ly = sy * (depth / 2 - 0.42)
+            C(f'col{sx}{sy}', lx, ly, 0.27, 0.16, h, M['column_red'], seg=12, r_top=0.14)
+            C(f'base{sx}{sy}', lx, ly, 0.27, 0.24, 0.16, M['stone_base'], seg=10)
+    # 前后额枋、随梁枋
+    for sy in (-1, 1):
+        B(f'beam{sy}', 0, sy * (depth / 2 - 0.42), 0.27 + h - 0.42, width + 0.15, 0.24, 0.38, M['wood_red'])
+        B(f'beam2{sy}', 0, sy * (depth / 2 - 0.42), 0.27 + h - 0.78, width - 0.1, 0.16, 0.18, M['wood_warm'])
+    # 垂莲柱（前后各二）与挑檐枋、倒挂楣子
+    for sy in (-1, 1):
+        ly = sy * (depth / 2 + 0.28)
+        for sx in (-1, 1):
+            lx = sx * (width / 2 - 0.55)
+            C(f'hcol{sy}{sx}', lx, ly, 1.92, 0.125, 1.10, M['column_red'], seg=10)
+            wx, wy = xf(lx, ly, cx, cy, rot)
+            dg_core.lathe(f'{name}_lotus{sy}{sx}', wx, wy, [(0.02, 1.58), (0.11, 1.66), (0.17, 1.80), (0.12, 1.93), (0.10, 1.98)],
+                          M['gold'] if (sx == sy) else M['wood_warm'], coll, seg=10, smooth=True)
+        B(f'eaveBeam{sy}', 0, ly, 2.72, width - 0.25, 0.22, 0.26, M['wood_red'])
+        # 倒挂楣子：小回纹条与竖棂
+        q0x = -width / 2 + 0.72; q1x = width / 2 - 0.72
+        B(f'fretTop{sy}', 0, ly - sy * 0.02, 2.48, width - 1.6, 0.06, 0.09, M['wood_warm'])
+        for k in range(7):
+            lx = q0x + (q1x - q0x) * (k + 0.5) / 7
+            B(f'fretV{sy}{k}', lx, ly - sy * 0.02, 2.18, 0.055, 0.055, 0.34, M['wood_warm'])
+        B(f'fretBot{sy}', 0, ly - sy * 0.02, 2.14, width - 1.6, 0.06, 0.08, M['wood_warm'])
+    # 两侧花板（位于门框与主柱之间的边跨，不侵入门扇开启范围）：槛墙 + 绿屏心 + 木棂
+    for sx in (-1, 1):
+        lx = sx * (width / 2 - 1.17)
+        B(f'sideBase{sx}', lx, 0, 0.27, 0.98, 0.18, 0.55, M['wood_dark'])
+        B(f'sidePanel{sx}', lx, 0, 0.82, 0.86, 0.08, 1.85, M['fabric_teal'])
+        B(f'sideFrameT{sx}', lx, 0, 2.60, 1.02, 0.16, 0.16, M['wood_red'])
+        for dx in (-0.42, 0.0, 0.42):
+            B(f'sideMull{sx}{dx}', lx + dx, 0, 0.82, 0.070, 0.14, 1.86, M['wood_red'])
+        for dz in (1.35, 1.85, 2.32):
+            B(f'sideRail{sx}{dz}', lx, 0, dz, 0.90, 0.12, 0.06, M['wood_red'])
+    # 门槛石 & 门簪/门框
+    B('sill', 0, 0, 0.27, 3.2, 0.24, 0.26, M['stone_base'])
+    for sx in (-1, 1):
+        B(f'doorJamb{sx}', sx * 1.62, 0, 0.27, 0.20, 0.24, 2.72, M['wood_red'])
+        B(f'doorTop{sx}', sx * 1.62, 0, 2.92, 0.34, 0.30, 0.26, M['wood_dark'])
+    B('doorLintel', 0, 0, 2.78, 3.48, 0.24, 0.26, M['wood_red'])
+    # 双扇朱漆大门半开（向内开启约 68°），门钉与铺首
+    door_w = 1.47; door_h = 2.38; ang_open = math.radians(68)
+    for sx in (-1, 1):
+        hinge_lx = sx * 1.48
+        # 左扇向内(+y)摆 +x 方向；右扇向内摆 -x 方向
+        if sx < 0:
+            dirx, diry = math.cos(ang_open), math.sin(ang_open)
+            leaf_ang = ang_open
+        else:
+            dirx, diry = -math.cos(ang_open), math.sin(ang_open)
+            leaf_ang = PI - ang_open
+        mid_lx = hinge_lx + dirx * door_w / 2
+        mid_ly = diry * door_w / 2
+        wx, wy = xf(mid_lx, mid_ly, cx, cy, rot)
+        box(f'{name}_leaf{sx}', wx, wy, 0.34, door_w - 0.05, 0.085, door_h, M['column_red'], coll, rot=rot + leaf_ang)
+        # 门钉 3×4：沿门扇局部方向排布
+        for c_ in range(3):
+            for r_ in range(4):
+                along = (c_ - 1) * 0.38 + 0.06
+                lx = hinge_lx + dirx * (door_w / 2 + along) - diry * (-0.05)
+                ly = diry * (door_w / 2 + along) + dirx * (-0.05)
+                wx, wy = xf(lx, ly, cx, cy, rot)
+                box(f'{name}_stud{sx}_{c_}_{r_}', wx, wy, 0.66 + r_ * 0.45, 0.072, 0.075, 0.072, M['gold'], coll, rot=rot + leaf_ang)
+        # 铺首衔环
+        lx = hinge_lx + dirx * (door_w * 0.72) - diry * (-0.07)
+        ly = diry * (door_w * 0.72) + dirx * (-0.07)
+        wx, wy = xf(lx, ly, cx, cy, rot)
+        dg_core.cyl(f'{name}_knocker{sx}', wx, wy, 1.55, 0.105, 0.055, M['gold'], coll, seg=10, rot=rot + leaf_ang)
+    # 门罩：小青瓦悬山，脊沿门宽方向
+    p0 = xf(-(width / 2 + 0.45), 0, cx, cy, rot)
+    p1 = xf((width / 2 + 0.45), 0, cx, cy, rot)
+    dg_arch.gable_strip_roof(name + '_roof', p0, p1, 3.42, depth + 1.15, 1.40, M['roof'], M['roof_dark'], M['wood_red'], coll,
+                             upturn=0.28, overhang=0.42, thick=0.12)
+    # 门罩山花下木枋
+    B('roofBeam', 0, 0, 3.20, width + 0.7, 0.20, 0.24, M['wood_dark'])
+    # 木山花板（封住悬山两端，免露屋顶空腔）
+    for sx in (-1, 1):
+        gx = sx * (width / 2 + 0.30)
+        vs = []
+        for yy, zz in [(-(depth / 2 + 0.52), 3.54), ((depth / 2 + 0.52), 3.54), (0.0, 4.78)]:
+            wx, wy = xf(gx, yy, cx, cy, rot)
+            vs.append((wx, wy, zz))
+        dg_core.mesh_obj(f'{name}_gableBoard{sx}', vs, [(0, 1, 2)], M['wood_red'], coll)
+        # 悬鱼小金饰
+        wx, wy = xf(gx + sx * 0.03, 0.0, cx, cy, rot)
+        dg_core.cyl(f'{name}_xuanyu{sx}', wx, wy, 3.92, 0.10, 0.05, M['gold'], coll, seg=8, rot=PI / 4)
+
+def upper_balcony(name, cx, cy, zf, w, d, col_h, rot, coll, skirt_h=1.0, ring=1.0):
+    """楼阁上层木回廊：在重檐上层墙外挑出木楼板、栏杆与垂柱，令后罩楼/天香楼读作真正的“楼”。"""
+    z_up = zf + col_h + 0.34 + skirt_h + 0.55
+    floor_z = z_up + 0.10
+    wi, di = w - 1.4, d - 1.4
+    def B(nm, lx, ly, z, sx, sy, sz, mat):
+        wx, wy = xf(lx, ly, cx, cy, rot)
+        box(f'{name}_{nm}', wx, wy, z, sx, sy, sz, mat, coll, rot=rot)
+    # 木楼板三面回廊（前、左、右）；后侧紧贴后墙不挑
+    B('floorF', 0, -(di / 2) - ring / 2, floor_z, w - 0.15, ring, 0.14, M['wood_warm'])
+    B('floorL', -(wi / 2) - ring / 2, 0, floor_z, ring, di, 0.14, M['wood_warm'])
+    B('floorR', (wi / 2) + ring / 2, 0, floor_z, ring, di, 0.14, M['wood_warm'])
+    # 楼层压边枋
+    B('beamF', 0, -(di / 2) - ring + 0.08, floor_z - 0.15, w - 0.15, 0.17, 0.25, M['wood_red'])
+    B('beamL', -(wi / 2) - ring + 0.08, 0, floor_z - 0.15, 0.17, di + 0.2, 0.25, M['wood_red'])
+    B('beamR', (wi / 2) + ring - 0.08, 0, floor_z - 0.15, 0.17, di + 0.2, 0.25, M['wood_red'])
+    # 栏杆
+    rail_h = 0.86
+    xl = -(wi / 2) - ring + 0.10; xr = (wi / 2) + ring - 0.10; yf = -(di / 2) - ring + 0.10; yb = (di / 2) + 0.05
+    def railing(nm, x0, y0, x1, y1):
+        L = math.hypot(x1 - x0, y1 - y0); n = max(2, int(round(L / 1.55)))
+        ang = math.atan2(y1 - y0, x1 - x0)
+        mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+        wx, wy = xf(mx, my, cx, cy, rot)
+        box(f'{name}_top{nm}', wx, wy, floor_z + 0.14 + rail_h, L, 0.10, 0.09, M['wood_red'], coll, rot=rot + ang)
+        box(f'{name}_bot{nm}', wx, wy, floor_z + 0.24, L, 0.07, 0.07, M['wood_red'], coll, rot=rot + ang)
+        for k in range(n + 1):
+            t = k / n; px = x0 + (x1 - x0) * t; py = y0 + (y1 - y0) * t
+            wx, wy = xf(px, py, cx, cy, rot)
+            box(f'{name}_post{nm}{k}', wx, wy, floor_z + 0.14, 0.12, 0.12, rail_h + 0.15, M['wood_dark'], coll, rot=rot)
+        for k in range(n):
+            for j in range(3):
+                t = (k + (j + 1) / 4) / n; px = x0 + (x1 - x0) * t; py = y0 + (y1 - y0) * t
+                wx, wy = xf(px, py, cx, cy, rot)
+                box(f'{name}_bal{nm}{k}_{j}', wx, wy, floor_z + 0.25, 0.055, 0.055, rail_h - 0.14, M['wood_warm'], coll, rot=rot)
+    railing('F', xl, yf, xr, yf)
+    railing('L', xl, yb, xl, yf)
+    railing('R', xr, yf, xr, yb)
+    # 挑檐垂柱/斜撑：沿前沿与两侧
+    nb = max(3, int(w / 2.4))
+    for k in range(nb):
+        lx = -(w / 2 - 0.9) + (w - 1.8) * k / (nb - 1)
+        B(f'brkF{k}', lx, -(di / 2) - ring + 0.16, floor_z - 0.62, 0.19, 0.42, 0.48, M['wood_dark'])
+    for sy in (-1, 1):
+        for k in range(2):
+            ly = (di / 2 - 0.5) * (k - 0.5) * 1.6
+            B(f'brkL{sy}{k}', -(wi / 2) - ring + 0.16, ly, floor_z - 0.62, 0.38, 0.19, 0.48, M['wood_dark'])
+            B(f'brkR{sy}{k}', (wi / 2) + ring - 0.16, ly, floor_z - 0.62, 0.38, 0.19, 0.48, M['wood_dark'])
+    # 上层侧墙 / 后墙格扇窗：打破大面积空白粉壁，同时保持木构楼阁的层级
+    for sx in (-1, 1):
+        n = max(2, int(di / 2.8))
+        for k in range(n):
+            ly = -di / 2 + di * (k + 0.5) / n
+            B(f'upwinS{sx}{k}', sx * (wi / 2 + 0.02), ly, floor_z + 0.55, 0.08, 1.35, 1.32, M['wood_red'])
+            B(f'uppaperS{sx}{k}', sx * (wi / 2 + 0.068), ly, floor_z + 0.64, 0.03, 1.15, 1.14, M['paper_lit'])
+            for j in (-0.30, 0.0, 0.30):
+                B(f'upbarS{sx}{k}{j}', sx * (wi / 2 + 0.09), ly + j, floor_z + 0.64, 0.025, 0.05, 1.14, M['wood_red'])
+            for zz in (0.98, 1.42):
+                B(f'upbarSH{sx}{k}{zz}', sx * (wi / 2 + 0.09), ly, floor_z + zz, 0.025, 1.15, 0.05, M['wood_red'])
+    n = max(2, int(wi / 3.2))
+    for k in range(n):
+        lx = -wi / 2 + wi * (k + 0.5) / n
+        B(f'upwinB{k}', lx, di / 2 + 0.02, floor_z + 0.55, 1.38, 0.08, 1.32, M['wood_red'])
+        B(f'uppaperB{k}', lx, di / 2 + 0.068, floor_z + 0.64, 1.18, 0.03, 1.14, M['paper_lit'])
+        for j in (-0.30, 0.0, 0.30):
+            B(f'upbarB{k}{j}', lx + j, di / 2 + 0.09, floor_z + 0.64, 0.05, 0.025, 1.14, M['wood_red'])
+        for zz in (0.98, 1.42):
+            B(f'upbarBH{k}{zz}', lx, di / 2 + 0.09, floor_z + zz, 1.18, 0.025, 0.05, M['wood_red'])
+    # 回廊前檐小灯笼三盏
+    for k, lx in enumerate([-(wi / 2) + 0.45, 0.0, (wi / 2) - 0.45]):
+        wx, wy = xf(lx, yf - 0.05, cx, cy, rot)
+        dg_arch.lantern(f'{name}_balcLan{k}', wx, wy, floor_z + 1.14, 0.34, M['lantern_red'], coll, M['gold'], tassel=False)
 
 # ---------- 地形 / 街道 ----------
 box('NR_Ground', 0, -20, -0.4, 560, 380, 0.4, M['terrain'], C_GROUND)
@@ -331,8 +562,8 @@ dg_arch.main_gate('RGF_Yimen', -72, -34.0, 12, 7, 0, M, C_GATE, plaque_text='')
 # 仪门分隔墙（y=-34），留西/东跨院月洞门（x=-120、-24）
 for nm, x0, x1 in [('A', -138, -123.4), ('B', -116.6, -79.0), ('C', -65.0, -27.4), ('D', -20.6, -6.0)]:
     build_wall(f'RGF_DivWall_{nm}', (x0, -34.0), (x1, -34.0), 0, 3.5, 0.72, M, C_RW, detail=True)
-dg_arch.moon_wall('RGF_Moon_W', -120, -34.0, 0, 6.8, 4.2, 0.72, 1.55, M, C_RW)
-dg_arch.moon_wall('RGF_Moon_E', -24, -34.0, 0, 6.8, 4.2, 0.72, 1.55, M, C_RW)
+chuihuamen('RGF_ChuiHua_W', -120, -34.0, 0, C_RW)
+chuihuamen('RGF_ChuiHua_E', -24, -34.0, 0, C_RW)
 
 # 中轴主院：铺地与甬道
 walk_box('RGF_MainCourt_Pave', -100.3, -43.7, -32.2, 13.0, 0.04, 0.08, M['stone_pave'], C_RA)
@@ -362,6 +593,7 @@ zf, ze = call_hall('RGF_RongXiHall', -72, 23.0, 38, 17, 0, 0, C_RA, bays=7, col_
                    platform_h=1.25, open_front=True, lanterns=4, lit=True, double_eave=True, skirt_h=1.05,
                    interior=True, steps_w=10.0, add_steps=True)
 furnish_hall('RGF_RongXiHall', -72, 23.0, zf, 38, 17, 0, C_RA, accent='teal')
+add_blank_plaque('RGF_RongXiHall', -72, 23.0, 7.19, 38, 17, 0, C_RA, pw=5.6)
 # 月台：在荣禧堂正前方加出 26×5.0 石台、栏杆、台阶，与台基同高 1.25
 MZ = 1.25
 walk_box('RGF_Yuetai', -85.0, -59.0, 8.2, 13.5, 0.0, MZ, M['stone_base'], C_RA)
@@ -389,6 +621,8 @@ zf_r, ze_r = call_hall('RGF_HouzhaoLou', -72, 70.5, 34, 12.5, 0, 0, C_RA, bays=7
                        platform_h=0.95, open_front=True, lanterns=4, lit=True, double_eave=True, skirt_h=0.85,
                        interior=True, steps_w=8.0)
 furnish_hall('RGF_HouzhaoLou', -72, 70.5, zf_r, 34, 12.5, 0, C_RA, accent='red')
+add_blank_plaque('RGF_HouzhaoLou', -72, 70.5, 5.59, 34, 12.5, 0, C_RA, pw=5.0)
+upper_balcony('RGF_HouzhaoLou', -72, 70.5, 0.95, 34, 12.5, 4.3, 0, C_RA, skirt_h=0.85)
 # 后罩楼两侧后罩房（沿北墙）
 call_hall('RGF_BackW', -116, 78.0, 26, 8.5, 0, PI, C_RA, bays=5, col_h=3.2, roof='gable', roof_h=2.4,
           platform_h=0.45, open_front=False, lanterns=0, lit=False, steps_w=4.2)
@@ -399,6 +633,7 @@ call_hall('RGF_BackE', -28, 78.0, 26, 8.5, 0, PI, C_RA, bays=5, col_h=3.2, roof=
 call_hall('RGF_Jiamu_Zheng', -120, 11.0, 24, 12, 0, 0, C_RA, bays=5, col_h=4.4, roof='hip', roof_h=3.8,
           platform_h=0.85, open_front=True, lanterns=2, lit=True, interior=True, steps_w=7.5)
 furnish_hall('RGF_Jiamu_Zheng', -120, 11.0, 0.85, 24, 12, 0, C_RA, accent='teal')
+add_blank_plaque('RGF_Jiamu_Zheng', -120, 11.0, 5.59, 24, 12, 0, C_RA, pw=4.8)
 walk_box('RGF_JiamuPath', -123.2, -116.8, -32.0, 0.6, 0.04, 0.05, M['stone_base'], C_RA)
 # 贾母院前院东西厢房
 call_hall('RGF_Jiamu_XiangW', -133.0, -13.0, 16, 6.8, 0, PI / 2, C_RA, bays=3, col_h=3.3, roof='gable', roof_h=2.1,
@@ -409,12 +644,13 @@ call_hall('RGF_Jiamu_XiangE', -107.0, -13.0, 16, 6.8, 0, -PI / 2, C_RA, bays=3, 
 call_hall('RGF_Jiamu_Hou', -120, 35.0, 26, 9.5, 0, 0, C_RA, bays=5, col_h=3.6, roof='gable', roof_h=2.6,
           platform_h=0.55, open_front=False, lanterns=0, lit=True, steps_w=4.8)
 # 贾母院与主院之间短廊（x=-107? 与月洞门/正房相接，留出穿行）
-dg_arch.corridor('RGF_Jiamu_Corr', [(-113.5, -30.0), (-113.5, -2.0), (-120, 0.4)], M, C_RA, width=2.3, col_h=2.65, z=0.05, spacing=3.2, lanterns=False)
+dg_arch.corridor('RGF_Jiamu_Corr', [(-113.5, -30.0), (-113.5, 3.1)], M, C_RA, width=2.3, col_h=2.65, z=0.05, spacing=3.2, lanterns=False)
 
 # 荣国府东路·王夫人/凤姐院（x=-24 轴）
 call_hall('RGF_EastRoad_Zheng', -24, 9.0, 22, 10.5, 0, 0, C_RA, bays=5, col_h=4.1, roof='hip', roof_h=3.5,
           platform_h=0.78, open_front=True, lanterns=2, lit=True, interior=True, steps_w=7.0)
 furnish_hall('RGF_EastRoad_Zheng', -24, 9.0, 0.78, 22, 10.5, 0, C_RA, accent='red')
+add_blank_plaque('RGF_EastRoad_Zheng', -24, 9.0, 5.22, 22, 10.5, 0, C_RA, pw=4.4)
 walk_box('RGF_EastPath', -26.8, -21.2, -32.0, -0.8, 0.04, 0.05, M['stone_base'], C_RA)
 call_hall('RGF_East_XiangW', -37.0, -14.0, 14, 6.4, 0, PI / 2, C_RA, bays=3, col_h=3.2, roof='gable', roof_h=2.0,
           platform_h=0.4, open_front=False, lanterns=0, lit=True, steps_w=3.2)
@@ -429,6 +665,7 @@ for nm, x0, x1 in [('W', -42.0, -27.4), ('E', -20.6, -6.0)]:
 dg_arch.moon_wall('RGF_Lixiang_Moon', -24, 42.0, 0, 6.8, 4.1, 0.68, 1.55, M, C_RW)
 call_hall('RGF_Lixiang_Zheng', -24, 68.0, 20, 9.0, 0, 0, C_RA, bays=5, col_h=3.5, roof='gable', roof_h=2.5,
           platform_h=0.55, open_front=False, lanterns=2, lit=True, steps_w=4.5)
+add_blank_plaque('RGF_Lixiang_Zheng', -24, 68.0, 4.39, 20, 9.0, 0, C_RA, pw=4.2)
 walk_box('RGF_LixiangPath', -26.5, -21.5, 43.2, 62.2, 0.04, 0.05, M['stone_base'], C_RA)
 # 梨香院角门（东墙开小门洞示意：门外贴石框+门枕）
 box('RGF_CornerGate_L', -5.45, 78.0, 0, 0.55, 2.9, 3.3, M['stone_wall'], C_RW)
@@ -451,8 +688,8 @@ dg_arch.main_gate('NGF_Yimen', 66, -34.0, 12, 7, 0, M, C_GATE, plaque_text='')
 # 仪门分隔墙（y=-34），留西/东跨院月洞门（x=24、108）
 for nm, x0, x1 in [('A', 6.0, 20.6), ('B', 27.4, 59.0), ('C', 73.0, 104.6), ('D', 111.4, 126.0)]:
     build_wall(f'NGF_DivWall_{nm}', (x0, -34.0), (x1, -34.0), 0, 3.5, 0.72, M, C_NW, detail=True)
-dg_arch.moon_wall('NGF_Moon_W', 24, -34.0, 0, 6.8, 4.2, 0.72, 1.55, M, C_NW)
-dg_arch.moon_wall('NGF_Moon_E', 108, -34.0, 0, 6.8, 4.2, 0.72, 1.55, M, C_NW)
+chuihuamen('NGF_ChuiHua_W', 24, -34.0, 0, C_NW)
+chuihuamen('NGF_ChuiHua_E', 108, -34.0, 0, C_NW)
 
 # 中轴主院铺地
 walk_box('NGF_MainCourt_Pave', 39.7, 92.3, -32.2, 4.6, 0.04, 0.08, M['stone_pave'], C_NA)
@@ -466,11 +703,15 @@ for k in range(6):
     yy = -29.0 + k * 6.0
     box(f'NGF_CourtSeamY{k}', 66, yy, 0.118, 51.8, 0.055, 0.012, M['stone_wall'], C_NA)
 
-# 东西厢房
-call_hall('NGF_XiangW', 27.0, -4.0, 24, 9.5, 0, PI / 2, C_NA, bays=5, col_h=3.7, roof='gable', roof_h=2.5,
-          platform_h=0.5, open_front=False, lanterns=0, lit=True, steps_w=4.5)
-call_hall('NGF_XiangE', 105.0, -4.0, 24, 9.5, 0, -PI / 2, C_NA, bays=5, col_h=3.7, roof='gable', roof_h=2.5,
-          platform_h=0.5, open_front=False, lanterns=0, lit=True, steps_w=4.5)
+# 东西路前院厢房（各两座，分列甬道两侧；修正旧版大厢房压住正房与甬道的碰撞）
+for _nm, _cx, _cy, _rot in [
+    ('NGF_WestCourt_XiangW', 13.2, -8.5, PI / 2),
+    ('NGF_WestCourt_XiangE', 33.2, -8.5, -PI / 2),
+    ('NGF_EastCourt_XiangW', 98.8, -8.5, PI / 2),
+    ('NGF_EastCourt_XiangE', 118.8, -8.5, -PI / 2),
+]:
+    call_hall(_nm, _cx, _cy, 16, 6.6, 0, _rot, C_NA, bays=3, col_h=3.1, roof='gable', roof_h=2.1,
+              platform_h=0.42, open_front=False, lanterns=0, lit=True, steps_w=3.6)
 dg_arch.corridor('NGF_CorrW', [(40, -29.5), (40, -0.5), (47.2, 4.2)], M, C_NA, width=2.8, col_h=2.9, z=0.06, spacing=3.4)
 dg_arch.corridor('NGF_CorrE', [(92, -29.5), (92, -0.5), (84.8, 4.2)], M, C_NA, width=2.8, col_h=2.9, z=0.06, spacing=3.4)
 
@@ -479,6 +720,11 @@ zf, ze = call_hall('NGF_Dating', 66, 18.0, 36, 16, 0, 0, C_NA, bays=7, col_h=5.2
                    platform_h=1.15, open_front=True, lanterns=4, lit=True, double_eave=True, skirt_h=1.0,
                    interior=True, steps_w=10.0)
 furnish_hall('NGF_Dating', 66, 18.0, zf, 36, 16, 0, C_NA, accent='red')
+add_blank_plaque('NGF_Dating', 66, 18.0, 6.69, 36, 16, 0, C_NA, pw=5.6)
+# 大厅前院铜鼎一对（分列甬道两侧，不压铺地拼缝与通道）
+for i, dx in enumerate((59.0, 73.0)):
+    box(f'NGF_Court_DingBase{i}', dx, -1.5, 0.045, 1.15, 1.15, 0.44, M['stone_base'], C_NA)
+    bronze_ding(f'NGF_Court_Ding{i}', dx, -1.5, 0.485, C_NA, s=0.92)
 N_MZ = 1.15
 walk_box('NGF_Yuetai', 53.0, 79.0, 3.8, 8.9, 0.0, N_MZ, M['stone_base'], C_NA)
 walk_box('NGF_YuetaiTop', 52.65, 79.35, 3.65, 8.85, N_MZ - 0.02, 0.10, M['stone_pave'], C_NA)
@@ -492,12 +738,25 @@ dg_arch.stone_railing('NGF_YuetaiRailSE', (71.0, 3.8), (79.0, 3.8), N_MZ + 0.08,
 zf_n, ze_n = call_hall('NGF_Neiting', 66, 42.0, 28, 12, 0, 0, C_NA, bays=5, col_h=4.4, roof='hip', roof_h=3.8,
                        platform_h=0.95, open_front=True, lanterns=2, lit=True, interior=True, steps_w=8.0)
 furnish_hall('NGF_Neiting', 66, 42.0, zf_n, 28, 12, 0, C_NA, accent='teal')
+add_blank_plaque('NGF_Neiting', 66, 42.0, 5.69, 28, 12, 0, C_NA, pw=5.0)
 walk_box('NGF_MidPath', 63.2, 68.8, 30.5, 34.8, 0.04, 0.05, M['stone_base'], C_NA)
 
 # 宁国府西路（x=24 轴）
-call_hall('NGF_West_Zheng', 24, 10.0, 22, 10.0, 0, 0, C_NA, bays=5, col_h=4.0, roof='gable', roof_h=3.1,
+call_hall('NGF_West_Zheng', 24, 10.0, 22, 10.0, 0, 0, C_NA, bays=5, col_h=4.3, roof='hip', roof_h=3.3,
           platform_h=0.75, open_front=True, lanterns=2, lit=True, interior=True, steps_w=6.5)
 furnish_hall('NGF_West_Zheng', 24, 10.0, 0.75, 22, 10, 0, C_NA, accent='teal')
+add_blank_plaque('NGF_West_Zheng', 24, 10.0, 5.39, 22, 10, 0, C_NA, pw=5.2)
+# 贾氏宗祠陈设（宁国府西路）：石栏杆、铜鼎一对、古松一对、匾额已置
+Z = 0.75 + 0.08
+dg_arch.stone_railing('NGF_Zongci_RailFW', (11.9, 3.72), (20.65, 3.72), Z, M['stone_base'], C_NA, height=0.92)
+dg_arch.stone_railing('NGF_Zongci_RailFE', (27.35, 3.72), (36.1, 3.72), Z, M['stone_base'], C_NA, height=0.92)
+dg_arch.stone_railing('NGF_Zongci_RailW', (11.9, 3.8), (11.9, 15.8), Z, M['stone_base'], C_NA, height=0.92)
+dg_arch.stone_railing('NGF_Zongci_RailE', (36.1, 3.8), (36.1, 15.8), Z, M['stone_base'], C_NA, height=0.92)
+for i, dx in enumerate((18.9, 29.1)):
+    box(f'NGF_Zongci_DingBase{i}', dx, 2.0, 0.045, 1.15, 1.15, 0.44, M['stone_base'], C_NA)
+    bronze_ding(f'NGF_Zongci_Ding{i}', dx, 2.0, 0.485, C_NA, s=0.92)
+dg_plants.tree_pine('NGF_Zongci_PineW', 13.6, -2.6, M, C_NA, height=9.6, spread=3.2, seed=331, trunk_r=0.36)
+dg_plants.tree_pine('NGF_Zongci_PineE', 34.4, -2.6, M, C_NA, height=9.3, spread=3.1, seed=332, trunk_r=0.35)
 walk_box('NGF_WestPath', 21.4, 26.6, -32.0, -0.5, 0.04, 0.05, M['stone_base'], C_NA)
 call_hall('NGF_West_Hou', 24, 34.0, 22, 9.0, 0, 0, C_NA, bays=5, col_h=3.5, roof='gable', roof_h=2.5,
           platform_h=0.52, open_front=False, lanterns=0, lit=True, steps_w=4.4)
@@ -505,6 +764,7 @@ call_hall('NGF_West_Hou', 24, 34.0, 22, 9.0, 0, 0, C_NA, bays=5, col_h=3.5, roof
 call_hall('NGF_East_Zheng', 108, 10.0, 22, 10.0, 0, 0, C_NA, bays=5, col_h=4.0, roof='hip', roof_h=3.3,
           platform_h=0.75, open_front=True, lanterns=2, lit=True, interior=True, steps_w=6.5)
 furnish_hall('NGF_East_Zheng', 108, 10.0, 0.75, 22, 10, 0, C_NA, accent='red')
+add_blank_plaque('NGF_East_Zheng', 108, 10.0, 5.09, 22, 10, 0, C_NA, pw=4.4)
 walk_box('NGF_EastPath', 105.4, 110.6, -32.0, -0.5, 0.04, 0.05, M['stone_base'], C_NA)
 call_hall('NGF_East_Hou', 108, 34.0, 22, 9.0, 0, 0, C_NA, bays=5, col_h=3.5, roof='gable', roof_h=2.5,
           platform_h=0.52, open_front=False, lanterns=0, lit=True, steps_w=4.4)
@@ -538,9 +798,12 @@ zf_t, ze_t = call_hall('NGF_TianxiangLou', 106.0, 66.5, 20, 10.5, 0, 0, C_NG, ba
                        platform_h=0.85, open_front=True, lanterns=2, lit=True, double_eave=True, skirt_h=0.85,
                        interior=True, steps_w=6.0)
 furnish_hall('NGF_TianxiangLou', 106.0, 66.5, zf_t, 20, 10.5, 0, C_NG, accent='teal')
+add_blank_plaque('NGF_TianxiangLou', 106.0, 66.5, 5.39, 20, 10.5, 0, C_NG, pw=4.6)
+upper_balcony('NGF_TianxiangLou', 106.0, 66.5, 0.85, 20, 10.5, 4.2, 0, C_NG, skirt_h=0.85)
 # 逗蜂轩（园西小歇厅）
 call_hall('NGF_DoufengXuan', 22.0, 65.5, 14, 8.0, 0, PI / 2, C_NG, bays=3, col_h=3.3, roof='hip', roof_h=2.5,
           platform_h=0.55, open_front=True, lanterns=2, lit=True, interior=True, steps_w=4.0)
+add_blank_plaque('NGF_DoufengXuan', 22.0, 65.5, 4.19, 14, 8.0, PI / 2, C_NG, pw=3.8)
 # 池北折廊（天香楼与会芳亭间）
 dg_arch.corridor('NGF_Huifang_Corr', [(68.0, 72.8), (92.5, 72.8)], M, C_NG, width=2.6, col_h=2.65, z=0.07, spacing=3.4, lanterns=False)
 # 园南墙脚花木/灌木丛
@@ -607,6 +870,25 @@ for i, (bx, by, bsx, bsy, bsz) in enumerate([
 # 荷塘：荷叶严格收小（pad_scale 0.18-0.34），疏密成片、不过度铺满
 dg_plants.lotus_cluster('NGF_LotusA', 56.0, 62.8, 7.0, 3.2, 36, 6, C_NG, M, seed=11, pad_scale=(0.18, 0.34))
 dg_plants.lotus_cluster('NGF_LotusB', 70.5, 64.2, 5.8, 2.6, 28, 5, C_NG, M, seed=12, pad_scale=(0.16, 0.30))
+# 池周芦苇（小尺度，桥口与池西石桌一侧留空）
+rr = random.Random(33)
+tpl = dg_plants.PLANT_TPL['reed']
+for k in range(46):
+    a = rr.uniform(0, 2 * PI)
+    r = 1.02 + rr.uniform(-0.05, 0.08)
+    px = 64.0 + math.cos(a) * 25.0 * r
+    py = 63.0 + math.sin(a) * 7.2 * r
+    if 78.2 < px < 83.8 and 53.5 < py < 72.5:
+        continue
+    if px < 45.5 and 55.0 < py < 61.5:
+        continue
+    sc = rr.uniform(0.55, 0.95)
+    dg_core.inst_obj(f'NGF_Reed{k}', tpl, (px, py, 0.10), (sc, sc, sc * rr.uniform(0.85, 1.25)), (0, 0, rr.uniform(0, 6.28)), C_NG)
+# 池西石桌石凳一组
+stone_table_set('NGF_StoneTable', 33.5, 58.0, C_NG)
+# 园路石灯两盏
+dg_arch.stone_lamp('NGF_GardenLampN', 45.0, 73.6, 0.05, 0.9, M['stone_base'], M['paper_lit'], C_NG)
+dg_arch.stone_lamp('NGF_GardenLampS', 88.0, 52.6, 0.05, 0.9, M['stone_base'], M['paper_lit'], C_NG)
 
 # 两府周边背景树（北侧和东西外侧，填充鸟瞰天际线）
 for i, (x, y) in enumerate([(-155, -20), (-155, 25), (-155, 70), (-120, 100), (-70, 104), (-20, 102), (30, 100), (80, 102), (130, 98), (146, 50), (146, 10), (146, -30), (-155, -60)]):
@@ -618,7 +900,7 @@ for i, (px, py, pz, ss) in enumerate([
     (-97.3, 5.6, 0.13, 0.62), (-46.7, 5.6, 0.13, 0.62), (-97.3, -27.2, 0.13, 0.62), (-46.7, -27.2, 0.13, 0.62),
     (55.6, 6.4, 1.24, 0.55), (76.4, 6.4, 1.24, 0.55),
     (42.2, 0.6, 0.13, 0.62), (89.8, 0.6, 0.13, 0.62), (42.2, -27.4, 0.13, 0.62), (89.8, -27.4, 0.13, 0.62),
-    (-120.0, 3.2, 0.05, 0.52), (-24.0, 1.8, 0.05, 0.52), (66.0, 60.2, 0.08, 0.50), (14.0, 73.0, 0.08, 0.58),
+    (-109.6, 2.4, 0.05, 0.52), (-15.0, 1.3, 0.05, 0.52), (31.0, 70.0, 0.08, 0.50), (12.5, 74.5, 0.08, 0.58),
 ]):
     potted_shrub(f'NR_Pot{i}', px, py, C_RG if px < -6 else C_NG, z0=pz, s=ss, seed=700 + i)
 
@@ -672,6 +954,10 @@ cams = [
     add_cam('Cam_RongRear', (-112, 30, 20), (-68, 68, 5.5), 27.0),
     add_cam('Cam_NingHall', (66, -28.5, 16.5), (66, 17.0, 7.0), 25.0),
     add_cam('Cam_NingGarden', (4, 30, 34), (66, 64.0, 2.2), 26.0),
+    add_cam('Cam_RongJiamu', (-120.0, -29.0, 7.5), (-120.0, 11.0, 3.3), 20.0),
+    add_cam('Cam_NingZongci', (24.0, -29.0, 7.5), (24.0, 10.5, 3.5), 20.0),
+    add_cam('Cam_TianxiangLou', (82.0, 49.5, 15.0), (106.0, 66.5, 7.8), 30.0),
+    add_cam('Cam_ChuiHuaMen', (-108.5, -47.5, 6.2), (-120.0, -34.0, 3.4), 28.0),
 ]
 scene.camera = cams[0]
 

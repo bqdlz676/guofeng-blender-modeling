@@ -1,10 +1,10 @@
 {
  "file": "/home/user/Doubao/chats/38454122521460994/blender-daguanyuan/ningrongerfu.blend",
- "size_mb": 7.9,
- "mesh_objects": 19147,
- "mesh_datablocks": 16222,
- "verts": 5678432,
- "faces": 2851019,
+ "size_mb": 8.6,
+ "mesh_objects": 20892,
+ "mesh_datablocks": 17777,
+ "verts": 6114258,
+ "faces": 3006057,
  "materials_total": 35,
  "materials_used": 34,
  "used": [
@@ -53,15 +53,19 @@
   "RGF_Lion1_lion"
  ],
  "cameras": [
+  "Cam_ChuiHuaMen",
   "Cam_Gate_Ning",
   "Cam_Gate_Rong",
   "Cam_NingGarden",
   "Cam_NingHall",
+  "Cam_NingZongci",
   "Cam_Overview",
   "Cam_RongHall",
+  "Cam_RongJiamu",
   "Cam_RongOblique",
   "Cam_RongRear",
-  "Cam_Street"
+  "Cam_Street",
+  "Cam_TianxiangLou"
  ],
  "lights": [
   [

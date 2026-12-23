@@ -42,6 +42,10 @@ CAMS = [
     ('Cam_RongRear', '06_荣国府后院'),
     ('Cam_NingHall', '07_宁国府大厅'),
     ('Cam_NingGarden', '08_会芳园'),
+    ('Cam_RongJiamu', '09_贾母院'),
+    ('Cam_NingZongci', '10_贾氏宗祠'),
+    ('Cam_TianxiangLou', '11_天香楼'),
+    ('Cam_ChuiHuaMen', '12_垂花门'),
 ]
 sel = [int(x) for x in views_env.split(',') if x.strip()] if views_env.strip() else list(range(len(CAMS)))
 for idx in sel:
